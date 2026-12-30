@@ -1,34 +1,169 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LACI KESRA
 
-## Getting Started
+**Layanan Administrasi dan Catatan Inventaris Kesra** — Bagian Kesejahteraan Rakyat, Sekretariat Daerah Kabupaten Kediri.
 
-First, run the development server:
+Tahap pertama aplikasi ini berisi satu halaman **Dashboard Inventaris** yang menampilkan ringkasan stok dan daftar persediaan barang. Halaman **Permintaan** dan **Admin** sudah tersedia sebagai placeholder untuk pengembangan berikutnya.
+
+## Fitur
+
+- Ringkasan total jenis barang, stok tersedia, stok menipis, dan stok habis.
+- Pencarian barang berdasarkan nama atau kode, dengan pembaruan otomatis setelah berhenti mengetik.
+- Filter kategori dengan dropdown yang mendukung navigasi papan ketik.
+- Tabel persediaan responsif: tabel di tablet/desktop dan kartu ringkas di ponsel.
+- Pagination dengan pilihan jumlah baris per halaman (10, 20, 50).
+- State pencarian, filter, halaman, dan jumlah baris tersimpan di URL sehingga mudah dibagikan atau dimuat ulang.
+- Warna status mengikuti IDDS: hijau untuk **Tersedia**, kuning untuk **Menipis**, merah untuk **Habis**, selalu disertai ikon dan teks.
+- Tampilan mengikuti INA Digital Design System (IDDS), dengan navigasi atas di desktop dan navigasi bawah di ponsel.
+
+## Teknologi
+
+- [Next.js 16](https://nextjs.org) (App Router, TypeScript, Cache Components)
+- [React 19](https://react.dev)
+- [Prisma 7](https://www.prisma.io) + PostgreSQL / Prisma Postgres
+- [Tailwind CSS v4](https://tailwindcss.com) dengan token [IDDS](https://design.inadigital.go.id)
+- `@idds/react` dan `@idds/styles`
+- `@tabler/icons-react`
+
+## Menjalankan di Lokal
+
+### Prasyarat
+
+- Node.js 20.9 atau lebih baru
+- npm
+- Basis data PostgreSQL, atau server PostgreSQL lokal dari Prisma CLI (lihat di bawah)
+
+### 1. Instal dependensi
+
+```bash
+npm install
+```
+
+Perintah `postinstall` akan menjalankan `prisma generate` untuk membuat Prisma Client di `src/generated/prisma`.
+
+### 2. Siapkan basis data
+
+Salin `.env.example` menjadi `.env`, lalu isi `DATABASE_URL`.
+
+Jika belum memiliki PostgreSQL, Anda dapat menjalankan PostgreSQL lokal bawaan Prisma:
+
+```bash
+npx prisma dev -d -n laci-kesra
+npx prisma dev ls
+```
+
+Salin `DATABASE_URL` yang ditampilkan ke `.env`, contohnya:
+
+```env
+DATABASE_URL="postgres://postgres:postgres@localhost:51214/template1?sslmode=disable"
+```
+
+> Port dapat berbeda. Jika server `prisma dev` dijalankan ulang, periksa kembali URL-nya dengan `npx prisma dev ls`.
+
+### 3. Jalankan migrasi dan data contoh
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+Seed bersifat idempoten (menggunakan `upsert`) dan mengisi 48 jenis barang dalam 6 kategori: 30 tersedia, 11 menipis, dan 7 habis.
+
+### 4. Jalankan aplikasi
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Skrip
 
-## Learn More
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm run dev` | Menjalankan server pengembangan Next.js |
+| `npm run build` | Menghasilkan Prisma Client lalu membangun aplikasi untuk produksi |
+| `npm run start` | Menjalankan hasil build produksi |
+| `npm run lint` | Menjalankan ESLint |
+| `npm run typecheck` | Memeriksa tipe TypeScript |
+| `npm run postinstall` | Menghasilkan Prisma Client (otomatis setelah `npm install`) |
+| `npm run db:generate` | Menghasilkan Prisma Client |
+| `npm run db:migrate` | Membuat/menerapkan migrasi di lingkungan pengembangan |
+| `npm run db:deploy` | Menerapkan migrasi yang sudah ada ke basis data tujuan |
+| `npm run db:seed` | Mengisi data contoh |
+| `npm run db:studio` | Membuka Prisma Studio |
+| `npm run vercel-build` | `prisma generate` + `prisma migrate deploy` + `next build` untuk Vercel |
 
-To learn more about Next.js, take a look at the following resources:
+## Struktur Proyek
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+prisma/
+  migrations/          Berkas migrasi SQL (ikut di-commit)
+  schema.prisma        Model Category dan Item
+  seed.ts              Seed data contoh
+src/
+  app/
+    page.tsx           Dashboard Inventaris (/)
+    permintaan/        Placeholder Permintaan (/permintaan)
+    admin/             Placeholder Admin (/admin)
+    layout.tsx         Shell aplikasi, metadata, font, IDDS CSS
+    globals.css        Token Tailwind, latar halaman, penyesuaian kecil
+    error.tsx          Tampilan galat saat data gagal dimuat
+    not-found.tsx      Halaman 404
+  components/
+    dashboard/         Ringkasan, filter, tabel/kartu, pagination, skeleton
+    layout/            Header, navigasi bawah, footer
+    placeholder-page.tsx
+  data/inventory.ts    Data contoh kategori dan barang
+  lib/inventory/       Tipe, aturan status, parsing query URL, query Prisma
+  lib/prisma.ts        Singleton Prisma Client dengan adapter pg
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Aturan Status Stok
 
-## Deploy on Vercel
+Status tidak disimpan di basis data, melainkan dihitung dari `stock` dan `minimumStock` di `src/lib/inventory/status.ts`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Kondisi | Status | Warna |
+| --- | --- | --- |
+| `stock = 0` | **Habis** | Merah |
+| `1 <= stock <= minimumStock` | **Menipis** | Kuning |
+| `stock > minimumStock` | **Tersedia** | Hijau |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Format State URL
+
+| Parameter | Keterangan | Nilai valid | Default |
+| --- | --- | --- | --- |
+| `q` | Kata kunci nama atau kode barang | Teks, maksimal 80 karakter | Kosong |
+| `kategori` | Slug kategori | Slug yang ada di basis data | Semua kategori |
+| `page` | Halaman aktif | Bilangan bulat >= 1 | `1` |
+| `perPage` | Jumlah baris per halaman | `10`, `20`, `50` | `10` |
+
+Nilai parameter yang tidak valid diabaikan dan dikembalikan ke default. Contoh: `/?q=pulpen&kategori=alat-tulis-kantor&page=1&perPage=20`.
+
+## Deploy ke Vercel
+
+1. Push repositori ini ke GitHub/GitLab/Bitbucket, lalu impor proyek di [Vercel](https://vercel.com/new).
+2. Siapkan basis data PostgreSQL. Cara termudah adalah menambahkan **Prisma Postgres** melalui Vercel Marketplace, lalu menghubungkannya ke proyek. Alternatifnya, gunakan PostgreSQL lain (Neon, Supabase, RDS, dan sebagainya).
+3. Pastikan environment variable `DATABASE_URL` tersedia untuk **Production** dan **Preview** di Project Settings → Environment Variables. Untuk Prisma Postgres dari Vercel, biasanya variabel ini sudah ditambahkan otomatis saat integrasi dihubungkan.
+4. Atur **Build Command** di Project Settings → Build & Deployment menjadi:
+
+   ```bash
+   npm run vercel-build
+   ```
+
+   Skrip ini menjalankan `prisma generate`, `prisma migrate deploy`, lalu `next build`. Dengan demikian tabel dibuat/diperbarui otomatis setiap deploy. Jika lebih suka migrasi manual, jalankan `npx prisma migrate deploy` dengan `DATABASE_URL` produksi lalu gunakan Build Command default (`npm run build`).
+5. Setelah deploy pertama berhasil, data contoh dapat diisi opsional dengan menjalankan `npm run db:seed` menggunakan `DATABASE_URL` produksi:
+
+   ```bash
+   DATABASE_URL="postgresql://..." npm run db:seed
+   ```
+
+   Seed hanya diperlukan jika ingin data contoh. Untuk penggunaan nyata, data dapat diisi melalui halaman Admin pada tahap berikutnya.
+
+> Jangan meng-commit `.env` atau kredensial basis data. Berkas `.env.example` hanya berisi contoh format.
+
+## Catatan Tahap Berikutnya
+
+- Halaman `/permintaan` dan `/admin` masih berupa tampilan placeholder.
+- Belum ada autentikasi/otorisasi; halaman Admin perlu dilindungi sebelum fitur pengelolaan data ditambahkan.
+- Belum ada fitur tambah/ubah/hapus barang maupun transaksi stok masuk/keluar.
+- Data saat ini adalah data contoh untuk keperluan demonstrasi dan verifikasi tampilan.

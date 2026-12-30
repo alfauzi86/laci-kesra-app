@@ -1,0 +1,89 @@
+import "server-only";
+
+import type { Prisma } from "@/generated/prisma/client";
+import { getPrisma } from "@/lib/prisma";
+import { summarizeStock } from "./status";
+import type {
+  InventoryCategory,
+  InventoryPage,
+  InventoryQuery,
+  InventorySummary,
+} from "./types";
+
+export async function getInventoryCategories(): Promise<InventoryCategory[]> {
+  const categories = await getPrisma().category.findMany({
+    orderBy: { name: "asc" },
+    select: {
+      slug: true,
+      name: true,
+      _count: { select: { items: true } },
+    },
+  });
+
+  return categories.map((category) => ({
+    slug: category.slug,
+    name: category.name,
+    itemCount: category._count.items,
+  }));
+}
+
+export async function getInventorySummary(): Promise<InventorySummary> {
+  const rows = await getPrisma().item.findMany({
+    select: { stock: true, minimumStock: true },
+  });
+
+  return summarizeStock(rows);
+}
+
+export async function getInventoryPage(
+  query: InventoryQuery,
+): Promise<InventoryPage> {
+  const prisma = getPrisma();
+
+  const where: Prisma.ItemWhereInput = {
+    ...(query.category
+      ? { category: { slug: query.category } }
+      : {}),
+    ...(query.q
+      ? {
+          OR: [
+            { name: { contains: query.q, mode: "insensitive" } },
+            { code: { contains: query.q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  const total = await prisma.item.count({ where });
+  const totalPages = Math.max(1, Math.ceil(total / query.perPage));
+  const page = Math.min(Math.max(1, query.page), totalPages);
+
+  const items =
+    total === 0
+      ? []
+      : await prisma.item.findMany({
+          where,
+          orderBy: [{ category: { name: "asc" } }, { code: "asc" }],
+          skip: (page - 1) * query.perPage,
+          take: query.perPage,
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            unit: true,
+            stock: true,
+            minimumStock: true,
+            category: {
+              select: { slug: true, name: true },
+            },
+          },
+        });
+
+  return {
+    items,
+    total,
+    page,
+    totalPages,
+    perPage: query.perPage,
+  };
+}
