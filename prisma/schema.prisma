@@ -7,6 +7,25 @@ datasource db {
   provider = "postgresql"
 }
 
+enum PermintaanStatus {
+  PENDING
+  PARTIAL
+  APPROVED
+  REJECTED
+}
+
+enum PermintaanItemStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  UNFULFILLED
+}
+
+enum StockMovementType {
+  IN
+  OUT
+}
+
 model Category {
   id        String   @id @default(cuid())
   slug      String   @unique
@@ -25,37 +44,79 @@ model Item {
   minimumStock    Int              @default(0)
   categoryId      String
   category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  active          Boolean          @default(true)
   permintaanItems PermintaanItem[]
+  movements       StockMovement[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
   @@index([categoryId])
   @@index([name])
+  @@index([active])
 }
 
 model Permintaan {
-  id          String           @id @default(cuid())
-  nomor       String           @unique
-  tanggal     DateTime         @db.Date
-  namaPegawai String
-  items       PermintaanItem[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id           String           @id @default(cuid())
+  nomor        String           @unique
+  tanggal      DateTime         @db.Date
+  namaPegawai  String
+  status       PermintaanStatus @default(PENDING)
+  catatan      String?
+  diputuskanAt DateTime?
+  items        PermintaanItem[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   @@index([tanggal])
   @@index([namaPegawai])
+  @@index([status])
 }
 
 model PermintaanItem {
-  id           String     @id @default(cuid())
-  permintaanId String
-  permintaan   Permintaan @relation(fields: [permintaanId], references: [id], onDelete: Cascade)
-  itemId       String
-  item         Item       @relation(fields: [itemId], references: [id], onDelete: Restrict)
-  jumlah       Int
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id              String               @id @default(cuid())
+  permintaanId    String
+  permintaan      Permintaan           @relation(fields: [permintaanId], references: [id], onDelete: Cascade)
+  itemId          String
+  item            Item                 @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  jumlah          Int
+  jumlahDisetujui Int                  @default(0)
+  status          PermintaanItemStatus @default(PENDING)
+  catatan         String?
+  movement        StockMovement?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
 
   @@unique([permintaanId, itemId])
   @@index([itemId])
+  @@index([status])
+}
+
+model StockMovement {
+  id               String            @id @default(cuid())
+  type             StockMovementType
+  itemId           String
+  item             Item              @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  quantity         Int
+  date             DateTime          @db.Date
+  note             String?
+  stockBefore      Int
+  stockAfter       Int
+  permintaanItemId String?           @unique
+  permintaanItem   PermintaanItem?   @relation(fields: [permintaanItemId], references: [id], onDelete: SetNull)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([itemId])
+  @@index([date])
+  @@index([type])
+}
+
+model Employee {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active])
 }

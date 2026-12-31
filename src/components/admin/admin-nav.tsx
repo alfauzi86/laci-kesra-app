@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  IconCategory,
+  IconFileCheck,
+  IconLayoutDashboard,
+  IconPackage,
+  IconReportAnalytics,
+  IconTruckDelivery,
+  IconUsers,
+  type Icon,
+} from "@tabler/icons-react";
+import { cn } from "@/lib/cn";
+
+type AdminNavItem = {
+  href: string;
+  label: string;
+  icon: Icon;
+  exact?: boolean;
+};
+
+const ITEMS: AdminNavItem[] = [
+  { href: "/admin", label: "Ringkasan", icon: IconLayoutDashboard, exact: true },
+  { href: "/admin/permintaan", label: "Permintaan", icon: IconFileCheck },
+  { href: "/admin/barang", label: "Barang", icon: IconPackage },
+  { href: "/admin/stok", label: "Stok", icon: IconTruckDelivery },
+  { href: "/admin/kategori", label: "Kategori", icon: IconCategory },
+  { href: "/admin/pegawai", label: "Pegawai", icon: IconUsers },
+  { href: "/admin/laporan", label: "Laporan", icon: IconReportAnalytics },
+];
+
+export function AdminNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="Navigasi admin"
+      className="mb-6 overflow-x-auto rounded-2xl border border-neutral-200/80 bg-white p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+    >
+      <ul className="flex min-w-max items-center gap-1">
+        {ITEMS.map((item) => {
+          const active = item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const IconComponent = item.icon;
+
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15",
+                  active
+                    ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200"
+                    : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900",
+                )}
+              >
+                <IconComponent
+                  size={17}
+                  stroke={2}
+                  aria-hidden="true"
+                  className={active ? "text-blue-600" : "text-neutral-400"}
+                />
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

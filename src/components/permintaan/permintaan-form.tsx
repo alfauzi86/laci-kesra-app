@@ -11,7 +11,6 @@ import {
   IconShoppingCartPlus,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/cn";
-import { dummyPegawai } from "@/data/pegawai";
 import { createPermintaan } from "@/lib/permintaan/actions";
 import { formatIsoToDisplay, parseDisplayToIso } from "@/lib/permintaan/date";
 import {
@@ -33,6 +32,7 @@ type PermintaanFormProps = {
   today: string;
   categories: PermintaanCategory[];
   items: PermintaanItemOption[];
+  pegawai: string[];
 };
 
 export function PermintaanForm({
@@ -40,6 +40,7 @@ export function PermintaanForm({
   today,
   categories,
   items,
+  pegawai,
 }: PermintaanFormProps) {
   const [nomor, setNomor] = useState(initialNomor);
   const [maxTanggal, setMaxTanggal] = useState(today);
@@ -389,9 +390,11 @@ export function PermintaanForm({
                   )}
                 >
                   <option value="" disabled>
-                    Pilih nama pegawai
+                    {pegawai.length > 0
+                      ? "Pilih nama pegawai"
+                      : "Belum ada pegawai aktif"}
                   </option>
-                  {dummyPegawai.map((nama) => (
+                  {pegawai.map((nama) => (
                     <option key={nama} value={nama}>
                       {nama}
                     </option>
@@ -416,6 +419,11 @@ export function PermintaanForm({
                   className="mt-1 text-xs font-medium text-red-600"
                 >
                   {fieldErrors.namaPegawai}
+                </p>
+              ) : pegawai.length === 0 ? (
+                <p className="mt-1 text-xs font-medium text-amber-700">
+                  Admin perlu menambahkan atau mengaktifkan pegawai terlebih
+                  dahulu.
                 </p>
               ) : null}
             </div>

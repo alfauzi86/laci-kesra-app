@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "@idds/react/index.css";
@@ -62,12 +63,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <AppProviders>
           <div className="flex min-h-dvh flex-col">
-            <SiteHeader />
+            <Suspense fallback={<div aria-hidden="true" className="h-16 border-b border-neutral-200/80 bg-white lg:h-[72px]" />}>
+              <SiteHeader />
+            </Suspense>
             <main id="konten" tabIndex={-1} className="flex-1 outline-none">
               {children}
             </main>
             <SiteFooter />
-            <MobileBottomNav />
+            <Suspense fallback={null}>
+              <MobileBottomNav />
+            </Suspense>
           </div>
         </AppProviders>
       </body>

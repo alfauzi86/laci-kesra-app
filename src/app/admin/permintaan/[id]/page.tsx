@@ -1,0 +1,178 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  IconArrowLeft,
+  IconClockHour4,
+  IconFileCheck,
+  IconUser,
+} from "@tabler/icons-react";
+import {
+  PermintaanDecisionPanel,
+  type PermintaanPanelItem,
+} from "@/components/admin/permintaan-decision-panel";
+import { PermintaanStatusBadge } from "@/components/admin/status-badge";
+import { adminCardClass } from "@/components/admin/styles";
+import { getPermintaanDetail } from "@/lib/admin/queries/permintaan";
+import {
+  formatDateId,
+  formatDateTimeId,
+  formatNumber,
+} from "@/lib/admin/shared";
+
+export const metadata: Metadata = {
+  title: "Detail Permintaan",
+};
+
+type DetailPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export default function PermintaanDetailPage({ params }: DetailPageProps) {
+  return (
+    <Suspense fallback={<DetailSkeleton />}>
+      <DetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function DetailContent({ params }: DetailPageProps) {
+  const { id } = await params;
+  const detail = await getPermintaanDetail(id);
+
+  if (!detail) {
+    notFound();
+  }
+
+  const decisionItems = detail.items.filter((item) => item.status !== "UNFULFILLED");
+  const totalDiminta = detail.items.reduce((sum, item) => sum + item.jumlah, 0);
+  const totalDisetujui = detail.items.reduce(
+    (sum, item) => sum + item.jumlahDisetujui,
+    0,
+  );
+  const pendingCount = decisionItems.filter((item) => item.status === "PENDING").length;
+  const approvedCount = decisionItems.filter((item) => item.status === "APPROVED").length;
+
+  const panelItems: PermintaanPanelItem[] = detail.items.map((item) => ({
+    id: item.id,
+    code: item.item.code,
+    name: item.item.name,
+    unit: item.item.unit,
+    categoryName: item.item.category.name,
+    jumlah: item.jumlah,
+    jumlahDisetujui: item.jumlahDisetujui,
+    status: item.status,
+    catatan: item.catatan,
+    stock: item.item.stock,
+    active: item.item.active,
+  }));
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <Link
+          href="/admin/permintaan"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600 transition-colors hover:text-blue-700"
+        >
+          <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
+          Kembali ke daftar permintaan
+        </Link>
+      </div>
+
+      <section className={`${adminCardClass} overflow-hidden`}>
+        <div className="border-b border-neutral-200/80 px-4 py-5 sm:px-5 lg:px-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 place-items-center rounded-xl bg-blue-50 text-blue-600"
+                >
+                  <IconFileCheck size={19} stroke={1.9} />
+                </span>
+                <p className="font-mono text-sm font-bold text-neutral-900">
+                  {detail.nomor}
+                </p>
+                <PermintaanStatusBadge status={detail.status} />
+              </div>
+              <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-neutral-900">
+                Permintaan Barang
+              </h2>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-neutral-500 sm:text-sm">
+                <span className="inline-flex items-center gap-1.5">
+                  <IconUser size={15} stroke={1.9} aria-hidden="true" />
+                  {detail.namaPegawai}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <IconClockHour4 size={15} stroke={1.9} aria-hidden="true" />
+                  Diajukan {formatDateId(detail.tanggal)} &middot;{" "}
+                  {formatDateTimeId(detail.createdAt)} WIB
+                </span>
+              </div>
+            </div>
+
+            <dl className="grid shrink-0 grid-cols-2 gap-3 sm:w-72">
+              <div className="rounded-xl bg-neutral-50 px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-neutral-500">Barang</dt>
+                <dd className="mt-0.5 text-lg font-bold text-neutral-900 tabular-nums">
+                  {formatNumber(decisionItems.length)}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-neutral-50 px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-neutral-500">Total diminta</dt>
+                <dd className="mt-0.5 text-lg font-bold text-neutral-900 tabular-nums">
+                  {formatNumber(totalDiminta)}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-green-50 px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-green-700">Disetujui</dt>
+                <dd className="mt-0.5 text-lg font-bold text-green-800 tabular-nums">
+                  {formatNumber(approvedCount)}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-amber-50 px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-amber-700">Menunggu</dt>
+                <dd className="mt-0.5 text-lg font-bold text-amber-800 tabular-nums">
+                  {formatNumber(pendingCount)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {detail.catatan ? (
+            <div className="mt-4 rounded-xl border border-neutral-200/80 bg-neutral-50/80 px-3.5 py-3 text-sm text-neutral-700">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                Catatan keputusan
+              </p>
+              <p className="mt-1 leading-relaxed">{detail.catatan}</p>
+            </div>
+          ) : null}
+
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
+            <span>Total disetujui: {formatNumber(totalDisetujui)} unit</span>
+            {detail.diputuskanAt ? (
+              <span>
+                Diputuskan {formatDateTimeId(detail.diputuskanAt)} WIB
+              </span>
+            ) : (
+              <span>Belum seluruh barang diputuskan</span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <PermintaanDecisionPanel permintaanId={detail.id} items={panelItems} />
+    </div>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <div aria-hidden="true" className="space-y-5">
+      <div className="h-5 w-56 animate-pulse rounded bg-neutral-200/70" />
+      <div className="h-48 animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70" />
+      <div className="h-72 animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70" />
+    </div>
+  );
+}
