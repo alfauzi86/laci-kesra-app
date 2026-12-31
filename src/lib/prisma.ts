@@ -6,7 +6,10 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  const connectionString = process.env.DATABASE_URL;
+  // Di Vercel + Prisma Postgres, DATABASE_URL_POOLED dipakai untuk traffic
+  // aplikasi, sedangkan DATABASE_URL (langsung) dipakai oleh migrasi.
+  const connectionString =
+    process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL;
 
   if (!connectionString) {
     throw new Error(

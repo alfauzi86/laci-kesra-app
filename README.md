@@ -28,7 +28,7 @@ Tahap pertama aplikasi ini berisi satu halaman **Dashboard Inventaris** yang men
 
 ### Prasyarat
 
-- Node.js 20.9 atau lebih baru
+- Node.js 20.19+, 22.12+, atau 24+ (sesuai syarat Prisma 7 dan Next.js 16)
 - npm
 - Basis data PostgreSQL, atau server PostgreSQL lokal dari Prisma CLI (lihat di bawah)
 
@@ -42,22 +42,21 @@ Perintah `postinstall` akan menjalankan `prisma generate` untuk membuat Prisma C
 
 ### 2. Siapkan basis data
 
-Salin `.env.example` menjadi `.env`, lalu isi `DATABASE_URL`.
-
-Jika belum memiliki PostgreSQL, Anda dapat menjalankan PostgreSQL lokal bawaan Prisma:
+Salin `.env.example` menjadi `.env`. Untuk pengembangan lokal, jalankan Prisma Postgres lokal:
 
 ```bash
 npx prisma dev -d -n laci-kesra
 npx prisma dev ls
 ```
 
-Salin `DATABASE_URL` yang ditampilkan ke `.env`, contohnya:
+Salin `DATABASE_URL` dan `SHADOW_DATABASE_URL` yang ditampilkan ke `.env`. Port database dan database bayangan biasanya bersebelahan (contoh `51214` dan `51215`):
 
 ```env
 DATABASE_URL="postgres://postgres:postgres@localhost:51214/template1?sslmode=disable"
+SHADOW_DATABASE_URL="postgres://postgres:postgres@localhost:51215/template1?sslmode=disable"
 ```
 
-> Port dapat berbeda. Jika server `prisma dev` dijalankan ulang, periksa kembali URL-nya dengan `npx prisma dev ls`.
+> Server `prisma dev` harus tetap berjalan saat aplikasi dipakai. Jika sudah berhenti, jalankan lagi dengan `npx prisma dev start laci-kesra`. Jika port berubah, periksa URL terbaru dengan `npx prisma dev ls`.
 
 ### 3. Jalankan migrasi dan data contoh
 
@@ -143,14 +142,12 @@ Nilai parameter yang tidak valid diabaikan dan dikembalikan ke default. Contoh: 
 
 1. Push repositori ini ke GitHub/GitLab/Bitbucket, lalu impor proyek di [Vercel](https://vercel.com/new).
 2. Siapkan basis data PostgreSQL. Cara termudah adalah menambahkan **Prisma Postgres** melalui Vercel Marketplace, lalu menghubungkannya ke proyek. Alternatifnya, gunakan PostgreSQL lain (Neon, Supabase, RDS, dan sebagainya).
-3. Pastikan environment variable `DATABASE_URL` tersedia untuk **Production** dan **Preview** di Project Settings → Environment Variables. Untuk Prisma Postgres dari Vercel, biasanya variabel ini sudah ditambahkan otomatis saat integrasi dihubungkan.
-4. Atur **Build Command** di Project Settings → Build & Deployment menjadi:
+3. Integrasi Prisma Postgres dari Vercel Marketplace akan mengisi environment variable secara otomatis untuk environment yang dipilih (Production/Preview/Development):
+   - `DATABASE_URL` — koneksi langsung, dipakai Prisma CLI untuk migrasi dan seed.
+   - `DATABASE_URL_POOLED` — koneksi pooled, dipakai aplikasi untuk traffic runtime (jika tidak ada, aplikasi memakai `DATABASE_URL`).
 
-   ```bash
-   npm run vercel-build
-   ```
-
-   Skrip ini menjalankan `prisma generate`, `prisma migrate deploy`, lalu `next build`. Dengan demikian tabel dibuat/diperbarui otomatis setiap deploy. Jika lebih suka migrasi manual, jalankan `npx prisma migrate deploy` dengan `DATABASE_URL` produksi lalu gunakan Build Command default (`npm run build`).
+   Pastikan kedua variabel tersedia untuk **Production** dan **Preview** di Project Settings → Environment Variables.
+4. `vercel.json` sudah mengatur Build Command ke `npm run vercel-build`. Skrip ini menjalankan `prisma generate`, `prisma migrate deploy`, lalu `next build`, sehingga tabel dibuat/diperbarui otomatis setiap deploy. Tidak perlu mengubah Build Command di dashboard.
 5. Setelah deploy pertama berhasil, data contoh dapat diisi opsional dengan menjalankan `npm run db:seed` menggunakan `DATABASE_URL` produksi:
 
    ```bash
