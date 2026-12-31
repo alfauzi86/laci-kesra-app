@@ -4,11 +4,14 @@ import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { DatePicker, TextField } from "@idds/react";
 import {
   IconAlertCircle,
+  IconChevronDown,
   IconCircleCheck,
   IconDeviceFloppy,
   IconPlus,
   IconShoppingCartPlus,
 } from "@tabler/icons-react";
+import { cn } from "@/lib/cn";
+import { dummyPegawai } from "@/data/pegawai";
 import { createPermintaan } from "@/lib/permintaan/actions";
 import { formatIsoToDisplay, parseDisplayToIso } from "@/lib/permintaan/date";
 import {
@@ -355,19 +358,67 @@ export function PermintaanForm({
               ) : null}
             </div>
 
-            <TextField
-              id="nama-pegawai"
-              label="Nama Pegawai"
-              value={namaPegawai}
-              onChange={handleNamaPegawaiChange}
-              placeholder="Nama pegawai yang mengajukan"
-              maxLength={MAX_NAMA_PEGAWAI_LENGTH}
-              autoComplete="name"
-              required
-              showClearButton={false}
-              status={fieldErrors.namaPegawai ? "error" : "neutral"}
-              statusMessage={fieldErrors.namaPegawai}
-            />
+            <div>
+              <label
+                htmlFor="nama-pegawai"
+                className="mb-2 block text-sm font-medium text-neutral-800"
+              >
+                Nama Pegawai
+                <span className="ml-0.5 text-red-500" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <div className="relative">
+                <select
+                  id="nama-pegawai"
+                  value={namaPegawai}
+                  onChange={(event) =>
+                    handleNamaPegawaiChange(event.target.value)
+                  }
+                  required
+                  aria-invalid={fieldErrors.namaPegawai ? true : undefined}
+                  aria-describedby={
+                    fieldErrors.namaPegawai ? "nama-pegawai-error" : undefined
+                  }
+                  className={cn(
+                    "h-11 w-full appearance-none rounded-[10px] border bg-white pl-3.5 pr-9 text-sm font-medium shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors focus:outline-none focus:ring-4",
+                    namaPegawai ? "text-neutral-800" : "text-neutral-400",
+                    fieldErrors.namaPegawai
+                      ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
+                      : "border-neutral-200 hover:border-neutral-300 focus:border-blue-500 focus:ring-blue-500/15",
+                  )}
+                >
+                  <option value="" disabled>
+                    Pilih nama pegawai
+                  </option>
+                  {dummyPegawai.map((nama) => (
+                    <option key={nama} value={nama}>
+                      {nama}
+                    </option>
+                  ))}
+                </select>
+                <IconChevronDown
+                  size={17}
+                  stroke={2}
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2",
+                    fieldErrors.namaPegawai
+                      ? "text-red-500"
+                      : "text-neutral-500",
+                  )}
+                />
+              </div>
+              {fieldErrors.namaPegawai ? (
+                <p
+                  id="nama-pegawai-error"
+                  role="alert"
+                  className="mt-1 text-xs font-medium text-red-600"
+                >
+                  {fieldErrors.namaPegawai}
+                </p>
+              ) : null}
+            </div>
           </div>
 
           <div className="mt-6 border-t border-neutral-200/80 pt-5">
