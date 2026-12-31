@@ -11,6 +11,7 @@ export type PermintaanFormData = {
   nomor: string;
   categories: PermintaanCategory[];
   items: PermintaanItemOption[];
+  pegawai: string[];
 };
 
 export async function getPermintaanFormData(): Promise<PermintaanFormData> {
@@ -21,12 +22,14 @@ export async function getPermintaanFormData(): Promise<PermintaanFormData> {
   const prisma = getPrisma();
   const today = todayIso();
 
-  const [categories, items, nomor] = await Promise.all([
+  const [categories, items, pegawai, nomor] = await Promise.all([
     prisma.category.findMany({
+      where: { items: { some: { active: true } } },
       orderBy: { name: "asc" },
       select: { slug: true, name: true },
     }),
     prisma.item.findMany({
+      where: { active: true },
       orderBy: [{ category: { name: "asc" } }, { name: "asc" }],
       select: {
         id: true,
@@ -40,8 +43,19 @@ export async function getPermintaanFormData(): Promise<PermintaanFormData> {
         },
       },
     }),
+    prisma.employee.findMany({
+      where: { active: true },
+      orderBy: { name: "asc" },
+      select: { name: true },
+    }),
     getNextNomorPermintaan(today),
   ]);
 
-  return { today, nomor, categories, items };
+  return {
+    today,
+    nomor,
+    categories,
+    items,
+    pegawai: pegawai.map((row) => row.name),
+  };
 }

@@ -12,11 +12,12 @@ import type {
 
 export async function getInventoryCategories(): Promise<InventoryCategory[]> {
   const categories = await getPrisma().category.findMany({
+    where: { items: { some: { active: true } } },
     orderBy: { name: "asc" },
     select: {
       slug: true,
       name: true,
-      _count: { select: { items: true } },
+      _count: { select: { items: { where: { active: true } } } },
     },
   });
 
@@ -29,6 +30,7 @@ export async function getInventoryCategories(): Promise<InventoryCategory[]> {
 
 export async function getInventorySummary(): Promise<InventorySummary> {
   const rows = await getPrisma().item.findMany({
+    where: { active: true },
     select: { stock: true, minimumStock: true },
   });
 
@@ -41,6 +43,7 @@ export async function getInventoryPage(
   const prisma = getPrisma();
 
   const where: Prisma.ItemWhereInput = {
+    active: true,
     ...(query.category
       ? { category: { slug: query.category } }
       : {}),

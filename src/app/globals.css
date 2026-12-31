@@ -349,3 +349,94 @@
     animation: none;
   }
 }
+
+/* Cetak / simpan PDF: hanya area laporan yang ditampilkan. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  /* Paksa palet terang saat mencetak agar laporan tetap terbaca dari mode gelap. */
+  [data-theme="dark"] {
+    color-scheme: light;
+    --laci-canvas: #ffffff;
+    --laci-surface: #ffffff;
+    --laci-neutral-50: #fdfbfb;
+    --laci-neutral-100: #f2f2f2;
+    --laci-neutral-200: #e5e5e5;
+    --laci-neutral-300: #d4d4d4;
+    --laci-neutral-500: #737373;
+    --laci-neutral-600: #525252;
+    --laci-neutral-700: #404040;
+    --laci-neutral-800: #1f1f1f;
+    --laci-neutral-900: #141414;
+    --laci-blue-50: #fafcff;
+    --laci-blue-100: #ecf3fe;
+    --laci-blue-200: #dceafe;
+    --laci-blue-600: #0049b8;
+    --laci-blue-700: #002a69;
+    --laci-green-50: #fafffa;
+    --laci-green-100: #edfded;
+    --laci-green-200: #e0fae0;
+    --laci-green-600: #288034;
+    --laci-green-700: #1b561a;
+    --laci-red-50: #fffafa;
+    --laci-red-100: #fdeded;
+    --laci-red-200: #ffe0e0;
+    --laci-red-600: #d50b0b;
+    --laci-red-700: #570303;
+  }
+
+  .page-backdrop {
+    background-image: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-area {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .print-area .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  .print-area table {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 10px !important;
+  }
+
+  .print-area thead {
+    display: table-header-group;
+  }
+
+  .print-area tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-area th,
+  .print-area td {
+    padding: 6px 8px !important;
+    white-space: normal !important;
+    word-break: break-word;
+  }
+
+  .print-area .ring-1,
+  .print-area [class*="rounded-full"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

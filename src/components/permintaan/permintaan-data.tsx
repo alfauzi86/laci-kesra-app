@@ -10,6 +10,7 @@ export async function PermintaanData() {
       today={data.today}
       categories={data.categories}
       items={data.items}
+      pegawai={data.pegawai}
     />
   );
 }

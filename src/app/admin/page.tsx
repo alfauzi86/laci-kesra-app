@@ -1,57 +1,267 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { AdminLogoutButton } from "@/components/auth/admin-logout-button";
-import { PlaceholderPage } from "@/components/placeholder-page";
-import { getAdminSession } from "@/lib/auth/session";
+import Link from "next/link";
+import {
+  IconAlertTriangle,
+  IconArrowDownLeft,
+  IconArrowUpRight,
+  IconCategory,
+  IconFileCheck,
+  IconPackage,
+  IconReportAnalytics,
+  IconUsers,
+} from "@tabler/icons-react";
+import { getAdminDashboardData } from "@/lib/admin/queries/dashboard";
+import {
+  formatDateId,
+  formatNumber,
+} from "@/lib/admin/shared";
+import { MovementTypeBadge, PermintaanStatusBadge } from "@/components/admin/status-badge";
+import { adminBtnPrimary, adminBtnSecondary, adminCardClass } from "@/components/admin/styles";
 
 export const metadata: Metadata = {
-  title: "Admin",
-  description: "Pengelolaan data barang dan persediaan LACI KESRA.",
+  title: "Ringkasan Admin",
 };
 
-export default function AdminPage() {
+export default function AdminDashboardPage() {
   return (
-    <Suspense fallback={<AdminPageFallback />}>
-      <AdminContent />
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent />
     </Suspense>
   );
 }
 
-async function AdminContent() {
-  const session = await getAdminSession();
+async function DashboardContent() {
+  const data = await getAdminDashboardData();
 
-  if (!session) {
-    redirect("/?login=admin");
-  }
+  const cards = [
+    {
+      label: "Permintaan menunggu",
+      value: data.pendingCount,
+      detail: `${data.partialCount} permintaan diproses sebagian`,
+      icon: IconFileCheck,
+      iconClass: "bg-amber-50 text-amber-600",
+    },
+    {
+      label: "Stok menipis / habis",
+      value: data.inventory.low + data.inventory.out,
+      detail: `${data.inventory.low} menipis, ${data.inventory.out} habis`,
+      icon: IconAlertTriangle,
+      iconClass: "bg-red-50 text-red-600",
+    },
+    {
+      label: "Barang aktif",
+      value: data.inventory.total,
+      detail: `${data.inventory.available} tersedia, ${data.activeCategoryCount} kategori aktif`,
+      icon: IconPackage,
+      iconClass: "bg-blue-50 text-blue-600",
+    },
+    {
+      label: "Pegawai aktif",
+      value: data.activeEmployeeCount,
+      detail: `${data.employeeCount} pegawai terdaftar`,
+      icon: IconUsers,
+      iconClass: "bg-green-50 text-green-600",
+    },
+  ];
 
   return (
-    <PlaceholderPage
-      eyebrow="Bagian Kesejahteraan Rakyat"
-      title="Halaman Admin"
-      description="Kelola data barang, kategori, dan stok persediaan Kesra."
-      icon="admin"
-      featureName="Fitur Admin Segera Hadir"
-      featureDescription="Halaman ini akan menjadi ruang pengelolaan data inventaris bagi administrator, mulai dari pencatatan barang hingga penyesuaian stok."
-      points={[
-        "Tambah, ubah, dan hapus data barang",
-        "Pengelolaan kategori dan satuan barang",
-        "Pengaturan stok minimum per barang",
-        "Penyesuaian stok masuk dan keluar",
-      ]}
-      headerAction={<AdminLogoutButton />}
-    />
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2.5">
+        <Link href="/admin/permintaan" className={adminBtnPrimary}>
+          <IconFileCheck size={17} stroke={2} aria-hidden="true" />
+          Proses Permintaan
+        </Link>
+        <Link href="/admin/stok" className={adminBtnSecondary}>
+          <IconPackage size={17} stroke={2} aria-hidden="true" />
+          Catat Stok
+        </Link>
+        <Link href="/admin/laporan" className={adminBtnSecondary}>
+          <IconReportAnalytics size={17} stroke={2} aria-hidden="true" />
+          Buat Laporan
+        </Link>
+      </div>
+
+      <section aria-label="Ringkasan data" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card) => {
+          const IconComponent = card.icon;
+
+          return (
+            <article key={card.label} className={`${adminCardClass} p-4 sm:p-5`}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-medium text-neutral-500">{card.label}</p>
+                  <p className="mt-2 text-2xl font-bold tracking-[-0.03em] text-neutral-900 tabular-nums">
+                    {formatNumber(card.value)}
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className={`grid size-10 shrink-0 place-items-center rounded-xl ${card.iconClass}`}
+                >
+                  <IconComponent size={20} stroke={1.9} />
+                </span>
+              </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-neutral-500">
+                {card.detail}
+              </p>
+            </article>
+          );
+        })}
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className={`${adminCardClass} overflow-hidden`}>
+          <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+            <div>
+              <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+                Permintaan Perlu Diproses
+              </h2>
+              <p className="mt-0.5 text-xs text-neutral-500">
+                Permintaan menunggu dan diproses sebagian.
+              </p>
+            </div>
+            <Link
+              href="/admin/permintaan"
+              className="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            >
+              Lihat semua
+            </Link>
+          </div>
+
+          {data.pendingList.length === 0 ? (
+            <p className="px-5 py-10 text-center text-sm text-neutral-500">
+              Tidak ada permintaan yang perlu diproses.
+            </p>
+          ) : (
+            <ul className="divide-y divide-neutral-100">
+              {data.pendingList.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={`/admin/permintaan/${item.id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-blue-50/40 sm:px-5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-neutral-900">
+                        {item.nomor}
+                      </p>
+                      <p className="mt-1 truncate text-xs text-neutral-500">
+                        {item.namaPegawai} &middot; {formatDateId(item.tanggal)} &middot;{" "}
+                        {item.itemCount} barang ({formatNumber(item.totalJumlah)} unit)
+                      </p>
+                    </div>
+                    <PermintaanStatusBadge status={item.status} className="shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className={`${adminCardClass} overflow-hidden`}>
+          <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+            <div>
+              <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+                Pergerakan Stok Terbaru
+              </h2>
+              <p className="mt-0.5 text-xs text-neutral-500">
+                Catatan barang masuk dan keluar terakhir.
+              </p>
+            </div>
+            <Link
+              href="/admin/stok"
+              className="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-700"
+            >
+              Riwayat
+            </Link>
+          </div>
+
+          {data.recentMovements.length === 0 ? (
+            <p className="px-5 py-10 text-center text-sm text-neutral-500">
+              Belum ada pergerakan stok.
+            </p>
+          ) : (
+            <ul className="divide-y divide-neutral-100">
+              {data.recentMovements.map((movement) => (
+                <li key={movement.id} className="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-neutral-900">
+                      {movement.item.name}
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500">
+                      <span>{formatDateId(movement.date)}</span>
+                      <span aria-hidden="true">&middot;</span>
+                      <span className="font-mono">{movement.item.code}</span>
+                      {movement.reference ? (
+                        <>
+                          <span aria-hidden="true">&middot;</span>
+                          <span>{movement.reference}</span>
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <MovementTypeBadge type={movement.type} />
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-700 tabular-nums">
+                      {movement.type === "IN" ? (
+                        <IconArrowDownLeft size={14} stroke={2.2} aria-hidden="true" className="text-green-600" />
+                      ) : (
+                        <IconArrowUpRight size={14} stroke={2.2} aria-hidden="true" className="text-blue-600" />
+                      )}
+                      {formatNumber(movement.quantity)} {movement.item.unit}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <section className={`${adminCardClass} p-4 sm:p-5`}>
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
+          >
+            <IconCategory size={20} stroke={1.9} />
+          </span>
+          <div>
+            <h2 className="text-sm font-bold text-neutral-900">
+              Alur kerja admin
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
+              Permintaan baru berstatus menunggu. Setujui seluruh atau sebagian
+              barang; stok berkurang dan tercatat sebagai barang keluar saat
+              persetujuan disimpan. Sisa jumlah yang tidak disetujui ditandai
+              tidak terpenuhi.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 
-function AdminPageFallback() {
+function DashboardSkeleton() {
   return (
-    <div className="page-backdrop">
-      <div className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8 lg:pb-24 lg:pt-10">
-        <div className="h-6 w-48 animate-pulse rounded-full bg-neutral-200/80" />
-        <div className="mt-4 h-8 w-64 animate-pulse rounded-lg bg-neutral-200/80" />
-        <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-neutral-200/70" />
-        <div className="mt-8 h-80 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
+    <div aria-hidden="true" className="space-y-5">
+      <div className="flex gap-2.5">
+        <div className="h-10 w-40 animate-pulse rounded-[10px] bg-neutral-200/80" />
+        <div className="h-10 w-28 animate-pulse rounded-[10px] bg-neutral-200/70" />
+        <div className="h-10 w-32 animate-pulse rounded-[10px] bg-neutral-200/70" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-32 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70"
+          />
+        ))}
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="h-72 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
+        <div className="h-72 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
       </div>
     </div>
   );

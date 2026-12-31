@@ -111,11 +111,28 @@ export async function createPermintaan(
   }
 
   const prisma = getPrisma();
-  const dbItems = await prisma.item.findMany({
-    where: { id: { in: [...jumlahByItemId.keys()] } },
-    select: { id: true, name: true, unit: true, stock: true },
-  });
+  const [employee, dbItems] = await Promise.all([
+    prisma.employee.findFirst({
+      where: { name: namaPegawai, active: true },
+      select: { id: true },
+    }),
+    prisma.item.findMany({
+      where: { id: { in: [...jumlahByItemId.keys()] }, active: true },
+      select: { id: true, name: true, unit: true, stock: true },
+    }),
+  ]);
   const itemById = new Map(dbItems.map((item) => [item.id, item]));
+
+  if (!employee) {
+    return {
+      ok: false,
+      message: "Nama pegawai tidak ditemukan atau sudah tidak aktif.",
+      fieldErrors: {
+        namaPegawai:
+          "Pilih nama pegawai yang tersedia. Muat ulang halaman lalu coba lagi.",
+      },
+    };
+  }
 
   for (const [itemId, jumlah] of jumlahByItemId) {
     const item = itemById.get(itemId);

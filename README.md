@@ -2,18 +2,24 @@
 
 **Layanan Administrasi dan Catatan Inventaris Kesra** — Bagian Kesejahteraan Rakyat, Sekretariat Daerah Kabupaten Kediri.
 
-Tahap pertama aplikasi ini berisi satu halaman **Dashboard Inventaris** yang menampilkan ringkasan stok dan daftar persediaan barang. Halaman **Permintaan** dan **Admin** sudah tersedia sebagai placeholder untuk pengembangan berikutnya.
+Aplikasi ini mencakup **Dashboard Inventaris**, formulir **Permintaan Barang** untuk pegawai, dan **Panel Admin** untuk mengelola permintaan, persediaan, kategori, pegawai, serta laporan.
 
 ## Fitur
 
+### Dashboard dan Permintaan (publik)
 - Ringkasan total jenis barang, stok tersedia, stok menipis, dan stok habis.
-- Pencarian barang berdasarkan nama atau kode, dengan pembaruan otomatis setelah berhenti mengetik.
-- Filter kategori dengan dropdown yang mendukung navigasi papan ketik.
-- Tabel persediaan responsif: tabel di tablet/desktop dan kartu ringkas di ponsel.
-- Pagination dengan pilihan jumlah baris per halaman (10, 20, 50).
-- State pencarian, filter, halaman, dan jumlah baris tersimpan di URL sehingga mudah dibagikan atau dimuat ulang.
-- Warna status mengikuti IDDS: hijau untuk **Tersedia**, kuning untuk **Menipis**, merah untuk **Habis**, selalu disertai ikon dan teks.
-- Tampilan mengikuti INA Digital Design System (IDDS), dengan navigasi atas di desktop dan navigasi bawah di ponsel.
+- Pencarian barang berdasarkan nama atau kode, filter kategori, pagination, dan state di URL.
+- Formulir permintaan barang dengan nomor otomatis, pilihan pegawai aktif, dan validasi stok.
+- Tabel persediaan responsif dan tampilan mengikuti INA Digital Design System (IDDS).
+
+### Panel Admin (`/admin`, dilindungi login admin)
+- Ringkasan permintaan menunggu, stok menipis/habis, barang aktif, dan pegawai aktif.
+- **Permintaan**: filter status, pencarian, persetujuan penuh atau sebagian per barang, penolakan per barang, serta setujui/tolak semua. Stok berkurang otomatis dan tercatat sebagai barang keluar saat disetujui.
+- **Barang**: tambah, ubah, nonaktifkan/aktifkan, dan hapus barang yang belum memiliki riwayat.
+- **Stok**: catat barang masuk/keluar manual dan lihat riwayat pergerakan stok.
+- **Kategori**: tambah, ubah, dan hapus kategori yang belum dipakai barang.
+- **Pegawai**: tambah, ubah, nonaktifkan/aktifkan, dan hapus nama pegawai.
+- **Laporan**: laporan stok, barang masuk, barang keluar, dan permintaan dengan filter tanggal/kategori; dapat dicetak/di-simpan sebagai PDF melalui dialog cetak peramban atau diunduh sebagai Excel (`.xlsx`).
 
 ## Teknologi
 
@@ -23,6 +29,7 @@ Tahap pertama aplikasi ini berisi satu halaman **Dashboard Inventaris** yang men
 - [Tailwind CSS v4](https://tailwindcss.com) dengan token [IDDS](https://design.inadigital.go.id)
 - `@idds/react` dan `@idds/styles`
 - `@tabler/icons-react`
+- `exceljs` untuk ekspor laporan Excel
 
 ## Menjalankan di Lokal
 
@@ -65,7 +72,9 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Seed bersifat idempoten (menggunakan `upsert`) dan mengisi 48 jenis barang dalam 6 kategori: 30 tersedia, 11 menipis, dan 7 habis.
+Seed bersifat idempoten (menggunakan `upsert`) dan mengisi 48 jenis barang dalam 6 kategori: 30 tersedia, 11 menipis, dan 7 habis, serta 8 nama pegawai contoh.
+
+Untuk masuk ke Panel Admin, isi `ADMIN_USERNAME`, `ADMIN_PASSWORD`, dan `ADMIN_SESSION_SECRET` di `.env` (lihat `.env.example`). Klik menu **Admin** di navigasi lalu masukkan kredensial tersebut.
 
 ### 4. Jalankan aplikasi
 
@@ -97,24 +106,31 @@ Buka [http://localhost:3000](http://localhost:3000).
 ```text
 prisma/
   migrations/          Berkas migrasi SQL (ikut di-commit)
-  schema.prisma        Model Category dan Item
+  schema.prisma        Model Category, Item, Permintaan, StockMovement, Employee
   seed.ts              Seed data contoh
 src/
   app/
     page.tsx           Dashboard Inventaris (/)
-    permintaan/        Placeholder Permintaan (/permintaan)
-    admin/             Placeholder Admin (/admin)
+    permintaan/        Formulir Permintaan Barang (/permintaan)
+    admin/             Panel Admin: ringkasan, permintaan, barang, stok,
+                       kategori, pegawai, laporan
+    api/admin/laporan/excel/  Ekspor laporan Excel (.xlsx)
     layout.tsx         Shell aplikasi, metadata, font, IDDS CSS
-    globals.css        Token Tailwind, latar halaman, penyesuaian kecil
+    globals.css        Token Tailwind, latar halaman, gaya cetak laporan
     error.tsx          Tampilan galat saat data gagal dimuat
     not-found.tsx      Halaman 404
   components/
+    admin/             Komponen UI Panel Admin
+    auth/              Dialog login dan tombol keluar admin
     dashboard/         Ringkasan, filter, tabel/kartu, pagination, skeleton
+    permintaan/        Formulir permintaan barang
     layout/            Header, navigasi bawah, footer
-    placeholder-page.tsx
-  data/inventory.ts    Data contoh kategori dan barang
-  lib/inventory/       Tipe, aturan status, parsing query URL, query Prisma
-  lib/prisma.ts        Singleton Prisma Client dengan adapter pg
+  lib/
+    admin/             Query, server actions, helper laporan, dan revalidasi
+    auth/              Sesi admin (iron-session) dan validasi akses
+    inventory/         Tipe, aturan status, parsing query URL, query Prisma
+    permintaan/        Query, tipe, tanggal, dan server action permintaan
+    prisma.ts          Singleton Prisma Client dengan adapter pg
 ```
 
 ## Aturan Status Stok
@@ -154,13 +170,20 @@ Nilai parameter yang tidak valid diabaikan dan dikembalikan ke default. Contoh: 
    DATABASE_URL="postgresql://..." npm run db:seed
    ```
 
-   Seed hanya diperlukan jika ingin data contoh. Untuk penggunaan nyata, data dapat diisi melalui halaman Admin pada tahap berikutnya.
+   Seed hanya diperlukan jika ingin data contoh. Untuk penggunaan nyata, data dapat dikelola melalui Panel Admin.
 
 > Jangan meng-commit `.env` atau kredensial basis data. Berkas `.env.example` hanya berisi contoh format.
 
-## Catatan Tahap Berikutnya
+## Alur Persetujuan Permintaan
 
-- Halaman `/permintaan` dan `/admin` masih berupa tampilan placeholder.
-- Belum ada autentikasi/otorisasi; halaman Admin perlu dilindungi sebelum fitur pengelolaan data ditambahkan.
-- Belum ada fitur tambah/ubah/hapus barang maupun transaksi stok masuk/keluar.
-- Data saat ini adalah data contoh untuk keperluan demonstrasi dan verifikasi tampilan.
+- Permintaan baru berstatus **Menunggu** (`PENDING`).
+- Admin dapat menyetujui jumlah penuh atau sebagian per barang, menolak barang, atau memproses semua sekaligus.
+- Saat barang disetujui, stok dicek ulang di dalam transaksi dan dikurangi; selisih jumlah yang tidak disetujui dicatat sebagai **Tidak terpenuhi** (`UNFULFILLED`).
+- Status permintaan menjadi **Diproses sebagian** (`PARTIAL`) bila baru sebagian keputusan diambil, **Disetujui** (`APPROVED`) bila seluruh barang disetujui, atau **Ditolak** (`REJECTED`) bila seluruh barang ditolak.
+- Setiap persetujuan membuat catatan **Barang Keluar** yang terhubung ke permintaan.
+
+## Catatan Ekspor Laporan
+
+- **Cetak / Simpan PDF** memakai dialog cetak peramban (pilih *Save as PDF*). Tombol ini menyembunyikan navigasi admin dan hanya mencetak area laporan.
+- **Unduh Excel** menghasilkan berkas `.xlsx` melalui `/api/admin/laporan/excel` dan memerlukan sesi admin.
+- Filter tanggal berlaku untuk laporan barang masuk, barang keluar, dan permintaan. Laporan stok menampilkan kondisi terkini; filter kategori berlaku untuk semua jenis laporan.

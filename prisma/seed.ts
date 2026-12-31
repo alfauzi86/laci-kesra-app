@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { inventoryCategories, inventoryItems } from "../src/data/inventory";
+import { dummyPegawai } from "../src/data/pegawai";
 import { summarizeStock } from "../src/lib/inventory/status";
 
 const connectionString = process.env.DATABASE_URL;
@@ -50,6 +51,14 @@ async function main() {
       where: { code: item.code },
       update: data,
       create: { code: item.code, ...data },
+    });
+  }
+
+  for (const nama of dummyPegawai) {
+    await prisma.employee.upsert({
+      where: { name: nama },
+      update: {},
+      create: { name: nama },
     });
   }
 
