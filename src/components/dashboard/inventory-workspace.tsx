@@ -247,7 +247,7 @@ export function InventoryWorkspace({
             </div>
           ) : null}
 
-          <div className="px-4 pb-5 pt-5 sm:px-5 lg:px-6">
+          <div className="px-4 pt-5 sm:px-5 lg:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <h2
@@ -281,8 +281,10 @@ export function InventoryWorkspace({
                 ))}
               </div>
             </div>
+          </div>
 
-            <div className="mt-4 flex flex-col gap-3 sm:mt-5 md:flex-row md:items-end">
+          <div className="sticky top-16 z-30 mt-4 border-b border-neutral-200/80 bg-white px-4 py-3.5 sm:mt-5 sm:px-5 lg:top-[72px] lg:px-6">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end">
               <form
                 role="search"
                 aria-label="Cari barang persediaan"
