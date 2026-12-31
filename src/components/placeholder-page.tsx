@@ -40,7 +40,7 @@ export function PlaceholderPage({
       <div className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8 lg:pb-24 lg:pt-10">
         <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur sm:text-[11px]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-surface/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur sm:text-[11px]">
               <span
                 aria-hidden="true"
                 className="size-1.5 rounded-full bg-blue-500"
@@ -57,7 +57,7 @@ export function PlaceholderPage({
           {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
         </div>
 
-        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <section className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-blue-100/50 blur-3xl"
@@ -110,7 +110,7 @@ export function PlaceholderPage({
 
             <Link
               href="/"
-              className="mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+              className="mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
             >
               <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
               Kembali ke Dashboard

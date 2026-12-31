@@ -61,10 +61,10 @@ const squareButtonBase =
   "inline-flex size-9 items-center justify-center rounded-lg border text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15 disabled:cursor-not-allowed";
 
 const squareButtonEnabled =
-  "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900";
+  "border-neutral-200 bg-surface text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900";
 
 const squareButtonDisabled =
-  "border-neutral-200/70 bg-white text-neutral-300";
+  "border-neutral-200/70 bg-surface text-neutral-300";
 
 export function Pagination({
   page,
@@ -126,7 +126,7 @@ export function Pagination({
                 }
               }}
               aria-label="Jumlah baris per halaman"
-              className="h-9 appearance-none rounded-lg border border-neutral-200 bg-white pl-3 pr-8 text-sm font-medium text-neutral-800 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors hover:border-neutral-300 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-9 appearance-none rounded-lg border border-neutral-200 bg-surface pl-3 pr-8 text-sm font-medium text-neutral-800 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors hover:border-neutral-300 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {PAGE_SIZE_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -240,7 +240,7 @@ export function Pagination({
                   "tabular-nums",
                   active
                     ? "border-blue-500 bg-blue-500 font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.28)]"
-                    : "border-transparent bg-white text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
+                    : "border-transparent bg-surface text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
                 )}
               >
                 {item}

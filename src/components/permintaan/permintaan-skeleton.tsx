@@ -14,7 +14,7 @@ export function PermintaanSkeleton() {
 
       <div
         aria-hidden="true"
-        className="rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+        className="rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
       >
         <div className="border-b border-neutral-200/80 px-4 py-5 sm:px-5 lg:px-6">
           <SkeletonBlock className="h-5 w-56" />

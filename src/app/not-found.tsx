@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <div className="page-backdrop">
       <div className="mx-auto flex w-full max-w-[1200px] items-center justify-center px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:px-8 lg:pb-24 lg:pt-16">
-        <div className="w-full max-w-lg rounded-2xl border border-neutral-200/80 bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:px-10 sm:py-12">
+        <div className="w-full max-w-lg rounded-2xl border border-neutral-200/80 bg-surface px-6 py-10 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:px-10 sm:py-12">
           <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-blue-100 text-blue-600 ring-8 ring-blue-100/50">
             <IconSearchOff size={26} stroke={1.7} aria-hidden="true" />
           </span>
@@ -26,7 +26,7 @@ export default function NotFound() {
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
           >
             <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
             Kembali ke Dashboard

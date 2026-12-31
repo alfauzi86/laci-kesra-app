@@ -51,7 +51,7 @@ function AdminPageFallback() {
         <div className="h-6 w-48 animate-pulse rounded-full bg-neutral-200/80" />
         <div className="mt-4 h-8 w-64 animate-pulse rounded-lg bg-neutral-200/80" />
         <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-neutral-200/70" />
-        <div className="mt-8 h-80 animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70" />
+        <div className="mt-8 h-80 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
       </div>
     </div>
   );

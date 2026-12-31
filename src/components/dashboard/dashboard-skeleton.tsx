@@ -35,7 +35,7 @@ export function DashboardSkeleton({ showHero = false }: DashboardSkeletonProps) 
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5"
+              className="rounded-2xl border border-neutral-200/80 bg-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <SkeletonBlock className="mt-1 h-4 w-20" />
@@ -48,7 +48,7 @@ export function DashboardSkeleton({ showHero = false }: DashboardSkeletonProps) 
           ))}
         </div>
 
-        <div className="mt-5 rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:mt-6">
+        <div className="mt-5 rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:mt-6">
           <div className="flex flex-col gap-4 px-4 pb-4 pt-5 sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:px-6">
             <div>
               <SkeletonBlock className="h-5 w-44" />

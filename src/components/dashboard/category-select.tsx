@@ -217,9 +217,9 @@ export function CategorySelect({
         onClick={handleTriggerClick}
         onKeyDown={handleKeyDown}
         className={cn(
-          "flex h-11 w-full items-center gap-2 rounded-[10px] border bg-white px-3.5 text-left text-sm shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none",
+          "flex h-11 w-full items-center gap-2 rounded-[10px] border bg-surface px-3.5 text-left text-sm shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none",
           open
-            ? "border-blue-500 bg-white shadow-[0_0_0_4px_rgba(9,104,246,0.12)]"
+            ? "border-blue-500 bg-surface shadow-[0_0_0_4px_rgba(9,104,246,0.12)]"
             : "border-neutral-200 hover:border-neutral-300 focus-visible:border-blue-500 focus-visible:shadow-[0_0_0_4px_rgba(9,104,246,0.12)]",
         )}
       >
@@ -251,7 +251,7 @@ export function CategorySelect({
           id={listboxId}
           role="listbox"
           aria-labelledby={`${baseId}-label`}
-          className="absolute inset-x-0 z-30 mt-2 min-w-[250px] origin-top rounded-xl border border-neutral-200 bg-white p-1.5 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.22),0_2px_6px_rgba(15,23,42,0.06)]"
+          className="absolute inset-x-0 z-30 mt-2 min-w-[250px] origin-top rounded-xl border border-neutral-200 bg-surface p-1.5 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.22),0_2px_6px_rgba(15,23,42,0.06)]"
         >
           <div className="max-h-[300px] overflow-y-auto overscroll-contain">
             {options.map((option, index) => {

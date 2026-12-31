@@ -1,29 +1,229 @@
 @import "tailwindcss";
 @import "@idds/styles/tailwind/css/idds.css";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Token warna lokal: mode terang mengikuti palet IDDS, mode gelap dibalik
+   agar seluruh komponen kustom tetap kontras di atas kanvas gelap. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --laci-canvas: #f4f6fa;
+  --laci-surface: #ffffff;
+  --laci-backdrop-primary: rgb(9 104 246 / 0.13);
+  --laci-backdrop-secondary: rgb(9 104 246 / 0.07);
+  --laci-selection-bg: #dceafe;
+  --laci-selection-fg: #070e17;
+
+  --laci-neutral-25: #ffffff;
+  --laci-neutral-50: #fdfbfb;
+  --laci-neutral-100: #f2f2f2;
+  --laci-neutral-200: #e5e5e5;
+  --laci-neutral-300: #d4d4d4;
+  --laci-neutral-400: #a3a3a3;
+  --laci-neutral-500: #737373;
+  --laci-neutral-600: #525252;
+  --laci-neutral-700: #404040;
+  --laci-neutral-800: #1f1f1f;
+  --laci-neutral-900: #141414;
+  --laci-neutral-1000: #050505;
+
+  --laci-blue-50: #fafcff;
+  --laci-blue-100: #ecf3fe;
+  --laci-blue-200: #dceafe;
+  --laci-blue-300: #84b4fb;
+  --laci-blue-400: #4d93fc;
+  --laci-blue-500: #0968f6;
+  --laci-blue-600: #0049b8;
+  --laci-blue-700: #002a69;
+  --laci-blue-800: #0e192a;
+  --laci-blue-900: #070e17;
+
+  --laci-green-50: #fafffa;
+  --laci-green-100: #edfded;
+  --laci-green-200: #e0fae0;
+  --laci-green-300: #a6f0a5;
+  --laci-green-400: #4ce160;
+  --laci-green-500: #3cc14e;
+  --laci-green-600: #288034;
+  --laci-green-700: #1b561a;
+  --laci-green-800: #0c310d;
+  --laci-green-900: #021d06;
+
+  --laci-yellow-50: #fffefa;
+  --laci-yellow-100: #fff9eb;
+  --laci-yellow-200: #fff8d5;
+  --laci-yellow-300: #ffe58a;
+  --laci-yellow-400: #ffcc14;
+  --laci-yellow-500: #eebb04;
+  --laci-yellow-600: #855f00;
+  --laci-yellow-700: #553b06;
+  --laci-yellow-800: #312102;
+  --laci-yellow-900: #1c1402;
+
+  --laci-red-50: #fffafa;
+  --laci-red-100: #fdeded;
+  --laci-red-200: #ffe0e0;
+  --laci-red-300: #ffa0a0;
+  --laci-red-400: #ff5c5c;
+  --laci-red-500: #f02d2d;
+  --laci-red-600: #d50b0b;
+  --laci-red-700: #570303;
+  --laci-red-800: #2a0303;
+  --laci-red-900: #1d0202;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-color: var(--laci-neutral-500) var(--laci-neutral-100);
+
+  --laci-canvas: #0a0a0a;
+  --laci-surface: #141414;
+  --laci-backdrop-primary: rgb(77 147 252 / 0.16);
+  --laci-backdrop-secondary: rgb(77 147 252 / 0.08);
+  --laci-selection-bg: #1e416f;
+  --laci-selection-fg: #e6f0ff;
+
+  --laci-neutral-25: #1c1c1c;
+  --laci-neutral-50: #1c1c1c;
+  --laci-neutral-100: #262626;
+  --laci-neutral-200: #333333;
+  --laci-neutral-300: #555555;
+  --laci-neutral-400: #8c8c8c;
+  --laci-neutral-500: #a3a3a3;
+  --laci-neutral-600: #b8b8b8;
+  --laci-neutral-700: #d0d0d0;
+  --laci-neutral-800: #e5e5e5;
+  --laci-neutral-900: #f5f5f5;
+  --laci-neutral-1000: #ffffff;
+
+  --laci-blue-50: #0d1a2e;
+  --laci-blue-100: #13284a;
+  --laci-blue-200: #244571;
+  --laci-blue-300: #3569ad;
+  --laci-blue-400: #246fdc;
+  --laci-blue-500: #0968f6;
+  --laci-blue-600: #74adff;
+  --laci-blue-700: #a9c9ff;
+  --laci-blue-800: #cfe1ff;
+  --laci-blue-900: #e6f0ff;
+
+  --laci-green-50: #0c1f12;
+  --laci-green-100: #12301a;
+  --laci-green-200: #1d4a28;
+  --laci-green-300: #2b6b38;
+  --laci-green-400: #4fd462;
+  --laci-green-500: #3cc14e;
+  --laci-green-600: #65d476;
+  --laci-green-700: #8fe59b;
+  --laci-green-800: #bff2c5;
+  --laci-green-900: #e0fae2;
+
+  --laci-yellow-50: #241b07;
+  --laci-yellow-100: #33270c;
+  --laci-yellow-200: #55400f;
+  --laci-yellow-300: #8a680f;
+  --laci-yellow-400: #ffcc14;
+  --laci-yellow-500: #eebb04;
+  --laci-yellow-600: #ffd43b;
+  --laci-yellow-700: #ffe58a;
+  --laci-yellow-800: #fff0b3;
+  --laci-yellow-900: #fff8db;
+
+  --laci-red-50: #2a0e0e;
+  --laci-red-100: #3a1212;
+  --laci-red-200: #5e1c1c;
+  --laci-red-300: #8c2a2a;
+  --laci-red-400: #e5484d;
+  --laci-red-500: #ff5c5c;
+  --laci-red-600: #ff7b7b;
+  --laci-red-700: #ffa3a3;
+  --laci-red-800: #ffc7c7;
+  --laci-red-900: #ffe0e0;
+}
+
 @theme inline {
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* Kanvas netral lembut agar kartu putih IDDS lebih menonjol. */
-  --color-canvas: #f4f6fa;
+  --color-canvas: var(--laci-canvas);
+  --color-surface: var(--laci-surface);
+
+  --color-neutral-25: var(--laci-neutral-25);
+  --color-neutral-50: var(--laci-neutral-50);
+  --color-neutral-100: var(--laci-neutral-100);
+  --color-neutral-200: var(--laci-neutral-200);
+  --color-neutral-300: var(--laci-neutral-300);
+  --color-neutral-400: var(--laci-neutral-400);
+  --color-neutral-500: var(--laci-neutral-500);
+  --color-neutral-600: var(--laci-neutral-600);
+  --color-neutral-700: var(--laci-neutral-700);
+  --color-neutral-800: var(--laci-neutral-800);
+  --color-neutral-900: var(--laci-neutral-900);
+  --color-neutral-1000: var(--laci-neutral-1000);
+
+  --color-blue-50: var(--laci-blue-50);
+  --color-blue-100: var(--laci-blue-100);
+  --color-blue-200: var(--laci-blue-200);
+  --color-blue-300: var(--laci-blue-300);
+  --color-blue-400: var(--laci-blue-400);
+  --color-blue-500: var(--laci-blue-500);
+  --color-blue-600: var(--laci-blue-600);
+  --color-blue-700: var(--laci-blue-700);
+  --color-blue-800: var(--laci-blue-800);
+  --color-blue-900: var(--laci-blue-900);
+
+  --color-green-50: var(--laci-green-50);
+  --color-green-100: var(--laci-green-100);
+  --color-green-200: var(--laci-green-200);
+  --color-green-300: var(--laci-green-300);
+  --color-green-400: var(--laci-green-400);
+  --color-green-500: var(--laci-green-500);
+  --color-green-600: var(--laci-green-600);
+  --color-green-700: var(--laci-green-700);
+  --color-green-800: var(--laci-green-800);
+  --color-green-900: var(--laci-green-900);
+
+  --color-yellow-50: var(--laci-yellow-50);
+  --color-yellow-100: var(--laci-yellow-100);
+  --color-yellow-200: var(--laci-yellow-200);
+  --color-yellow-300: var(--laci-yellow-300);
+  --color-yellow-400: var(--laci-yellow-400);
+  --color-yellow-500: var(--laci-yellow-500);
+  --color-yellow-600: var(--laci-yellow-600);
+  --color-yellow-700: var(--laci-yellow-700);
+  --color-yellow-800: var(--laci-yellow-800);
+  --color-yellow-900: var(--laci-yellow-900);
+
+  --color-red-50: var(--laci-red-50);
+  --color-red-100: var(--laci-red-100);
+  --color-red-200: var(--laci-red-200);
+  --color-red-300: var(--laci-red-300);
+  --color-red-400: var(--laci-red-400);
+  --color-red-500: var(--laci-red-500);
+  --color-red-600: var(--laci-red-600);
+  --color-red-700: var(--laci-red-700);
+  --color-red-800: var(--laci-red-800);
+  --color-red-900: var(--laci-red-900);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    background-color: var(--laci-canvas);
   }
 
   body {
-    background-color: var(--color-canvas);
+    background-color: var(--laci-canvas);
     color: var(--ina-content-primary, #1f1f1f);
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: var(--ina-blue-200, #dceafe);
-    color: var(--ina-blue-900, #070e17);
+    background-color: var(--laci-selection-bg);
+    color: var(--laci-selection-fg);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -46,12 +246,12 @@
   background-image:
     radial-gradient(
       62rem 24rem at 88% -8rem,
-      rgb(9 104 246 / 0.13),
+      var(--laci-backdrop-primary),
       transparent 68%
     ),
     radial-gradient(
       42rem 20rem at 4% -6rem,
-      rgb(9 104 246 / 0.07),
+      var(--laci-backdrop-secondary),
       transparent 72%
     );
 }
@@ -60,34 +260,34 @@
 .inventory-search .ina-text-field__wrapper {
   height: 44px;
   border-radius: 0.625rem;
-  border-color: var(--color-neutral-200, #e5e5e5);
+  border-color: var(--laci-neutral-200);
   padding-inline: 0.875rem;
   box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
 }
 
 .inventory-search .ina-text-field__wrapper:hover {
-  border-color: var(--color-neutral-300, #d4d4d4);
+  border-color: var(--laci-neutral-300);
 }
 
 .inventory-search .ina-text-field__wrapper:focus-within {
-  border-color: var(--color-blue-500, #0968f6);
+  border-color: var(--laci-blue-500);
   box-shadow: 0 0 0 4px rgb(9 104 246 / 0.12);
-  background-color: #ffffff;
+  background-color: var(--laci-surface);
 }
 
 .inventory-search .ina-text-field__input {
   font-size: 0.875rem;
   line-height: 1.25rem;
-  color: var(--color-neutral-800, #1f1f1f);
+  color: var(--laci-neutral-800);
 }
 
 .inventory-search .ina-text-field__input::placeholder {
-  color: var(--color-neutral-500, #737373) !important;
+  color: var(--laci-neutral-500) !important;
   opacity: 1;
 }
 
 .inventory-search .ina-text-field__prefix-icon {
-  color: var(--color-neutral-500, #737373);
+  color: var(--laci-neutral-500);
 }
 
 .inventory-search .ina-text-field__clear-button {
@@ -100,24 +300,24 @@
 }
 
 .inventory-search .ina-text-field__clear-button:hover {
-  background-color: var(--color-neutral-100, #f2f2f2);
-  color: var(--color-neutral-700, #404040);
+  background-color: var(--laci-neutral-100);
+  color: var(--laci-neutral-700);
 }
 
 .inventory-search .ina-text-field__clear-button:focus-visible {
-  border: 2px solid var(--color-blue-500, #0968f6);
-  background-color: var(--color-blue-50, #fafcff);
-  color: var(--color-blue-700, #002a69);
+  border: 2px solid var(--laci-blue-500);
+  background-color: var(--laci-blue-50);
+  color: var(--laci-blue-700);
 }
 
 /* Field nomor permintaan yang terisi otomatis: tampak terkunci namun tetap bisa disalin. */
 .permintaan-readonly .ina-text-field__wrapper {
-  background-color: var(--color-neutral-50, #fafafa);
-  border-color: var(--color-neutral-200, #e5e5e5);
+  background-color: var(--laci-neutral-50);
+  border-color: var(--laci-neutral-200);
 }
 
 .permintaan-readonly .ina-text-field__input {
-  color: var(--color-neutral-700, #404040);
+  color: var(--laci-neutral-700);
   cursor: default;
   font-variant-numeric: tabular-nums;
 }

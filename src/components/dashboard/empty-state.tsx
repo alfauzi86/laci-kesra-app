@@ -62,7 +62,7 @@ export function EmptyState({
       <button
         type="button"
         onClick={onReset}
-        className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+        className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
       >
         <IconRefresh size={16} stroke={2} aria-hidden="true" />
         Reset pencarian &amp; filter

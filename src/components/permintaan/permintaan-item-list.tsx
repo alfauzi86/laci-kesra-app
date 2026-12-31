@@ -69,7 +69,7 @@ export function PermintaanItemList({
                 <div
                   role="group"
                   aria-label={`Jumlah ${item.name}`}
-                  className="inline-flex items-center overflow-hidden rounded-[10px] border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+                  className="inline-flex items-center overflow-hidden rounded-[10px] border border-neutral-200 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
                 >
                   <button
                     type="button"
@@ -120,7 +120,7 @@ export function PermintaanItemList({
                   onClick={() => onRemove(item.id)}
                   disabled={disabled}
                   aria-label={`Hapus ${item.name} dari daftar permintaan`}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-neutral-200 bg-white text-neutral-500 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-neutral-200 bg-surface text-neutral-500 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <IconTrash size={16} stroke={1.9} aria-hidden="true" />
                 </button>

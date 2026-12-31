@@ -237,7 +237,7 @@ export function InventoryWorkspace({
         tabIndex={-1}
         className="mt-5 scroll-mt-24 outline-none sm:mt-6"
       >
-        <div className="relative rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <div className="relative rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
           {isPending ? (
             <div
               aria-hidden="true"
@@ -283,7 +283,7 @@ export function InventoryWorkspace({
             </div>
           </div>
 
-          <div className="sticky top-16 z-30 mt-4 border-b border-neutral-200/80 bg-white px-4 py-3.5 sm:mt-5 sm:px-5 lg:top-[72px] lg:px-6">
+          <div className="sticky top-16 z-30 mt-4 border-b border-neutral-200/80 bg-surface px-4 py-3.5 sm:mt-5 sm:px-5 lg:top-[72px] lg:px-6">
             <div className="flex flex-col gap-3 md:flex-row md:items-end">
               <form
                 role="search"
@@ -327,7 +327,7 @@ export function InventoryWorkspace({
                     type="button"
                     onClick={handleReset}
                     aria-label="Reset pencarian dan filter"
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-neutral-200 bg-white px-3.5 text-sm font-medium text-neutral-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 focus-visible:border-blue-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-neutral-200 bg-surface px-3.5 text-sm font-medium text-neutral-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 focus-visible:border-blue-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
                   >
                     <IconRefresh size={16} stroke={2} aria-hidden="true" />
                     Reset

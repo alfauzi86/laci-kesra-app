@@ -91,7 +91,7 @@ export function SummaryCards({ summary, categoryCount }: SummaryCardsProps) {
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {cards.map((card) => (
           <li key={card.key}>
-            <article className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow duration-200 hover:shadow-[0_8px_24px_-12px_rgba(16,24,40,0.16)] sm:p-5">
+            <article className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow duration-200 hover:shadow-[0_8px_24px_-12px_rgba(16,24,40,0.16)] sm:p-5">
               <div className="flex items-start justify-between gap-2 sm:gap-3">
                 <h2 className="mt-0.5 min-h-[2.75em] text-xs font-medium leading-snug text-neutral-600 sm:min-h-0 sm:text-[13px]">
                   {card.label}

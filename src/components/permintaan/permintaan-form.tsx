@@ -260,7 +260,7 @@ export function PermintaanForm({
   }
 
   return (
-    <section className="rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+    <section className="rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
       <form
         onSubmit={handleSubmit}
         noValidate
@@ -381,7 +381,7 @@ export function PermintaanForm({
                     fieldErrors.namaPegawai ? "nama-pegawai-error" : undefined
                   }
                   className={cn(
-                    "h-11 w-full appearance-none rounded-[10px] border bg-white pl-3.5 pr-9 text-sm font-medium shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors focus:outline-none focus:ring-4",
+                    "h-11 w-full appearance-none rounded-[10px] border bg-surface pl-3.5 pr-9 text-sm font-medium shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors focus:outline-none focus:ring-4",
                     namaPegawai ? "text-neutral-800" : "text-neutral-400",
                     fieldErrors.namaPegawai
                       ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
@@ -444,7 +444,7 @@ export function PermintaanForm({
                 type="button"
                 onClick={() => setPickerOpen(true)}
                 disabled={isPending}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <IconPlus size={17} stroke={2.2} aria-hidden="true" />
                 Tambah Barang
@@ -504,7 +504,7 @@ export function PermintaanForm({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isPending ? (
               <span

@@ -133,7 +133,7 @@ export function ItemPickerDialog({
                 id="permintaan-item-category"
                 value={categorySlug}
                 onChange={(event) => setCategorySlug(event.target.value)}
-                className="h-11 w-full appearance-none rounded-[10px] border border-neutral-200 bg-white pl-3.5 pr-9 text-sm font-medium text-neutral-800 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-neutral-300 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
+                className="h-11 w-full appearance-none rounded-[10px] border border-neutral-200 bg-surface pl-3.5 pr-9 text-sm font-medium text-neutral-800 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-neutral-300 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
               >
                 <option value="">Semua kategori</option>
                 {categories.map((category) => (
@@ -167,7 +167,7 @@ export function ItemPickerDialog({
 
         {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-neutral-200/80 bg-neutral-50/60 px-4 py-10 text-center">
-            <span className="grid size-12 place-items-center rounded-2xl bg-white text-neutral-400 ring-1 ring-neutral-200">
+            <span className="grid size-12 place-items-center rounded-2xl bg-surface text-neutral-400 ring-1 ring-neutral-200">
               <IconPackage size={22} stroke={1.7} aria-hidden="true" />
             </span>
             <p className="mt-3 text-sm font-semibold text-neutral-800">
@@ -195,7 +195,7 @@ export function ItemPickerDialog({
                       "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15",
                       disabled
                         ? "cursor-not-allowed border-neutral-200/70 bg-neutral-50/70"
-                        : "border-neutral-200 bg-white hover:border-blue-300 hover:bg-blue-50/40",
+                        : "border-neutral-200 bg-surface hover:border-blue-300 hover:bg-blue-50/40",
                       sudahDitambahkan && "border-blue-200 bg-blue-50/50",
                     )}
                   >
@@ -261,7 +261,7 @@ export function ItemPickerDialog({
           <button
             type="button"
             onClick={handleClose}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
           >
             Selesai
           </button>
