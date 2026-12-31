@@ -1,0 +1,90 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import {
+  ADMIN_COOKIE_MAX_AGE,
+  ADMIN_HINT_COOKIE,
+  ADMIN_SESSION_COOKIE,
+} from "./constants";
+import { verifyAdminCredentials } from "./credentials";
+import { createAdminSessionToken } from "./session";
+
+export type LoginAdminResult = {
+  success: boolean;
+  message?: string;
+};
+
+const baseCookieOptions = {
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+};
+
+export async function loginAdmin(
+  formData: FormData,
+): Promise<LoginAdminResult> {
+  const username = String(formData.get("username") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  if (!username || !password) {
+    return {
+      success: false,
+      message: "Username dan password wajib diisi.",
+    };
+  }
+
+  if (!verifyAdminCredentials(username, password)) {
+    return {
+      success: false,
+      message: "Username atau password salah.",
+    };
+  }
+
+  const token = await createAdminSessionToken();
+  if (!token) {
+    return {
+      success: false,
+      message: "Sesi admin belum dikonfigurasi di server.",
+    };
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.set(ADMIN_SESSION_COOKIE, token, {
+    ...baseCookieOptions,
+    httpOnly: true,
+    maxAge: ADMIN_COOKIE_MAX_AGE,
+  });
+
+  // Penanda non-rahasia agar tombol Admin di sisi klien tahu harus langsung
+  // membuka /admin. Otorisasi tetap divalidasi dari cookie sesi di server.
+  cookieStore.set(ADMIN_HINT_COOKIE, "1", {
+    ...baseCookieOptions,
+    httpOnly: false,
+    maxAge: ADMIN_COOKIE_MAX_AGE,
+  });
+
+  // Hindari halaman admin lama tersaji dari cache klien setelah sesi berubah.
+  revalidatePath("/admin");
+
+  return { success: true };
+}
+
+export async function logoutAdmin(): Promise<LoginAdminResult> {
+  const cookieStore = await cookies();
+
+  cookieStore.set(ADMIN_SESSION_COOKIE, "", {
+    ...baseCookieOptions,
+    httpOnly: true,
+    maxAge: 0,
+  });
+  cookieStore.set(ADMIN_HINT_COOKIE, "", {
+    ...baseCookieOptions,
+    httpOnly: false,
+    maxAge: 0,
+  });
+
+  revalidatePath("/admin");
+
+  return { success: true };
+}

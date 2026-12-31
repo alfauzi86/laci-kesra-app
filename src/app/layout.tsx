@@ -5,6 +5,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { AppProviders } from "@/components/providers/app-providers";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -59,14 +60,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Lewati ke konten utama
         </a>
 
-        <div className="flex min-h-dvh flex-col">
-          <SiteHeader />
-          <main id="konten" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </main>
-          <SiteFooter />
-          <MobileBottomNav />
-        </div>
+        <AppProviders>
+          <div className="flex min-h-dvh flex-col">
+            <SiteHeader />
+            <main id="konten" tabIndex={-1} className="flex-1 outline-none">
+              {children}
+            </main>
+            <SiteFooter />
+            <MobileBottomNav />
+          </div>
+        </AppProviders>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   IconArrowLeft,
@@ -14,6 +15,7 @@ type PlaceholderPageProps = {
   featureDescription: string;
   points: string[];
   icon: "permintaan" | "admin";
+  headerAction?: ReactNode;
 };
 
 const ICONS = {
@@ -29,26 +31,30 @@ export function PlaceholderPage({
   featureDescription,
   points,
   icon,
+  headerAction,
 }: PlaceholderPageProps) {
   const Icon = ICONS[icon];
 
   return (
     <div className="page-backdrop">
       <div className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8 lg:pb-24 lg:pt-10">
-        <div className="mb-6 sm:mb-8">
-          <p className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur sm:text-[11px]">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-blue-500"
-            />
-            {eyebrow}
-          </p>
-          <h1 className="mt-3.5 text-[26px] font-bold leading-tight tracking-[-0.03em] text-neutral-900 sm:text-[32px] lg:text-[34px]">
-            {title}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
-            {description}
-          </p>
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur sm:text-[11px]">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-blue-500"
+              />
+              {eyebrow}
+            </p>
+            <h1 className="mt-3.5 text-[26px] font-bold leading-tight tracking-[-0.03em] text-neutral-900 sm:text-[32px] lg:text-[34px]">
+              {title}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
+              {description}
+            </p>
+          </div>
+          {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
         </div>
 
         <section className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
