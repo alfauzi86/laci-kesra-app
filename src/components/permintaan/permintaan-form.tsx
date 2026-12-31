@@ -1,0 +1,481 @@
+"use client";
+
+import { useMemo, useState, useTransition, type FormEvent } from "react";
+import { DatePicker, TextField } from "@idds/react";
+import {
+  IconAlertCircle,
+  IconCircleCheck,
+  IconDeviceFloppy,
+  IconPlus,
+  IconShoppingCartPlus,
+} from "@tabler/icons-react";
+import { createPermintaan } from "@/lib/permintaan/actions";
+import { formatIsoToDisplay, parseDisplayToIso } from "@/lib/permintaan/date";
+import {
+  MAX_NAMA_PEGAWAI_LENGTH,
+  type CreatePermintaanFieldErrors,
+  type PermintaanCategory,
+  type PermintaanItemOption,
+} from "@/lib/permintaan/types";
+import { ItemPickerDialog } from "./item-picker-dialog";
+import { PermintaanItemList } from "./permintaan-item-list";
+
+type DraftItem = {
+  itemId: string;
+  jumlah: number;
+};
+
+type PermintaanFormProps = {
+  initialNomor: string;
+  today: string;
+  categories: PermintaanCategory[];
+  items: PermintaanItemOption[];
+};
+
+export function PermintaanForm({
+  initialNomor,
+  today,
+  categories,
+  items,
+}: PermintaanFormProps) {
+  const [nomor, setNomor] = useState(initialNomor);
+  const [maxTanggal, setMaxTanggal] = useState(today);
+  const [tanggal, setTanggal] = useState(today);
+  const [namaPegawai, setNamaPegawai] = useState("");
+  const [draftItems, setDraftItems] = useState<DraftItem[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<CreatePermintaanFieldErrors>(
+    {},
+  );
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const itemById = useMemo(
+    () => new Map(items.map((item) => [item.id, item])),
+    [items],
+  );
+
+  const rows = useMemo(
+    () =>
+      draftItems.flatMap((draft) => {
+        const item = itemById.get(draft.itemId);
+        return item ? [{ item, jumlah: draft.jumlah }] : [];
+      }),
+    [draftItems, itemById],
+  );
+
+  const selectedItemIds = useMemo(
+    () => new Set(draftItems.map((draft) => draft.itemId)),
+    [draftItems],
+  );
+
+  const totalJumlah = rows.reduce((total, row) => total + row.jumlah, 0);
+
+  function clearItemsError() {
+    setFieldErrors((previous) =>
+      previous.items ? { ...previous, items: undefined } : previous,
+    );
+  }
+
+  function handleTanggalChange(value: string | string[]) {
+    const display = typeof value === "string" ? value : "";
+
+    setSuccessMessage(null);
+
+    if (!display) {
+      setTanggal("");
+      setFieldErrors((previous) => ({
+        ...previous,
+        tanggal: "Tanggal permintaan wajib diisi.",
+      }));
+      return;
+    }
+
+    const iso = parseDisplayToIso(display);
+
+    if (!iso) {
+      return;
+    }
+
+    setTanggal(iso);
+    setFieldErrors((previous) => ({
+      ...previous,
+      tanggal:
+        iso > maxTanggal
+          ? "Tanggal permintaan tidak boleh melebihi hari ini."
+          : undefined,
+    }));
+  }
+
+  function handleNamaPegawaiChange(value: string) {
+    setSuccessMessage(null);
+    setNamaPegawai(value);
+    setFieldErrors((previous) =>
+      previous.namaPegawai
+        ? { ...previous, namaPegawai: undefined }
+        : previous,
+    );
+  }
+
+  function handleAddItem(itemId: string) {
+    const item = itemById.get(itemId);
+
+    if (!item || item.stock <= 0) {
+      return;
+    }
+
+    setSuccessMessage(null);
+    clearItemsError();
+    setDraftItems((previous) =>
+      previous.some((draft) => draft.itemId === itemId)
+        ? previous
+        : [...previous, { itemId, jumlah: 1 }],
+    );
+  }
+
+  function handleJumlahChange(itemId: string, jumlah: number) {
+    const item = itemById.get(itemId);
+
+    if (!item) {
+      return;
+    }
+
+    const maxJumlah = Math.max(1, item.stock);
+    const nextJumlah = Math.min(Math.max(1, jumlah), maxJumlah);
+
+    setSuccessMessage(null);
+    clearItemsError();
+    setDraftItems((previous) =>
+      previous.map((draft) =>
+        draft.itemId === itemId ? { ...draft, jumlah: nextJumlah } : draft,
+      ),
+    );
+  }
+
+  function handleRemoveItem(itemId: string) {
+    setSuccessMessage(null);
+    clearItemsError();
+    setDraftItems((previous) =>
+      previous.filter((draft) => draft.itemId !== itemId),
+    );
+  }
+
+  function validate(): CreatePermintaanFieldErrors {
+    const errors: CreatePermintaanFieldErrors = {};
+
+    if (!tanggal) {
+      errors.tanggal = "Tanggal permintaan wajib diisi.";
+    } else if (tanggal > maxTanggal) {
+      errors.tanggal = "Tanggal permintaan tidak boleh melebihi hari ini.";
+    }
+
+    const nama = namaPegawai.trim();
+
+    if (!nama) {
+      errors.namaPegawai = "Nama pegawai wajib diisi.";
+    } else if (nama.length > MAX_NAMA_PEGAWAI_LENGTH) {
+      errors.namaPegawai = `Nama pegawai maksimal ${MAX_NAMA_PEGAWAI_LENGTH} karakter.`;
+    }
+
+    if (draftItems.length === 0) {
+      errors.items = "Tambahkan minimal satu barang ke daftar permintaan.";
+    } else {
+      for (const draft of draftItems) {
+        const item = itemById.get(draft.itemId);
+
+        if (!item) {
+          errors.items =
+            "Ada barang yang tidak valid. Hapus lalu tambahkan ulang.";
+          break;
+        }
+
+        if (draft.jumlah > item.stock) {
+          errors.items = `Jumlah ${item.name} melebihi sisa stok (${item.stock} ${item.unit}).`;
+          break;
+        }
+      }
+    }
+
+    return errors;
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isPending) {
+      return;
+    }
+
+    setSuccessMessage(null);
+
+    const errors = validate();
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setErrorMessage("Periksa kembali data permintaan.");
+      return;
+    }
+
+    setFieldErrors({});
+    setErrorMessage(null);
+    setPickerOpen(false);
+
+    const payload = {
+      nomor,
+      tanggal,
+      namaPegawai: namaPegawai.trim(),
+      items: draftItems,
+    };
+
+    startTransition(async () => {
+      try {
+        const result = await createPermintaan(payload);
+
+        if (result.ok) {
+          setNomor(result.nextNomor);
+          setMaxTanggal(result.today);
+          setTanggal(result.today);
+          setNamaPegawai("");
+          setDraftItems([]);
+          setFieldErrors({});
+          setErrorMessage(null);
+          setSuccessMessage(
+            `Permintaan ${result.savedNomor} berhasil disimpan.`,
+          );
+          return;
+        }
+
+        setFieldErrors(result.fieldErrors);
+        setErrorMessage(result.message);
+      } catch {
+        setErrorMessage(
+          "Permintaan gagal disimpan. Periksa koneksi lalu coba lagi.",
+        );
+      }
+    });
+  }
+
+  return (
+    <section className="rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-label="Formulir permintaan barang"
+        aria-busy={isPending}
+      >
+        <div className="border-b border-neutral-200/80 px-4 py-5 sm:px-5 lg:px-6">
+          <div className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
+            >
+              <IconShoppingCartPlus size={20} stroke={1.9} />
+            </span>
+            <div>
+              <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900 sm:text-lg">
+                Formulir Permintaan Barang
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
+                Lengkapi data permintaan, tambahkan barang yang dibutuhkan,
+                lalu simpan.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="px-4 py-5 sm:px-5 lg:px-6">
+          {successMessage ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-800"
+            >
+              <IconCircleCheck
+                size={18}
+                stroke={2}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-green-600"
+              />
+              <p className="leading-relaxed">{successMessage}</p>
+            </div>
+          ) : null}
+
+          {errorMessage ? (
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
+            >
+              <IconAlertCircle
+                size={18}
+                stroke={2}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-red-500"
+              />
+              <p className="leading-relaxed">{errorMessage}</p>
+            </div>
+          ) : null}
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <TextField
+              id="nomor-permintaan"
+              label="Nomor Permintaan"
+              value={nomor}
+              onChange={() => {}}
+              readOnly
+              showClearButton={false}
+              helperText="Dibuat otomatis oleh sistem dan tidak dapat diubah."
+              className="permintaan-readonly"
+            />
+
+            <div>
+              <DatePicker
+                id="tanggal-permintaan"
+                label="Tanggal Permintaan"
+                mode="single"
+                selected={tanggal ? formatIsoToDisplay(tanggal) : ""}
+                onChange={handleTanggalChange}
+                dateFormat="dd/MM/yyyy"
+                placeholder="Pilih tanggal"
+                disabledDateAfter={formatIsoToDisplay(maxTanggal)}
+                triggerWidth="100%"
+                className="permintaan-tanggal"
+                required
+              />
+              <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
+                Maksimal hari ini ({formatIsoToDisplay(maxTanggal)}, WIB).
+              </p>
+              {fieldErrors.tanggal ? (
+                <p
+                  role="alert"
+                  className="mt-1 text-xs font-medium text-red-600"
+                >
+                  {fieldErrors.tanggal}
+                </p>
+              ) : null}
+            </div>
+
+            <TextField
+              id="nama-pegawai"
+              label="Nama Pegawai"
+              value={namaPegawai}
+              onChange={handleNamaPegawaiChange}
+              placeholder="Nama pegawai yang mengajukan"
+              maxLength={MAX_NAMA_PEGAWAI_LENGTH}
+              autoComplete="name"
+              required
+              showClearButton={false}
+              status={fieldErrors.namaPegawai ? "error" : "neutral"}
+              statusMessage={fieldErrors.namaPegawai}
+            />
+          </div>
+
+          <div className="mt-6 border-t border-neutral-200/80 pt-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-bold tracking-[-0.01em] text-neutral-900 sm:text-base">
+                    Daftar Permintaan
+                  </h3>
+                  {rows.length > 0 ? (
+                    <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
+                      {rows.length} barang &middot; {totalJumlah} unit
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-1 max-w-xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
+                  Barang yang ditambahkan akan tampil di sini. Jumlah tiap
+                  barang minimal 1 dan tidak boleh melebihi sisa stok.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPickerOpen(true)}
+                disabled={isPending}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <IconPlus size={17} stroke={2.2} aria-hidden="true" />
+                Tambah Barang
+              </button>
+            </div>
+
+            {fieldErrors.items ? (
+              <p
+                role="alert"
+                className="mt-3 flex items-start gap-1.5 text-xs font-medium text-red-600"
+              >
+                <IconAlertCircle
+                  size={15}
+                  stroke={2}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0"
+                />
+                {fieldErrors.items}
+              </p>
+            ) : null}
+
+            <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200/80">
+              {rows.length === 0 ? (
+                <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-500 ring-8 ring-blue-50/50"
+                  >
+                    <IconShoppingCartPlus size={22} stroke={1.8} />
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-neutral-800">
+                    Belum ada barang yang diminta
+                  </p>
+                  <p className="mt-1 max-w-sm text-xs leading-relaxed text-neutral-500">
+                    Klik tombol &ldquo;Tambah Barang&rdquo; untuk memilih
+                    barang dari daftar persediaan.
+                  </p>
+                </div>
+              ) : (
+                <PermintaanItemList
+                  rows={rows}
+                  disabled={isPending}
+                  onJumlahChange={handleJumlahChange}
+                  onRemove={handleRemoveItem}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:px-6">
+          <p className="text-xs leading-relaxed text-neutral-500">
+            Pastikan data dan jumlah barang sudah benar sebelum menyimpan
+            permintaan.
+          </p>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isPending ? (
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+              />
+            ) : (
+              <IconDeviceFloppy size={18} stroke={2} aria-hidden="true" />
+            )}
+            {isPending ? "Menyimpan..." : "Simpan Permintaan"}
+          </button>
+        </div>
+      </form>
+
+      <ItemPickerDialog
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        items={items}
+        categories={categories}
+        selectedItemIds={selectedItemIds}
+        onAdd={handleAddItem}
+      />
+    </section>
+  );
+}

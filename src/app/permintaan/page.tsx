@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { PermintaanData } from "@/components/permintaan/permintaan-data";
+import { PermintaanHero } from "@/components/permintaan/permintaan-hero";
+import { PermintaanSkeleton } from "@/components/permintaan/permintaan-skeleton";
 
 export const metadata: Metadata = {
   title: "Permintaan",
@@ -9,19 +12,14 @@ export const metadata: Metadata = {
 
 export default function PermintaanPage() {
   return (
-    <PlaceholderPage
-      eyebrow="Bagian Kesejahteraan Rakyat"
-      title="Permintaan Barang"
-      description="Ajukan dan pantau permintaan barang persediaan Kesra dalam satu tempat."
-      icon="permintaan"
-      featureName="Fitur Permintaan Segera Hadir"
-      featureDescription="Halaman ini sedang disiapkan untuk membantu unit kerja mengajukan permintaan barang persediaan dan memantau statusnya secara transparan."
-      points={[
-        "Formulir pengajuan permintaan barang persediaan",
-        "Pemantauan status permintaan secara langsung",
-        "Riwayat permintaan per unit kerja",
-        "Persetujuan berjenjang oleh pejabat berwenang",
-      ]}
-    />
+    <div className="page-backdrop">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pb-14 pt-6 sm:px-6 sm:pb-16 sm:pt-8 lg:px-8 lg:pb-20 lg:pt-10">
+        <PermintaanHero />
+
+        <Suspense fallback={<PermintaanSkeleton />}>
+          <PermintaanData />
+        </Suspense>
+      </div>
+    </div>
   );
 }

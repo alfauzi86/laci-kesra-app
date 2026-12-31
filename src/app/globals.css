@@ -110,6 +110,24 @@
   color: var(--color-blue-700, #002a69);
 }
 
+/* Field nomor permintaan yang terisi otomatis: tampak terkunci namun tetap bisa disalin. */
+.permintaan-readonly .ina-text-field__wrapper {
+  background-color: var(--color-neutral-50, #fafafa);
+  border-color: var(--color-neutral-200, #e5e5e5);
+}
+
+.permintaan-readonly .ina-text-field__input {
+  color: var(--color-neutral-700, #404040);
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Samakan tinggi dan radius pemicu DatePicker dengan TextField di formulir. */
+.permintaan-tanggal .ina-date-picker__trigger {
+  height: 44px;
+  border-radius: 0.625rem;
+}
+
 @keyframes laci-progress {
   0% {
     transform: translateX(-110%);

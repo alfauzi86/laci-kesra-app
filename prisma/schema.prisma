@@ -17,17 +17,45 @@ model Category {
 }
 
 model Item {
-  id           String   @id @default(cuid())
-  code         String   @unique
-  name         String
-  unit         String
-  stock        Int      @default(0)
-  minimumStock Int      @default(0)
-  categoryId   String
-  category     Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String           @id @default(cuid())
+  code            String           @unique
+  name            String
+  unit            String
+  stock           Int              @default(0)
+  minimumStock    Int              @default(0)
+  categoryId      String
+  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  permintaanItems PermintaanItem[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   @@index([categoryId])
   @@index([name])
+}
+
+model Permintaan {
+  id          String           @id @default(cuid())
+  nomor       String           @unique
+  tanggal     DateTime         @db.Date
+  namaPegawai String
+  items       PermintaanItem[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([tanggal])
+  @@index([namaPegawai])
+}
+
+model PermintaanItem {
+  id           String     @id @default(cuid())
+  permintaanId String
+  permintaan   Permintaan @relation(fields: [permintaanId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         Item       @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  jumlah       Int
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([permintaanId, itemId])
+  @@index([itemId])
 }
