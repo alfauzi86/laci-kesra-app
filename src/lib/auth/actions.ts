@@ -7,10 +7,12 @@ import {
   ADMIN_HINT_COOKIE,
   ADMIN_SESSION_COOKIE,
 } from "./constants";
-import { verifyAdminCredentials } from "./credentials";
-import { createAdminSessionToken } from "./session";
+import { verifyAdminLogin } from "./credentials";
+import { createAdminSessionToken, getAdminSession } from "./session";
 import { consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
+import { getPrisma } from "@/lib/prisma";
+import { actorFromSession, recordAudit } from "@/lib/admin/audit";
 
 export type LoginAdminResult = {
   success: boolean;
@@ -46,7 +48,9 @@ export async function loginAdmin(
     };
   }
 
-  if (!verifyAdminCredentials(username, password)) {
+  const actor = await verifyAdminLogin(username, password);
+
+  if (!actor) {
     return {
       success: false,
       message: "Username atau password salah.",
@@ -55,13 +59,38 @@ export async function loginAdmin(
 
   resetRateLimit(rateLimitKey);
 
-  const token = await createAdminSessionToken();
+  const token = await createAdminSessionToken(actor);
   if (!token) {
     return {
       success: false,
       message: "Sesi admin belum dikonfigurasi di server.",
     };
   }
+
+  if (actor.userId) {
+    try {
+      await getPrisma().adminUser.update({
+        where: { id: actor.userId },
+        data: { lastLoginAt: new Date() },
+      });
+    } catch (error) {
+      console.error("Gagal memperbarui waktu login admin:", error);
+    }
+  }
+
+  await recordAudit(
+    {
+      username: actor.username,
+      userId: actor.userId,
+      role: actor.roleLevel,
+    },
+    {
+      action: "auth.login",
+      entityType: "AdminUser",
+      entityId: actor.userId,
+      description: `${actor.name} (${actor.username}) masuk ke Panel Admin.`,
+    },
+  );
 
   const cookieStore = await cookies();
   cookieStore.set(ADMIN_SESSION_COOKIE, token, {
@@ -85,6 +114,17 @@ export async function loginAdmin(
 }
 
 export async function logoutAdmin(): Promise<LoginAdminResult> {
+  const session = await getAdminSession();
+
+  if (session) {
+    await recordAudit(actorFromSession(session), {
+      action: "auth.logout",
+      entityType: "AdminUser",
+      entityId: session.userId,
+      description: `${session.name} (${session.username}) keluar dari Panel Admin.`,
+    });
+  }
+
   const cookieStore = await cookies();
 
   cookieStore.set(ADMIN_SESSION_COOKIE, "", {

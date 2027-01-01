@@ -18,6 +18,7 @@ const PERMINTAAN_CLASS: Record<PermintaanStatus, string> = {
   PARTIAL: "bg-blue-50 text-blue-700 ring-blue-200",
   APPROVED: "bg-green-50 text-green-700 ring-green-200",
   REJECTED: "bg-red-50 text-red-700 ring-red-200",
+  CANCELLED: "bg-neutral-100 text-neutral-600 ring-neutral-200",
 };
 
 const ITEM_CLASS: Record<PermintaanItemStatus, string> = {
@@ -30,6 +31,7 @@ const ITEM_CLASS: Record<PermintaanItemStatus, string> = {
 const MOVEMENT_CLASS: Record<StockMovementType, string> = {
   IN: "bg-green-50 text-green-700 ring-green-200",
   OUT: "bg-blue-50 text-blue-700 ring-blue-200",
+  ADJUSTMENT: "bg-amber-50 text-amber-700 ring-amber-200",
 };
 
 export function PermintaanStatusBadge({

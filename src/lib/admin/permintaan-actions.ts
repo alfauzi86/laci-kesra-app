@@ -5,8 +5,8 @@ import type {
   PermintaanItemStatus,
   PermintaanStatus,
 } from "@/generated/prisma/enums";
-import { getAdminActor } from "@/lib/auth/credentials";
-import { getAdminSession } from "@/lib/auth/session";
+import { requireWriterAction } from "@/lib/auth/action-guard";
+import { actorFromSession, recordAudit } from "@/lib/admin/audit";
 import { getPrisma } from "@/lib/prisma";
 import { isoToUtcDate, todayIso } from "@/lib/permintaan/date";
 import { revalidateAdminViews } from "./revalidate";
@@ -43,12 +43,6 @@ function cleanNote(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed.slice(0, MAX_CATATAN_LENGTH) : null;
 }
 
-/**
- * Kunci baris header permintaan agar seluruh keputusan pada satu permintaan
- * diproses berurutan. Ini mencegah status header/`diputuskanAt` tertimpa
- * hasil baca yang basi saat dua admin memutuskan barang berbeda bersamaan,
- * serta mencegah approve/reject bersamaan pada barang yang sama.
- */
 async function lockPermintaan(tx: Tx, permintaanId: string) {
   const rows = await tx.$queryRaw<Array<{ id: string }>>`
     SELECT "id"
@@ -65,8 +59,17 @@ async function lockPermintaan(tx: Tx, permintaanId: string) {
 async function syncPermintaanStatus(
   tx: Tx,
   permintaanId: string,
-  actor: string,
+  actor: string | null,
 ) {
+  const current = await tx.permintaan.findUnique({
+    where: { id: permintaanId },
+    select: { status: true },
+  });
+
+  if (current?.status === "CANCELLED") {
+    return;
+  }
+
   const items = await tx.permintaanItem.findMany({
     where: { permintaanId },
     select: { status: true, jumlah: true, jumlahDisetujui: true },
@@ -178,30 +181,16 @@ async function approveItemInTx(
   });
 }
 
-async function ensureAdmin(): Promise<AdminActionResult | null> {
-  const session = await getAdminSession();
-
-  if (!session) {
-    return {
-      ok: false,
-      message: "Sesi admin telah berakhir. Silakan masuk kembali.",
-    };
-  }
-
-  return null;
-}
-
 export async function approvePermintaanItem(input: {
   permintaanId: string;
   permintaanItemId: string;
   jumlah: number;
   catatan?: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
-  if (authError) {
-    return authError;
-  }
+  const actor = auth.actor;
 
   const permintaanId = typeof input?.permintaanId === "string" ? input.permintaanId.trim() : "";
   const permintaanItemId =
@@ -220,10 +209,8 @@ export async function approvePermintaanItem(input: {
 
   try {
     const prisma = getPrisma();
-    const actor = getAdminActor();
-    const approvedName = await prisma.$transaction(async (tx) => {
+    const approved = await prisma.$transaction(async (tx) => {
       await lockPermintaan(tx, permintaanId);
-
       const pItem = await tx.permintaanItem.findUnique({
         where: { id: permintaanItemId },
         select: {
@@ -245,14 +232,25 @@ export async function approvePermintaanItem(input: {
 
       await approveItemInTx(tx, pItem, jumlah, catatan, actor);
       await syncPermintaanStatus(tx, permintaanId, actor);
-      return pItem.item.name;
+      return {
+        itemName: pItem.item.name,
+        nomor: pItem.permintaan.nomor,
+      };
+    });
+
+    await recordAudit(actorFromSession(auth.session), {
+      action: "permintaan.approve_item",
+      entityType: "Permintaan",
+      entityId: approved.nomor,
+      description: `${actor} menyetujui ${approved.itemName} sebanyak ${jumlah} pada permintaan ${approved.nomor}.`,
+      metadata: { permintaanId, permintaanItemId, jumlah },
     });
 
     revalidateAdminViews();
 
     return {
       ok: true,
-      message: `Persetujuan ${approvedName} (${jumlah}) berhasil disimpan.`,
+      message: `Persetujuan ${approved.itemName} (${jumlah}) berhasil disimpan.`,
     };
   } catch (error) {
     if (error instanceof ActionError) {
@@ -272,11 +270,9 @@ export async function rejectPermintaanItem(input: {
   permintaanItemId: string;
   catatan?: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-
-  if (authError) {
-    return authError;
-  }
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
+  const actor = auth.actor;
 
   const permintaanId = typeof input?.permintaanId === "string" ? input.permintaanId.trim() : "";
   const permintaanItemId =
@@ -290,14 +286,18 @@ export async function rejectPermintaanItem(input: {
 
   try {
     const prisma = getPrisma();
-    const actor = getAdminActor();
 
-    await prisma.$transaction(async (tx) => {
+    const rejected = await prisma.$transaction(async (tx) => {
       await lockPermintaan(tx, permintaanId);
-
       const pItem = await tx.permintaanItem.findUnique({
         where: { id: permintaanItemId },
-        select: { id: true, permintaanId: true, status: true },
+        select: {
+          id: true,
+          permintaanId: true,
+          status: true,
+          permintaan: { select: { nomor: true } },
+          item: { select: { name: true } },
+        },
       });
 
       if (!pItem || pItem.permintaanId !== permintaanId) {
@@ -323,6 +323,19 @@ export async function rejectPermintaanItem(input: {
       });
 
       await syncPermintaanStatus(tx, permintaanId, actor);
+
+      return {
+        itemName: pItem.item.name,
+        nomor: pItem.permintaan.nomor,
+      };
+    });
+
+    await recordAudit(actorFromSession(auth.session), {
+      action: "permintaan.reject_item",
+      entityType: "Permintaan",
+      entityId: rejected.nomor,
+      description: `${actor} menolak ${rejected.itemName} pada permintaan ${rejected.nomor}.`,
+      metadata: { permintaanId, permintaanItemId },
     });
 
     revalidateAdminViews();
@@ -341,11 +354,9 @@ export async function approveAllPermintaanItems(input: {
   permintaanId: string;
   catatan?: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-
-  if (authError) {
-    return authError;
-  }
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
+  const actor = auth.actor;
 
   const permintaanId = typeof input?.permintaanId === "string" ? input.permintaanId.trim() : "";
 
@@ -357,11 +368,9 @@ export async function approveAllPermintaanItems(input: {
 
   try {
     const prisma = getPrisma();
-    const actor = getAdminActor();
 
-    await prisma.$transaction(async (tx) => {
+    const nomor = await prisma.$transaction(async (tx) => {
       await lockPermintaan(tx, permintaanId);
-
       const permintaan = await tx.permintaan.findUnique({
         where: { id: permintaanId },
         select: {
@@ -400,6 +409,15 @@ export async function approveAllPermintaanItems(input: {
       });
 
       await syncPermintaanStatus(tx, permintaan.id, actor);
+      return permintaan.nomor;
+    });
+
+    await recordAudit(actorFromSession(auth.session), {
+      action: "permintaan.approve_all",
+      entityType: "Permintaan",
+      entityId: nomor,
+      description: `${actor} menyetujui semua barang yang menunggu pada permintaan ${nomor}.`,
+      metadata: { permintaanId },
     });
 
     revalidateAdminViews();
@@ -421,11 +439,9 @@ export async function rejectAllPermintaanItems(input: {
   permintaanId: string;
   catatan?: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-
-  if (authError) {
-    return authError;
-  }
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
+  const actor = auth.actor;
 
   const permintaanId = typeof input?.permintaanId === "string" ? input.permintaanId.trim() : "";
 
@@ -437,10 +453,17 @@ export async function rejectAllPermintaanItems(input: {
 
   try {
     const prisma = getPrisma();
-    const actor = getAdminActor();
 
-    await prisma.$transaction(async (tx) => {
+    const nomor = await prisma.$transaction(async (tx) => {
       await lockPermintaan(tx, permintaanId);
+      const existing = await tx.permintaan.findUnique({
+        where: { id: permintaanId },
+        select: { id: true, nomor: true },
+      });
+
+      if (!existing) {
+        throw new ActionError("Permintaan tidak ditemukan.");
+      }
 
       const updated = await tx.permintaanItem.updateMany({
         where: { permintaanId, status: "PENDING" },
@@ -464,6 +487,15 @@ export async function rejectAllPermintaanItems(input: {
       }
 
       await syncPermintaanStatus(tx, permintaanId, actor);
+      return existing.nomor;
+    });
+
+    await recordAudit(actorFromSession(auth.session), {
+      action: "permintaan.reject_all",
+      entityType: "Permintaan",
+      entityId: nomor,
+      description: `${actor} menolak semua barang yang menunggu pada permintaan ${nomor}.`,
+      metadata: { permintaanId },
     });
 
     revalidateAdminViews();
@@ -475,5 +507,77 @@ export async function rejectAllPermintaanItems(input: {
 
     console.error("rejectAllPermintaanItems gagal:", error);
     return { ok: false, message: "Keputusan gagal disimpan. Coba lagi." };
+  }
+}
+
+/** Membatalkan permintaan (void) oleh admin selama belum ada keputusan. */
+export async function cancelPermintaanAdmin(input: {
+  permintaanId: string;
+}): Promise<AdminActionResult> {
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
+  const actor = auth.actor;
+
+  const permintaanId =
+    typeof input?.permintaanId === "string" ? input.permintaanId.trim() : "";
+
+  if (!permintaanId) {
+    return { ok: false, message: "Data permintaan tidak valid." };
+  }
+
+  try {
+    const prisma = getPrisma();
+    const nomor = await prisma.$transaction(async (tx) => {
+      await lockPermintaan(tx, permintaanId);
+      const existing = await tx.permintaan.findUnique({
+        where: { id: permintaanId },
+        select: { id: true, nomor: true, status: true },
+      });
+
+      if (!existing) {
+        throw new ActionError("Permintaan tidak ditemukan.");
+      }
+
+      if (existing.status !== "PENDING") {
+        throw new ActionError(
+          "Hanya permintaan berstatus menunggu yang dapat dibatalkan oleh admin.",
+        );
+      }
+
+      await tx.permintaanItem.updateMany({
+        where: { permintaanId, status: "PENDING" },
+        data: { status: "UNFULFILLED", jumlahDisetujui: 0 },
+      });
+
+      await tx.permintaan.update({
+        where: { id: permintaanId },
+        data: {
+          status: "CANCELLED",
+          diputuskanAt: new Date(),
+          diputuskanOleh: actor,
+          catatan: "Dibatalkan oleh admin",
+        },
+      });
+
+      return existing.nomor;
+    });
+
+    await recordAudit(actorFromSession(auth.session), {
+      action: "permintaan.cancel_admin",
+      entityType: "Permintaan",
+      entityId: nomor,
+      description: `${actor} membatalkan (void) permintaan ${nomor}.`,
+      metadata: { permintaanId },
+    });
+
+    revalidateAdminViews();
+    return { ok: true, message: `Permintaan ${nomor} berhasil dibatalkan.` };
+  } catch (error) {
+    if (error instanceof ActionError) {
+      return { ok: false, message: error.message };
+    }
+
+    console.error("cancelPermintaanAdmin gagal:", error);
+    return { ok: false, message: "Pembatalan gagal disimpan. Coba lagi." };
   }
 }

@@ -65,6 +65,18 @@ export type MovementReport = {
   };
 };
 
+export type PermintaanReportItemRow = {
+  itemId: string;
+  code: string;
+  name: string;
+  unit: string;
+  category: string;
+  jumlah: number;
+  jumlahDisetujui: number;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "UNFULFILLED";
+  catatan: string | null;
+};
+
 export type PermintaanReportRow = {
   id: string;
   nomor: string;
@@ -75,6 +87,7 @@ export type PermintaanReportRow = {
   totalDiminta: number;
   totalDisetujui: number;
   catatan: string | null;
+  items: PermintaanReportItemRow[];
 };
 
 export type PermintaanReport = {
@@ -86,6 +99,7 @@ export type PermintaanReport = {
     partial: number;
     approved: number;
     rejected: number;
+    cancelled: number;
     totalDiminta: number;
     totalDisetujui: number;
   };
@@ -262,7 +276,22 @@ export async function getReportData(
         ...(query.category
           ? { where: { item: { category: { slug: query.category } } } }
           : {}),
-        select: { itemId: true, jumlah: true, jumlahDisetujui: true },
+        orderBy: { createdAt: "asc" },
+        select: {
+          itemId: true,
+          jumlah: true,
+          jumlahDisetujui: true,
+          status: true,
+          catatan: true,
+          item: {
+            select: {
+              code: true,
+              name: true,
+              unit: { select: { name: true } },
+              category: { select: { name: true } },
+            },
+          },
+        },
       },
     },
   });
@@ -280,6 +309,17 @@ export async function getReportData(
       0,
     ),
     catatan: row.catatan,
+    items: row.items.map((item) => ({
+      itemId: item.itemId,
+      code: item.item.code,
+      name: item.item.name,
+      unit: item.item.unit.name,
+      category: item.item.category.name,
+      jumlah: item.jumlah,
+      jumlahDisetujui: item.jumlahDisetujui,
+      status: item.status,
+      catatan: item.catatan,
+    })),
   }));
 
   const summary = {
@@ -288,6 +328,7 @@ export async function getReportData(
     partial: mapped.filter((row) => row.status === "PARTIAL").length,
     approved: mapped.filter((row) => row.status === "APPROVED").length,
     rejected: mapped.filter((row) => row.status === "REJECTED").length,
+    cancelled: mapped.filter((row) => row.status === "CANCELLED").length,
     totalDiminta: mapped.reduce((sum, row) => sum + row.totalDiminta, 0),
     totalDisetujui: mapped.reduce((sum, row) => sum + row.totalDisetujui, 0),
   };

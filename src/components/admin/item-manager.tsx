@@ -9,10 +9,13 @@ import {
   IconArrowDownLeft,
   IconArrowUpRight,
   IconEdit,
+  IconFileDownload,
+  IconFileSpreadsheet,
   IconPackage,
   IconPlus,
   IconPower,
   IconTrash,
+  IconUpload,
 } from "@tabler/icons-react";
 import type {
   AdminCategory,
@@ -24,8 +27,10 @@ import {
   createItem,
   createStockMovement,
   deleteItem,
+  importItemsFromFile,
   setItemActive,
   updateItem,
+  type ImportItemsResult,
 } from "@/lib/admin/inventory-actions";
 import { formatNumber } from "@/lib/admin/shared";
 import { getStockStatus } from "@/lib/inventory/status";
@@ -45,6 +50,7 @@ import { StockStatusBadge } from "../dashboard/stock-status-badge";
 type ModalState =
   | { kind: "item"; item: AdminItemRow | null }
   | { kind: "movement"; type: "IN" | "OUT" }
+  | { kind: "import" }
   | null;
 
 type ItemManagerProps = {
@@ -155,6 +161,22 @@ export function ItemManager({
             <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="text-blue-600" />
             Barang Keluar
           </button>
+          <button
+            type="button"
+            onClick={() => setModal({ kind: "import" })}
+            className={adminBtnSecondary}
+          >
+            <IconUpload size={17} stroke={2} aria-hidden="true" className="text-emerald-600" />
+            Impor Barang
+          </button>
+          <a
+            href="/api/admin/master/export"
+            className={adminBtnSecondary}
+            download
+          >
+            <IconFileSpreadsheet size={17} stroke={2} aria-hidden="true" className="text-green-600" />
+            Ekspor Data Master
+          </a>
         </div>
         <p className="text-xs text-neutral-500">
           Stok hanya berubah melalui transaksi masuk/keluar dan persetujuan
@@ -291,7 +313,164 @@ export function ItemManager({
           onSaved={handleSaved}
         />
       ) : null}
+
+      {modal?.kind === "import" ? (
+        <ImportModal
+          onClose={() => {
+            setModal(null);
+            router.refresh();
+          }}
+          onImported={(message) => notify.success(message)}
+        />
+      ) : null}
     </>
+  );
+}
+
+function ImportModal({
+  onClose,
+  onImported,
+}: {
+  onClose: () => void;
+  onImported: (message: string) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [result, setResult] = useState<ImportItemsResult | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isPending || !file) return;
+
+    const formData = new FormData();
+    formData.set("file", file);
+
+    startTransition(async () => {
+      try {
+        const response = await importItemsFromFile(formData);
+        setResult(response);
+
+        if (response.ok) {
+          onImported(response.message);
+          if (!response.errors || response.errors.length === 0) {
+            onClose();
+          }
+        }
+      } catch {
+        setResult({
+          ok: false,
+          message: "Terjadi kesalahan saat mengimpor. Periksa koneksi lalu coba lagi.",
+        });
+      }
+    });
+  }
+
+  return (
+    <Modal
+      open
+      onClose={() => {
+        if (!isPending) onClose();
+      }}
+      title="Impor Data Barang"
+      size="md"
+      paddingBody="20px 24px"
+      closeLabel="Tutup formulir impor barang"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-3 text-xs leading-relaxed text-blue-900">
+          <p className="font-semibold">Format berkas CSV atau Excel (.xlsx)</p>
+          <p className="mt-1">
+            Header kolom: <code>kode</code>, <code>nama</code>,{" "}
+            <code>kategori</code>, <code>satuan</code>,{" "}
+            <code>stok_minimum</code>, <code>stok_awal</code> (opsional).
+          </p>
+          <p className="mt-1">
+            Kode yang sudah ada akan diperbarui (nama, kategori, satuan, stok
+            minimum). Kategori/satuan baru dibuat otomatis.
+          </p>
+          <a
+            href="/api/admin/master/template"
+            className="mt-2 inline-flex items-center gap-1.5 font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800"
+            download
+          >
+            <IconFileDownload size={14} stroke={2} aria-hidden="true" />
+            Unduh template CSV
+          </a>
+        </div>
+
+        <div>
+          <label htmlFor="import-file" className={adminLabelClass}>
+            Pilih berkas <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="import-file"
+            type="file"
+            accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            onChange={(event) => {
+              setFile(event.target.files?.[0] ?? null);
+              setResult(null);
+            }}
+            disabled={isPending}
+            className="block w-full rounded-[10px] border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:border-neutral-300"
+            required
+          />
+        </div>
+
+        {result ? (
+          <div
+            role={result.ok ? "status" : "alert"}
+            className={`rounded-xl border px-3.5 py-3 text-sm ${
+              result.ok
+                ? "border-amber-200 bg-amber-50 text-amber-900"
+                : "border-red-200 bg-red-50 text-red-700"
+            }`}
+          >
+            <p className="font-semibold">{result.message}</p>
+            {result.errors && result.errors.length > 0 ? (
+              <ul className="mt-2 max-h-40 list-disc space-y-1 overflow-y-auto pl-5 text-xs leading-relaxed">
+                {result.errors.slice(0, 30).map((error, index) => (
+                  <li key={index}>{error}</li>
+                ))}
+                {result.errors.length > 30 ? (
+                  <li>dan {result.errors.length - 30} kesalahan lainnya.</li>
+                ) : null}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="mt-1 flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isPending}
+            className={adminBtnSecondary}
+          >
+            {result?.ok ? "Selesai" : "Batal"}
+          </button>
+          <button
+            type="submit"
+            disabled={isPending || !file}
+            className={adminBtnPrimary}
+          >
+            {isPending ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                />
+                Mengimpor...
+              </>
+            ) : (
+              <>
+                <IconUpload size={17} stroke={2} aria-hidden="true" />
+                Impor Sekarang
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

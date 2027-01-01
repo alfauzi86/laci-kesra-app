@@ -1,4 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import type { AdminRoleValue } from "./roles";
+import { verifyPassword } from "./password";
 
 function safeEqual(value: string, expected: string): boolean {
   const valueHash = createHash("sha256").update(value).digest();
@@ -6,9 +8,16 @@ function safeEqual(value: string, expected: string): boolean {
   return timingSafeEqual(valueHash, expectedHash);
 }
 
+export type AdminLoginActor = {
+  userId: string | null;
+  username: string;
+  name: string;
+  roleLevel: AdminRoleValue;
+};
+
 /**
- * Validasi kredensial admin di server. Mengembalikan false bila kredensial
- * belum dikonfigurasi melalui environment variable.
+ * Validasi kredensial admin bawaan melalui environment variable.
+ * Mengembalikan false bila kredensial belum dikonfigurasi.
  */
 export function verifyAdminCredentials(
   username: string,
@@ -27,7 +36,64 @@ export function verifyAdminCredentials(
   return usernameMatches && passwordMatches;
 }
 
-/** Nama admin aktif untuk dicatat sebagai pelaku keputusan. */
+/**
+ * Validasi login admin: akun database (AdminUser) diprioritaskan, lalu
+ * kredensial environment sebagai fallback super admin awal.
+ */
+export async function verifyAdminLogin(
+  username: string,
+  password: string,
+): Promise<AdminLoginActor | null> {
+  const normalized = username.trim();
+
+  if (!normalized || !password) {
+    return null;
+  }
+
+  try {
+    const { getPrisma } = await import("@/lib/prisma");
+    const prisma = getPrisma();
+    const user = await prisma.adminUser.findFirst({
+      where: { username: { equals: normalized, mode: "insensitive" } },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        role: true,
+        active: true,
+        passwordHash: true,
+      },
+    });
+
+    if (user) {
+      if (!user.active || !verifyPassword(password, user.passwordHash)) {
+        return null;
+      }
+
+      return {
+        userId: user.id,
+        username: user.username,
+        name: user.name,
+        roleLevel: user.role,
+      };
+    }
+  } catch (error) {
+    console.error("Pemeriksaan akun admin database gagal:", error);
+  }
+
+  if (verifyAdminCredentials(normalized, password)) {
+    return {
+      userId: null,
+      username: process.env.ADMIN_USERNAME?.trim() || "admin",
+      name: "Administrator",
+      roleLevel: "SUPER_ADMIN",
+    };
+  }
+
+  return null;
+}
+
+/** Nama admin bawaan dari environment (fallback). */
 export function getAdminActor(): string {
   return process.env.ADMIN_USERNAME?.trim() || "admin";
 }

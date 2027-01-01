@@ -67,6 +67,73 @@ async function DashboardContent() {
 
   return (
     <div className="space-y-5">
+      {data.lowStockTotal > 0 ? (
+        <section
+          role="status"
+          aria-label="Peringatan stok menipis dan habis"
+          className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-4 sm:px-5"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <IconAlertTriangle
+                size={20}
+                stroke={2}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-amber-600"
+              />
+              <div>
+                <h2 className="text-sm font-bold text-amber-900">
+                  Peringatan Stok: {formatNumber(data.lowStockTotal)} barang menipis atau habis
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-amber-800">
+                  Segera lakukan pengadaan atau penyesuaian stok untuk barang berikut.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/admin/stok"
+              className="shrink-0 text-xs font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950"
+            >
+              Kelola Stok
+            </Link>
+          </div>
+
+          <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+            {data.lowStockItems.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={`/admin/stok?item=${item.id}`}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-amber-200/70 bg-white/80 px-3 py-2 text-xs transition-colors hover:border-amber-300 hover:bg-white"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-neutral-900">
+                      {item.name}
+                    </span>
+                    <span className="block truncate text-neutral-500">
+                      {item.code} &middot; {item.category}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                      item.stock <= 0
+                        ? "bg-red-100 text-red-700"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {formatNumber(item.stock)} / min {formatNumber(item.minimumStock)} {item.unit}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {data.lowStockTotal > data.lowStockItems.length ? (
+            <p className="mt-2 text-xs text-amber-800">
+              dan {formatNumber(data.lowStockTotal - data.lowStockItems.length)} barang lainnya.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
       <div className="flex flex-wrap gap-2.5">
         <Link href="/admin/permintaan" className={adminBtnPrimary}>
           <IconFileCheck size={17} stroke={2} aria-hidden="true" />

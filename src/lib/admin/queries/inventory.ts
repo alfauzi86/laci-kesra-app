@@ -209,6 +209,7 @@ export type StockMovementRow = {
   quantity: number;
   date: Date;
   note: string | null;
+  reason: string | null;
   stockBefore: number;
   stockAfter: number;
   createdAt: Date;
@@ -224,6 +225,8 @@ export type StockMovementRow = {
 
 export type MovementListQuery = {
   type: StockMovementType | "ALL";
+  category: string | null;
+  itemId: string | null;
   dari: string | null;
   sampai: string | null;
   page: number;
@@ -246,6 +249,14 @@ export async function getStockMovementListData(
   const prisma = getPrisma();
   const where: Prisma.StockMovementWhereInput = {
     ...(query.type !== "ALL" ? { type: query.type } : {}),
+    ...(query.itemId || query.category
+      ? {
+          item: {
+            ...(query.itemId ? { id: query.itemId } : {}),
+            ...(query.category ? { category: { slug: query.category } } : {}),
+          },
+        }
+      : {}),
     ...(query.dari || query.sampai
       ? {
           date: {
@@ -271,6 +282,7 @@ export async function getStockMovementListData(
       quantity: true,
       date: true,
       note: true,
+      reason: true,
       stockBefore: true,
       stockAfter: true,
       createdAt: true,
@@ -298,6 +310,7 @@ export async function getStockMovementListData(
       quantity: row.quantity,
       date: row.date,
       note: row.note,
+      reason: row.reason,
       stockBefore: row.stockBefore,
       stockAfter: row.stockAfter,
       createdAt: row.createdAt,

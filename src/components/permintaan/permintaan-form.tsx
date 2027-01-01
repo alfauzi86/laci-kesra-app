@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DatePicker, TextField } from "@idds/react";
 import {
   IconAlertCircle,
   IconArrowLeft,
   IconChevronDown,
+  IconCircleCheck,
   IconDeviceFloppy,
   IconPlus,
   IconRefresh,
@@ -61,6 +70,7 @@ export function PermintaanForm({
     {},
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [savedNomor, setSavedNomor] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const nomorRequestRef = useRef(0);
   const skipInitialNomorPreviewRef = useRef(true);
@@ -303,6 +313,7 @@ export function PermintaanForm({
           showSuccessToast(
             `Permintaan ${result.savedNomor} berhasil dikirim.`,
           );
+          setSavedNomor(result.savedNomor);
           return;
         }
 
@@ -345,6 +356,30 @@ export function PermintaanForm({
         </div>
 
         <div className="px-4 py-5 sm:px-5 lg:px-6">
+          {savedNomor ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-800"
+            >
+              <IconCircleCheck
+                size={18}
+                stroke={2}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-green-600"
+              />
+              <p className="leading-relaxed">
+                Permintaan {savedNomor} berhasil disimpan.{" "}
+                <Link
+                  href={`/lacak?nomor=${encodeURIComponent(savedNomor)}`}
+                  className="font-semibold underline underline-offset-2 hover:text-green-900"
+                >
+                  Lacak atau ubah permintaan
+                </Link>
+              </p>
+            </div>
+          ) : null}
+
           {errorMessage ? (
             <div
               role="alert"

@@ -5,10 +5,13 @@ import { usePathname } from "next/navigation";
 import {
   IconCategory,
   IconFileCheck,
+  IconHistory,
   IconLayoutDashboard,
   IconPackage,
   IconReportAnalytics,
   IconRulerMeasure,
+  IconSettings,
+  IconShieldCheck,
   IconTruckDelivery,
   IconUsers,
   type Icon,
@@ -21,6 +24,7 @@ type AdminNavItem = {
   label: string;
   icon: Icon;
   exact?: boolean;
+  superAdminOnly?: boolean;
 };
 
 const ITEMS: AdminNavItem[] = [
@@ -32,10 +36,16 @@ const ITEMS: AdminNavItem[] = [
   { href: "/admin/satuan", label: "Satuan", icon: IconRulerMeasure },
   { href: "/admin/pegawai", label: "Pegawai", icon: IconUsers },
   { href: "/admin/laporan", label: "Laporan", icon: IconReportAnalytics },
+  { href: "/admin/audit", label: "Audit", icon: IconHistory },
+  { href: "/admin/pengaturan", label: "Pengaturan", icon: IconSettings },
+  { href: "/admin/akun", label: "Akun Admin", icon: IconShieldCheck, superAdminOnly: true },
 ];
 
-export function AdminNav() {
+export function AdminNav({ roleLevel }: { roleLevel?: string }) {
   const pathname = usePathname();
+  const items = ITEMS.filter(
+    (item) => !item.superAdminOnly || roleLevel === "SUPER_ADMIN",
+  );
 
   return (
     <nav
@@ -45,7 +55,7 @@ export function AdminNav() {
       <div className="flex items-center gap-1.5">
         <div className="min-w-0 flex-1 overflow-x-auto">
           <ul className="flex min-w-max items-center gap-1">
-            {ITEMS.map((item) => {
+            {items.map((item) => {
               const active = item.exact
                 ? pathname === item.href
                 : pathname === item.href || pathname.startsWith(`${item.href}/`);

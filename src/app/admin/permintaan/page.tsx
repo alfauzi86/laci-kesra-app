@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   IconEye,
-  IconFileCheck,
   IconSearch,
 } from "@tabler/icons-react";
 import type { PermintaanStatus } from "@/generated/prisma/enums";
@@ -83,26 +82,6 @@ async function PermintaanListContent({
   return (
     <div className="space-y-5">
       <section className={`${adminCardClass} overflow-hidden`}>
-        <div className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
-          <div className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
-            >
-              <IconFileCheck size={20} stroke={1.9} />
-            </span>
-            <div>
-              <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
-                Daftar Permintaan
-              </h2>
-              <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-                Tinjau permintaan pegawai, setujui seluruh atau sebagian
-                barang, lalu stok tercatat otomatis.
-              </p>
-            </div>
-          </div>
-        </div>
-
         <div className="flex flex-wrap gap-1.5 border-b border-neutral-200/80 px-4 py-3 sm:px-5">
           {tabItems.map((tab) => {
             const active = tab.key === status;

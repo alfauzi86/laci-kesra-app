@@ -10,17 +10,20 @@ Aplikasi ini mencakup **Dashboard Inventaris**, formulir **Permintaan Barang** u
 - Ringkasan total jenis barang, stok tersedia, stok menipis, dan stok habis.
 - Pencarian barang berdasarkan nama atau kode, filter kategori, pagination, dan state di URL.
 - Formulir permintaan barang dengan nomor otomatis, pilihan pegawai aktif, dan validasi stok.
+- **Lacak permintaan** (`/lacak`): cari berdasarkan nomor permintaan untuk melihat status dan rincian barang. Pemohon dapat **mengubah** atau **membatalkan** permintaannya selama status masih **Menunggu**.
 - Tabel persediaan responsif dan tampilan mengikuti INA Digital Design System (IDDS).
 
 ### Panel Admin (`/admin`, dilindungi login admin)
 - Ringkasan permintaan menunggu, stok menipis/habis, barang aktif, dan pegawai aktif.
-- **Permintaan**: filter status, pencarian, persetujuan penuh atau sebagian per barang, penolakan per barang, serta setujui/tolak semua. Stok berkurang otomatis dan tercatat sebagai barang keluar saat disetujui.
-- **Barang**: tambah, ubah, nonaktifkan/aktifkan, dan hapus barang yang belum memiliki riwayat.
-- **Stok**: catat barang masuk/keluar manual dan lihat riwayat pergerakan stok.
-- **Kategori**: tambah, ubah, dan hapus kategori yang belum dipakai barang.
-- **Satuan**: tambah, ubah, dan hapus satuan yang belum dipakai barang.
-- **Pegawai**: tambah, ubah, nonaktifkan/aktifkan, dan hapus nama pegawai.
-- **Laporan**: laporan stok, barang masuk, barang keluar, dan permintaan dengan filter tanggal/kategori; dapat dicetak/di-simpan sebagai PDF melalui dialog cetak peramban atau diunduh sebagai Excel (`.xlsx`).
+- **Peringatan stok menipis/habis** berupa banner di dashboard admin dengan tautan langsung ke pengelolaan stok.
+- **Permintaan**: filter status (termasuk *Dibatalkan*), pencarian, persetujuan penuh atau sebagian per barang, penolakan per barang, setujui/tolak semua, serta pembatalan (void) oleh admin. Stok berkurang otomatis dan tercatat sebagai barang keluar saat disetujui. Nama admin yang memutuskan (`diputuskanOleh`) ikut tercatat.
+- **Barang**: tambah, ubah, nonaktifkan/aktifkan, dan hapus barang yang belum memiliki riwayat. Tersedia **impor massal** CSV/Excel (`.xlsx`) dengan kolom `kode`, `nama`, `kategori`, `satuan`, `stok_minimum`, `stok_awal` (kategori/satuan baru dibuat otomatis; kode yang sudah ada diperbarui tanpa mengubah stok) serta **ekspor data master** Excel (Barang, Kategori, Satuan, Pegawai) dan unduhan template CSV.
+- **Stok**: catat barang masuk/keluar manual, **penyesuaian stok (stock opname)** dengan alasan yang tercatat sebagai transaksi `ADJUSTMENT`, filter jenis transaksi/kategori/barang/tanggal, serta riwayat pergerakan stok.
+- **Kategori**, **Satuan**, dan **Pegawai**: tambah, ubah, nonaktifkan/aktifkan, dan hapus data yang belum dipakai.
+- **Laporan**: laporan stok, barang masuk, barang keluar, dan permintaan (rincian per barang, termasuk status *Dibatalkan*) dengan filter tanggal/kategori. Kop laporan mengikuti pengaturan instansi dan dapat dicetak/disimpan sebagai PDF melalui dialog cetak peramban atau diunduh sebagai Excel (`.xlsx`).
+- **Pengaturan** (`/admin/pengaturan`): nama instansi, alamat, kontak, dan penandatangan laporan.
+- **Akun Admin** (`/admin/akun`, khusus Super Admin): kelola beberapa akun admin dengan peran **Super Admin**, **Admin**, dan **Pengamat (VIEWER)**; reset kata sandi, nonaktifkan, atau hapus akun. Kredensial `ADMIN_USERNAME`/`ADMIN_PASSWORD` dari environment tetap berlaku sebagai Super Admin cadangan.
+- **Audit** (`/admin/audit`): log aktivitas admin dan publik (login/logout, keputusan permintaan, perubahan barang/stok/kategori/satuan/pegawai/pengaturan/akun) dengan filter pencarian, pelaku, dan jenis aktivitas.
 
 ## Teknologi
 
@@ -94,6 +97,7 @@ Buka [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Menjalankan hasil build produksi |
 | `npm run lint` | Menjalankan ESLint |
 | `npm run typecheck` | Memeriksa tipe TypeScript |
+| `npm test` | Menjalankan pengujian otomatis (Node test runner via `tsx`) |
 | `npm run postinstall` | Menghasilkan Prisma Client (otomatis setelah `npm install`) |
 | `npm run db:generate` | Menghasilkan Prisma Client |
 | `npm run db:migrate` | Membuat/menerapkan migrasi di lingkungan pengembangan |
@@ -107,15 +111,20 @@ Buka [http://localhost:3000](http://localhost:3000).
 ```text
 prisma/
   migrations/          Berkas migrasi SQL (ikut di-commit)
-  schema.prisma        Model Category, Unit, Item, Permintaan, StockMovement, Employee
+  schema.prisma        Model Category, Unit, Item, Permintaan, StockMovement, Employee,
+                       AdminUser, AuditLog, AppSetting
   seed.ts              Seed data contoh
+tests/                 Pengujian unit (Node test runner)
 src/
   app/
     page.tsx           Dashboard Inventaris (/)
     permintaan/        Formulir Permintaan Barang (/permintaan)
+    lacak/             Pelacakan, pengubahan, dan pembatalan permintaan (/lacak)
     admin/             Panel Admin: ringkasan, permintaan, barang, stok,
-                       kategori, pegawai, laporan
-    api/admin/laporan/excel/  Ekspor laporan Excel (.xlsx)
+                       kategori, satuan, pegawai, laporan, audit,
+                       pengaturan, akun
+    api/admin/laporan/excel/   Ekspor laporan Excel (.xlsx)
+    api/admin/master/          Ekspor data master & template impor CSV
     layout.tsx         Shell aplikasi, metadata, font, IDDS CSS
     globals.css        Token Tailwind, latar halaman, gaya cetak laporan
     error.tsx          Tampilan galat saat data gagal dimuat
@@ -182,6 +191,15 @@ Nilai parameter yang tidak valid diabaikan dan dikembalikan ke default. Contoh: 
 - Saat barang disetujui, stok dicek ulang di dalam transaksi dan dikurangi sejumlah yang disetujui. Jika jumlah yang disetujui lebih kecil dari jumlah diminta, baris barang tetap berstatus **Disetujui** (`APPROVED`) dengan `jumlahDisetujui` tercatat sebesar jumlah yang disetujui.
 - Status permintaan menjadi **Diproses sebagian** (`PARTIAL`) bila masih ada barang yang menunggu keputusan atau ada barang yang disetujui kurang dari jumlah diminta, **Disetujui** (`APPROVED`) bila seluruh barang disetujui penuh, atau **Ditolak** (`REJECTED`) bila seluruh barang ditolak.
 - Setiap persetujuan membuat catatan **Barang Keluar** yang terhubung ke permintaan.
+- Pemohon dapat membatalkan permintaan melalui halaman **Lacak** selama masih **Menunggu**; admin juga dapat membatalkan (void) permintaan berstatus **Menunggu** dari halaman detail. Pembatalan mengubah status menjadi **Dibatalkan** (`CANCELLED`) tanpa mengembalikan stok (stok belum dikurangi).
+
+## Peran dan Keamanan Admin
+
+- Kata sandi akun admin disimpan sebagai hash **scrypt** bersalt acak.
+- **Super Admin** memiliki akses penuh, termasuk mengelola akun admin di `/admin/akun`.
+- **Admin** dapat melakukan aksi operasional (permintaan, barang, stok, kategori, satuan, pegawai, pengaturan), tetapi tidak dapat mengelola akun.
+- **Pengamat (VIEWER)** hanya dapat melihat data; seluruh aksi tulis ditolak di server melalui guard `requireWriterAction`/`requireSuperAdminAction`.
+- Akun bawaan dari environment (`ADMIN_USERNAME`/`ADMIN_PASSWORD`) berperan sebagai Super Admin cadangan bila belum ada akun di basis data.
 
 ## Catatan Ekspor Laporan
 

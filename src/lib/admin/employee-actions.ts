@@ -1,6 +1,7 @@
 "use server";
 
-import { getAdminSession } from "@/lib/auth/session";
+import { requireWriterAction } from "@/lib/auth/action-guard";
+import { actorFromSession, recordAudit } from "@/lib/admin/audit";
 import { getPrisma } from "@/lib/prisma";
 import { revalidateAdminViews } from "./revalidate";
 import type { AdminActionResult } from "./types";
@@ -19,19 +20,6 @@ function isUniqueConstraintError(error: unknown): boolean {
 
 function cleanName(value: unknown): string {
   return typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
-}
-
-async function ensureAdmin(): Promise<AdminActionResult | null> {
-  const session = await getAdminSession();
-
-  if (!session) {
-    return {
-      ok: false,
-      message: "Sesi admin telah berakhir. Silakan masuk kembali.",
-    };
-  }
-
-  return null;
 }
 
 function validateName(name: string): AdminActionResult | null {
@@ -57,8 +45,8 @@ function validateName(name: string): AdminActionResult | null {
 export async function createEmployee(input: {
   name: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-  if (authError) return authError;
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
   const name = cleanName(input?.name);
   const invalid = validateName(name);
@@ -79,7 +67,16 @@ export async function createEmployee(input: {
       };
     }
 
-    await prisma.employee.create({ data: { name } });
+    const created = await prisma.employee.create({
+      data: { name },
+      select: { id: true },
+    });
+    await recordAudit(actorFromSession(auth.session), {
+      action: "pegawai.create",
+      entityType: "Employee",
+      entityId: created.id,
+      description: `${auth.actor} menambahkan pegawai ${name}.`,
+    });
     revalidateAdminViews();
     return { ok: true, message: `Pegawai ${name} berhasil ditambahkan.` };
   } catch (error) {
@@ -96,8 +93,8 @@ export async function updateEmployee(input: {
   id: string;
   name: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-  if (authError) return authError;
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
   const id = typeof input?.id === "string" ? input.id.trim() : "";
   const name = cleanName(input?.name);
@@ -135,6 +132,12 @@ export async function updateEmployee(input: {
     }
 
     await prisma.employee.update({ where: { id }, data: { name } });
+    await recordAudit(actorFromSession(auth.session), {
+      action: "pegawai.update",
+      entityType: "Employee",
+      entityId: id,
+      description: `${auth.actor} memperbarui data pegawai menjadi ${name}.`,
+    });
     revalidateAdminViews();
     return { ok: true, message: `Data pegawai ${name} berhasil diperbarui.` };
   } catch (error) {
@@ -151,8 +154,8 @@ export async function setEmployeeActive(input: {
   id: string;
   active: boolean;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-  if (authError) return authError;
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
   const id = typeof input?.id === "string" ? input.id.trim() : "";
   if (!id) return { ok: false, message: "Data pegawai tidak valid." };
@@ -164,6 +167,12 @@ export async function setEmployeeActive(input: {
       select: { name: true, active: true },
     });
 
+    await recordAudit(actorFromSession(auth.session), {
+      action: "pegawai.set_active",
+      entityType: "Employee",
+      entityId: id,
+      description: `${auth.actor} ${employee.active ? "mengaktifkan" : "menonaktifkan"} pegawai ${employee.name}.`,
+    });
     revalidateAdminViews();
     return {
       ok: true,
@@ -178,8 +187,8 @@ export async function setEmployeeActive(input: {
 export async function deleteEmployee(input: {
   id: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-  if (authError) return authError;
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
   const id = typeof input?.id === "string" ? input.id.trim() : "";
   if (!id) return { ok: false, message: "Data pegawai tidak valid." };
@@ -187,7 +196,7 @@ export async function deleteEmployee(input: {
   try {
     const prisma = getPrisma();
 
-    await prisma.$transaction(async (tx) => {
+    const deletedName = await prisma.$transaction(async (tx) => {
       const employee = await tx.employee.findUnique({
         where: { id },
         select: { id: true, name: true },
@@ -200,6 +209,14 @@ export async function deleteEmployee(input: {
       // Permintaan menyimpan nama pegawai sebagai snapshot. Nama pada
       // permintaan lama sengaja tidak diubah saat data pegawai dihapus.
       await tx.employee.delete({ where: { id } });
+      return employee.name;
+    });
+
+    await recordAudit(actorFromSession(auth.session), {
+      action: "pegawai.delete",
+      entityType: "Employee",
+      entityId: id,
+      description: `${auth.actor} menghapus pegawai ${deletedName}.`,
     });
 
     revalidateAdminViews();

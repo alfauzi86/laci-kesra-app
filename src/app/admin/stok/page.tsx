@@ -14,6 +14,7 @@ import {
   adminThClass,
 } from "@/components/admin/styles";
 import {
+  getAdminCategories,
   getItemSelectOptions,
   getStockMovementListData,
 } from "@/lib/admin/queries/inventory";
@@ -42,7 +43,12 @@ export default function AdminStokPage({ searchParams }: StokPageProps) {
 async function StokContent({ searchParams }: StokPageProps) {
   const raw = await searchParams;
   const rawType = getStringParam(raw.type).toUpperCase();
-  const type = rawType === "IN" || rawType === "OUT" ? rawType : "ALL";
+  const type =
+    rawType === "IN" || rawType === "OUT" || rawType === "ADJUSTMENT"
+      ? rawType
+      : "ALL";
+  const rawCategory = getStringParam(raw.kategori).trim();
+  const rawItem = getStringParam(raw.item).trim();
   let dari = getStringParam(raw.dari).trim();
   let sampai = getStringParam(raw.sampai).trim();
 
@@ -56,17 +62,24 @@ async function StokContent({ searchParams }: StokPageProps) {
   const parsedPage = Number.parseInt(getStringParam(raw.page), 10);
   const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-  const [data, itemOptions] = await Promise.all([
+  const [data, itemOptions, categories] = await Promise.all([
     getStockMovementListData({
       type,
+      category: rawCategory || null,
+      itemId: rawItem || null,
       dari: dari || null,
       sampai: sampai || null,
       page,
       perPage: PER_PAGE,
     }),
     getItemSelectOptions(),
+    getAdminCategories(),
   ]);
 
+  const category = categories.some((row) => row.slug === rawCategory)
+    ? rawCategory
+    : "";
+  const itemId = itemOptions.some((row) => row.id === rawItem) ? rawItem : "";
   const today = todayIso();
 
   return (
@@ -99,7 +112,7 @@ async function StokContent({ searchParams }: StokPageProps) {
         <form
           method="get"
           action="/admin/stok"
-          className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[170px_1fr_1fr_auto]"
+          className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[150px_170px_1fr_1fr_1fr_auto]"
         >
           <div>
             <label htmlFor="stok-type" className="sr-only">
@@ -114,6 +127,43 @@ async function StokContent({ searchParams }: StokPageProps) {
               <option value="ALL">Semua transaksi</option>
               <option value="IN">Barang masuk</option>
               <option value="OUT">Barang keluar</option>
+              <option value="ADJUSTMENT">Penyesuaian</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="stok-kategori" className="sr-only">
+              Kategori barang
+            </label>
+            <select
+              id="stok-kategori"
+              name="kategori"
+              defaultValue={category}
+              className={adminInputClass}
+            >
+              <option value="">Semua kategori</option>
+              {categories.map((row) => (
+                <option key={row.id} value={row.slug}>
+                  {row.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="stok-item" className="sr-only">
+              Barang
+            </label>
+            <select
+              id="stok-item"
+              name="item"
+              defaultValue={itemId}
+              className={adminInputClass}
+            >
+              <option value="">Semua barang</option>
+              {itemOptions.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.code} — {row.name}
+                </option>
+              ))}
             </select>
           </div>
           <div>
@@ -148,7 +198,7 @@ async function StokContent({ searchParams }: StokPageProps) {
             <button type="submit" className={adminBtnPrimary}>
               Terapkan
             </button>
-            {type !== "ALL" || dari || sampai ? (
+            {type !== "ALL" || category || itemId || dari || sampai ? (
               <Link
                 href="/admin/stok"
                 className="inline-flex h-10 items-center justify-center rounded-[10px] px-3 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
@@ -206,8 +256,19 @@ async function StokContent({ searchParams }: StokPageProps) {
                         {row.item.category.name}
                       </p>
                     </td>
-                    <td className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums ${row.type === "IN" ? "text-green-700" : "text-blue-700"}`}>
-                      {row.type === "IN" ? "+" : "-"}
+                    <td
+                      className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums ${
+                        row.type === "IN"
+                          ? "text-green-700"
+                          : row.type === "OUT"
+                            ? "text-blue-700"
+                            : "text-amber-700"
+                      }`}
+                    >
+                      {row.type === "IN" ||
+                      (row.type === "ADJUSTMENT" && row.stockAfter >= row.stockBefore)
+                        ? "+"
+                        : "-"}
                       {formatNumber(row.quantity)}{" "}
                       <span className="text-xs font-normal text-neutral-500">
                         {row.item.unit}
@@ -221,6 +282,9 @@ async function StokContent({ searchParams }: StokPageProps) {
                     </td>
                     <td className={`${adminTdClass} max-w-[260px] text-xs leading-relaxed text-neutral-600`}>
                       <p>{row.note ?? "-"}</p>
+                      {row.type === "ADJUSTMENT" && row.reason && row.reason !== row.note ? (
+                        <p className="mt-1 text-amber-700">Alasan: {row.reason}</p>
+                      ) : null}
                       {row.reference ? (
                         <p className="mt-1">
                           <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700">
@@ -239,6 +303,8 @@ async function StokContent({ searchParams }: StokPageProps) {
             basePath="/admin/stok"
             params={{
               type: type === "ALL" ? undefined : type,
+              kategori: category || undefined,
+              item: itemId || undefined,
               dari: dari || undefined,
               sampai: sampai || undefined,
             }}

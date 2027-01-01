@@ -80,6 +80,7 @@ const PERMINTAAN_STATUSES: PermintaanStatus[] = [
   "PARTIAL",
   "APPROVED",
   "REJECTED",
+  "CANCELLED",
 ];
 
 export async function getPermintaanListData(
@@ -136,6 +137,7 @@ export async function getPermintaanListData(
     PARTIAL: 0,
     APPROVED: 0,
     REJECTED: 0,
+    CANCELLED: 0,
   };
 
   for (const group of grouped) {
@@ -265,4 +267,8 @@ export async function getPendingPermintaan(
 }
 
 export const PERMINTAAN_FILTER_STATUSES = PERMINTAAN_STATUSES;
-export const MOVEMENT_FILTER_TYPES: StockMovementType[] = ["IN", "OUT"];
+export const MOVEMENT_FILTER_TYPES: StockMovementType[] = [
+  "IN",
+  "OUT",
+  "ADJUSTMENT",
+];

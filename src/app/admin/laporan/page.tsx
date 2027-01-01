@@ -18,6 +18,7 @@ import {
   adminThClass,
 } from "@/components/admin/styles";
 import { getAdminCategories } from "@/lib/admin/queries/inventory";
+import { getAppSetting } from "@/lib/admin/queries/settings";
 import {
   getReportData,
   type MovementReport,
@@ -58,9 +59,10 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
   await io();
   const raw = await searchParams;
   const query = parseReportQuery(raw);
-  const [report, categories] = await Promise.all([
+  const [report, categories, setting] = await Promise.all([
     getReportData(query),
     getAdminCategories(),
+    getAppSetting(),
   ]);
   const today = todayIso();
   const exportHref = buildReportExportHref(report.query);
@@ -195,8 +197,15 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
         <div className="mb-4 flex flex-col gap-1 border-b border-neutral-200 pb-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-blue-700">
-              LACI KESRA &middot; Bagian Kesejahteraan Rakyat
+              LACI KESRA &middot; {setting.instansi}
             </p>
+            {setting.alamat || setting.telepon || setting.email ? (
+              <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-500">
+                {[setting.alamat, setting.telepon, setting.email]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            ) : null}
             <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-neutral-900">
               {report.title}
             </h3>
@@ -216,6 +225,18 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
 
         <ReportSummary report={report.data} />
         <ReportTable report={report.data} />
+
+        {setting.penandatangan ? (
+          <div className="mt-8 flex justify-end print:mt-10">
+            <div className="min-w-[220px] text-center text-xs leading-relaxed text-neutral-700">
+              <p>{setting.jabatan || "Penanggung Jawab"}</p>
+              <div className="h-16" aria-hidden="true" />
+              <p className="font-semibold text-neutral-900 underline underline-offset-4">
+                {setting.penandatangan}
+              </p>
+            </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -243,6 +264,7 @@ function ReportSummary({
       { label: "Diproses sebagian", value: report.summary.partial },
       { label: "Disetujui", value: report.summary.approved },
       { label: "Ditolak", value: report.summary.rejected },
+      { label: "Dibatalkan", value: report.summary.cancelled },
     ];
   } else {
     cards = [
@@ -253,7 +275,11 @@ function ReportSummary({
   }
 
   return (
-    <div className="mb-5 grid gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+    <div
+      className={`mb-5 grid gap-2.5 sm:grid-cols-3 ${
+        report.type === "permintaan" ? "lg:grid-cols-6" : "lg:grid-cols-5"
+      }`}
+    >
       {cards.map((card) => (
         <div
           key={card.label}
@@ -339,7 +365,7 @@ function ReportTable({
   if (report.type === "permintaan") {
     return (
       <div className="overflow-x-auto rounded-xl border border-neutral-200/80">
-        <table className="w-full min-w-[880px] border-collapse text-left text-sm print:min-w-0 print:text-[11px]">
+        <table className="w-full min-w-[1000px] border-collapse text-left text-sm print:min-w-0 print:text-[11px]">
           <caption className="sr-only">Rincian laporan permintaan barang</caption>
           <thead>
             <tr>
@@ -365,8 +391,29 @@ function ReportTable({
                 <td className={`${adminTdClass} font-medium text-neutral-800`}>
                   {row.namaPegawai}
                 </td>
-                <td className={`${adminTdClass} whitespace-nowrap text-neutral-600`}>
-                  {formatNumber(row.itemCount)} barang
+                <td className={`${adminTdClass} align-top`}>
+                  <p className="whitespace-nowrap text-xs text-neutral-600">
+                    {formatNumber(row.itemCount)} barang
+                  </p>
+                  {row.items.length > 0 ? (
+                    <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-neutral-500">
+                      {row.items.map((item) => (
+                        <li key={item.itemId}>
+                          <span className="font-medium text-neutral-800">
+                            {item.name}
+                          </span>
+                          : {formatNumber(item.jumlah)} {item.unit}
+                          {item.status === "APPROVED"
+                            ? ` (disetujui ${formatNumber(item.jumlahDisetujui)})`
+                            : item.status === "REJECTED"
+                              ? " (ditolak)"
+                              : item.status === "UNFULFILLED"
+                                ? " (tidak terpenuhi)"
+                                : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </td>
                 <td className={`${adminTdClass} tabular-nums text-neutral-700`}>
                   {formatNumber(row.totalDiminta)}

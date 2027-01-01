@@ -12,6 +12,7 @@ enum PermintaanStatus {
   PARTIAL
   APPROVED
   REJECTED
+  CANCELLED
 }
 
 enum PermintaanItemStatus {
@@ -24,6 +25,13 @@ enum PermintaanItemStatus {
 enum StockMovementType {
   IN
   OUT
+  ADJUSTMENT
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  VIEWER
 }
 
 model Category {
@@ -111,6 +119,7 @@ model StockMovement {
   quantity         Int
   date             DateTime          @db.Date
   note             String?
+  reason           String?
   stockBefore      Int
   stockAfter       Int
   permintaanItemId String?           @unique
@@ -143,4 +152,37 @@ model AppSetting {
   jabatan       String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  name         String
+  passwordHash String
+  role         AdminRole @default(ADMIN)
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([active])
+  @@index([role])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actor       String
+  actorId     String?
+  actorRole   String?
+  action      String
+  entityType  String?
+  entityId    String?
+  description String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([actor])
+  @@index([action])
+  @@index([createdAt])
+  @@index([entityType, entityId])
 }
