@@ -5,7 +5,6 @@ import {
   IconAlertTriangle,
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconCategory,
   IconFileCheck,
   IconPackage,
   IconReportAnalytics,
@@ -217,28 +216,6 @@ async function DashboardContent() {
           )}
         </section>
       </div>
-
-      <section className={`${adminCardClass} p-4 sm:p-5`}>
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
-          >
-            <IconCategory size={20} stroke={1.9} />
-          </span>
-          <div>
-            <h2 className="text-sm font-bold text-neutral-900">
-              Alur kerja admin
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-              Permintaan baru berstatus menunggu. Setujui seluruh atau sebagian
-              barang; stok berkurang dan tercatat sebagai barang keluar saat
-              persetujuan disimpan. Sisa jumlah yang tidak disetujui ditandai
-              tidak terpenuhi.
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

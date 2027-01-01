@@ -12,12 +12,7 @@ export const metadata: Metadata = {
 function AdminShellFallback() {
   return (
     <div aria-hidden="true">
-      <div>
-        <div className="h-6 w-48 animate-pulse rounded-full bg-neutral-200/80" />
-        <div className="mt-4 h-9 w-64 animate-pulse rounded-lg bg-neutral-200/80" />
-        <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-neutral-200/70" />
-      </div>
-      <div className="mt-6 h-14 animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70" />
+      <div className="h-14 animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70" />
       <div className="mt-6 h-64 animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70" />
     </div>
   );
@@ -40,22 +35,6 @@ async function AdminLayoutContent({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="no-print mb-6">
-        <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-white/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur sm:text-[11px]">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-blue-500" />
-            Bagian Kesejahteraan Rakyat
-          </p>
-          <h1 className="mt-3.5 text-[26px] font-bold leading-tight tracking-[-0.03em] text-neutral-900 sm:text-[32px] lg:text-[34px]">
-            Panel Admin
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
-            Kelola permintaan barang, persediaan, kategori, pegawai, dan
-            laporan LACI KESRA.
-          </p>
-        </div>
-      </div>
-
       <div className="no-print">
         <AdminNav />
       </div>
