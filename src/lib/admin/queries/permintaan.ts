@@ -87,22 +87,24 @@ export async function getPermintaanListData(
   await io();
 
   const prisma = getPrisma();
+  const searchFilter = query.q
+    ? {
+        OR: [
+          { nomor: { contains: query.q, mode: "insensitive" as const } },
+          { namaPegawai: { contains: query.q, mode: "insensitive" as const } },
+        ],
+      }
+    : {};
   const where = {
     ...(query.status !== "ALL" ? { status: query.status } : {}),
-    ...(query.q
-      ? {
-          OR: [
-            { nomor: { contains: query.q, mode: "insensitive" as const } },
-            { namaPegawai: { contains: query.q, mode: "insensitive" as const } },
-          ],
-        }
-      : {}),
+    ...searchFilter,
   };
 
   const [total, grouped] = await Promise.all([
     prisma.permintaan.count({ where }),
     prisma.permintaan.groupBy({
       by: ["status"],
+      where: searchFilter,
       _count: { _all: true },
     }),
   ]);
@@ -140,22 +142,18 @@ export async function getPermintaanListData(
     counts.ALL += group._count._all;
   }
 
-  const rows: PermintaanListRow[] = rawRows.map((row) => {
-    const decisionItems = row.items.filter((item) => item.status !== "UNFULFILLED");
-
-    return {
-      id: row.id,
-      nomor: row.nomor,
-      tanggal: row.tanggal,
-      namaPegawai: row.namaPegawai,
-      status: row.status,
-      itemCount: decisionItems.length,
-      totalJumlah: row.items.reduce((sum, item) => sum + item.jumlah, 0),
-      pendingCount: decisionItems.filter((item) => item.status === "PENDING").length,
-      approvedCount: decisionItems.filter((item) => item.status === "APPROVED").length,
-      rejectedCount: decisionItems.filter((item) => item.status === "REJECTED").length,
-    };
-  });
+  const rows: PermintaanListRow[] = rawRows.map((row) => ({
+    id: row.id,
+    nomor: row.nomor,
+    tanggal: row.tanggal,
+    namaPegawai: row.namaPegawai,
+    status: row.status,
+    itemCount: row.items.length,
+    totalJumlah: row.items.reduce((sum, item) => sum + item.jumlah, 0),
+    pendingCount: row.items.filter((item) => item.status === "PENDING").length,
+    approvedCount: row.items.filter((item) => item.status === "APPROVED").length,
+    rejectedCount: row.items.filter((item) => item.status === "REJECTED").length,
+  }));
 
   return {
     rows,
@@ -253,19 +251,15 @@ export async function getPendingPermintaan(
     },
   });
 
-  return rows.map((row) => {
-    const decisionItems = row.items.filter((item) => item.status !== "UNFULFILLED");
-
-    return {
-      id: row.id,
-      nomor: row.nomor,
-      tanggal: row.tanggal,
-      namaPegawai: row.namaPegawai,
-      status: row.status,
-      itemCount: decisionItems.length,
-      totalJumlah: row.items.reduce((sum, item) => sum + item.jumlah, 0),
-    };
-  });
+  return rows.map((row) => ({
+    id: row.id,
+    nomor: row.nomor,
+    tanggal: row.tanggal,
+    namaPegawai: row.namaPegawai,
+    status: row.status,
+    itemCount: row.items.length,
+    totalJumlah: row.items.reduce((sum, item) => sum + item.jumlah, 0),
+  }));
 }
 
 export const PERMINTAAN_FILTER_STATUSES = PERMINTAAN_STATUSES;

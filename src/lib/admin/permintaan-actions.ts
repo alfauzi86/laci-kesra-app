@@ -44,23 +44,22 @@ function cleanNote(value: unknown): string | null {
 
 async function syncPermintaanStatus(tx: Tx, permintaanId: string) {
   const items = await tx.permintaanItem.findMany({
-    where: {
-      permintaanId,
-      status: { not: "UNFULFILLED" },
-    },
-    select: { status: true },
+    where: { permintaanId },
+    select: { status: true, jumlah: true, jumlahDisetujui: true },
   });
 
   const total = items.length;
   const pending = items.filter((item) => item.status === "PENDING").length;
-  const approved = items.filter((item) => item.status === "APPROVED").length;
   const rejected = items.filter((item) => item.status === "REJECTED").length;
+  const fullyApproved = items.every(
+    (item) => item.status === "APPROVED" && item.jumlahDisetujui >= item.jumlah,
+  );
 
   let status: PermintaanStatus = "PARTIAL";
 
   if (pending === total) {
     status = "PENDING";
-  } else if (pending === 0 && approved === total) {
+  } else if (pending === 0 && fullyApproved) {
     status = "APPROVED";
   } else if (pending === 0 && rejected === total) {
     status = "REJECTED";
@@ -137,18 +136,6 @@ async function approveItemInTx(
       catatan,
     },
   });
-
-  if (jumlah < permintaanItem.jumlah) {
-    await tx.permintaanItem.create({
-      data: {
-        permintaanId: permintaanItem.permintaanId,
-        itemId: permintaanItem.itemId,
-        jumlah: permintaanItem.jumlah - jumlah,
-        status: "UNFULFILLED",
-        catatan: catatan ?? "Sisa jumlah tidak disetujui.",
-      },
-    });
-  }
 
   await tx.stockMovement.create({
     data: {

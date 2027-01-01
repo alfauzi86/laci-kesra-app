@@ -246,7 +246,9 @@ export async function getReportData(
         gte: isoToUtcDate(query.dari),
         lte: isoToUtcDate(query.sampai),
       },
-      ...(query.category ? { items: { some: { item: { category: { slug: query.category } } } } } : {}),
+      ...(query.category
+        ? { items: { some: { item: { category: { slug: query.category } } } } }
+        : {}),
     },
     orderBy: [{ tanggal: "asc" }, { createdAt: "asc" }],
     select: {
@@ -257,6 +259,9 @@ export async function getReportData(
       status: true,
       catatan: true,
       items: {
+        ...(query.category
+          ? { where: { item: { category: { slug: query.category } } } }
+          : {}),
         select: { itemId: true, jumlah: true, jumlahDisetujui: true },
       },
     },

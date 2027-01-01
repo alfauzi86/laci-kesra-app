@@ -18,6 +18,7 @@ Aplikasi ini mencakup **Dashboard Inventaris**, formulir **Permintaan Barang** u
 - **Barang**: tambah, ubah, nonaktifkan/aktifkan, dan hapus barang yang belum memiliki riwayat.
 - **Stok**: catat barang masuk/keluar manual dan lihat riwayat pergerakan stok.
 - **Kategori**: tambah, ubah, dan hapus kategori yang belum dipakai barang.
+- **Satuan**: tambah, ubah, dan hapus satuan yang belum dipakai barang.
 - **Pegawai**: tambah, ubah, nonaktifkan/aktifkan, dan hapus nama pegawai.
 - **Laporan**: laporan stok, barang masuk, barang keluar, dan permintaan dengan filter tanggal/kategori; dapat dicetak/di-simpan sebagai PDF melalui dialog cetak peramban atau diunduh sebagai Excel (`.xlsx`).
 
@@ -106,7 +107,7 @@ Buka [http://localhost:3000](http://localhost:3000).
 ```text
 prisma/
   migrations/          Berkas migrasi SQL (ikut di-commit)
-  schema.prisma        Model Category, Item, Permintaan, StockMovement, Employee
+  schema.prisma        Model Category, Unit, Item, Permintaan, StockMovement, Employee
   seed.ts              Seed data contoh
 src/
   app/
@@ -178,8 +179,8 @@ Nilai parameter yang tidak valid diabaikan dan dikembalikan ke default. Contoh: 
 
 - Permintaan baru berstatus **Menunggu** (`PENDING`).
 - Admin dapat menyetujui jumlah penuh atau sebagian per barang, menolak barang, atau memproses semua sekaligus.
-- Saat barang disetujui, stok dicek ulang di dalam transaksi dan dikurangi; selisih jumlah yang tidak disetujui dicatat sebagai **Tidak terpenuhi** (`UNFULFILLED`).
-- Status permintaan menjadi **Diproses sebagian** (`PARTIAL`) bila baru sebagian keputusan diambil, **Disetujui** (`APPROVED`) bila seluruh barang disetujui, atau **Ditolak** (`REJECTED`) bila seluruh barang ditolak.
+- Saat barang disetujui, stok dicek ulang di dalam transaksi dan dikurangi sejumlah yang disetujui. Jika jumlah yang disetujui lebih kecil dari jumlah diminta, baris barang tetap berstatus **Disetujui** (`APPROVED`) dengan `jumlahDisetujui` tercatat sebesar jumlah yang disetujui.
+- Status permintaan menjadi **Diproses sebagian** (`PARTIAL`) bila masih ada barang yang menunggu keputusan atau ada barang yang disetujui kurang dari jumlah diminta, **Disetujui** (`APPROVED`) bila seluruh barang disetujui penuh, atau **Ditolak** (`REJECTED`) bila seluruh barang ditolak.
 - Setiap persetujuan membuat catatan **Barang Keluar** yang terhubung ke permintaan.
 
 ## Catatan Ekspor Laporan

@@ -285,12 +285,11 @@ export function PermintaanDecisionPanel({
                   <PermintaanItemStatusBadge status={item.status} />
                   {item.status === "APPROVED" ? (
                     <p className="mt-1.5 text-xs text-neutral-500">
-                      Disetujui {formatNumber(item.jumlahDisetujui)} {item.unit}
-                    </p>
-                  ) : null}
-                  {item.status === "UNFULFILLED" ? (
-                    <p className="mt-1.5 text-xs text-neutral-500">
-                      Sisa jumlah yang tidak disetujui
+                      Disetujui {formatNumber(item.jumlahDisetujui)}{" "}
+                      {item.jumlahDisetujui < item.jumlah
+                        ? `dari ${formatNumber(item.jumlah)} `
+                        : ""}
+                      {item.unit}
                     </p>
                   ) : null}
                   {item.catatan ? (
