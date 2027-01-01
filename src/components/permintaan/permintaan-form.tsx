@@ -7,7 +7,6 @@ import {
   IconAlertCircle,
   IconArrowLeft,
   IconChevronDown,
-  IconCircleCheck,
   IconDeviceFloppy,
   IconPlus,
   IconRefresh,
@@ -15,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 import { cn } from "@/lib/cn";
 import { createPermintaan } from "@/lib/permintaan/actions";
+import { useActionToast } from "@/components/providers/use-action-toast";
 import { formatIsoToDisplay, parseDisplayToIso } from "@/lib/permintaan/date";
 import {
   MAX_NAMA_PEGAWAI_LENGTH,
@@ -46,6 +46,7 @@ export function PermintaanForm({
   pegawai,
 }: PermintaanFormProps) {
   const router = useRouter();
+  const { success: showSuccessToast } = useActionToast();
   const [nomor, setNomor] = useState(initialNomor);
   const [maxTanggal, setMaxTanggal] = useState(today);
   const [tanggal, setTanggal] = useState(today);
@@ -56,7 +57,6 @@ export function PermintaanForm({
     {},
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const itemById = useMemo(
@@ -89,8 +89,6 @@ export function PermintaanForm({
   function handleTanggalChange(value: string | string[]) {
     const display = typeof value === "string" ? value : "";
 
-    setSuccessMessage(null);
-
     if (!display) {
       setTanggal("");
       setFieldErrors((previous) => ({
@@ -117,7 +115,6 @@ export function PermintaanForm({
   }
 
   function handleNamaPegawaiChange(value: string) {
-    setSuccessMessage(null);
     setNamaPegawai(value);
     setFieldErrors((previous) =>
       previous.namaPegawai
@@ -133,7 +130,6 @@ export function PermintaanForm({
       return;
     }
 
-    setSuccessMessage(null);
     clearItemsError();
     setDraftItems((previous) =>
       previous.some((draft) => draft.itemId === itemId)
@@ -152,7 +148,6 @@ export function PermintaanForm({
     const maxJumlah = Math.max(1, item.stock);
     const nextJumlah = Math.min(Math.max(1, jumlah), maxJumlah);
 
-    setSuccessMessage(null);
     clearItemsError();
     setDraftItems((previous) =>
       previous.map((draft) =>
@@ -162,7 +157,6 @@ export function PermintaanForm({
   }
 
   function handleRemoveItem(itemId: string) {
-    setSuccessMessage(null);
     clearItemsError();
     setDraftItems((previous) =>
       previous.filter((draft) => draft.itemId !== itemId),
@@ -180,7 +174,6 @@ export function PermintaanForm({
     setPickerOpen(false);
     setFieldErrors({});
     setErrorMessage(null);
-    setSuccessMessage(null);
   }
 
   function handleCancel() {
@@ -238,8 +231,6 @@ export function PermintaanForm({
       return;
     }
 
-    setSuccessMessage(null);
-
     const errors = validate();
 
     if (Object.keys(errors).length > 0) {
@@ -271,8 +262,8 @@ export function PermintaanForm({
           setDraftItems([]);
           setFieldErrors({});
           setErrorMessage(null);
-          setSuccessMessage(
-            `Permintaan ${result.savedNomor} berhasil disimpan.`,
+          showSuccessToast(
+            `Permintaan ${result.savedNomor} berhasil dikirim.`,
           );
           return;
         }
@@ -316,22 +307,6 @@ export function PermintaanForm({
         </div>
 
         <div className="px-4 py-5 sm:px-5 lg:px-6">
-          {successMessage ? (
-            <div
-              role="status"
-              aria-live="polite"
-              className="mb-5 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-800"
-            >
-              <IconCircleCheck
-                size={18}
-                stroke={2}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0 text-green-600"
-              />
-              <p className="leading-relaxed">{successMessage}</p>
-            </div>
-          ) : null}
-
           {errorMessage ? (
             <div
               role="alert"
@@ -532,7 +507,7 @@ export function PermintaanForm({
 
         <div className="flex flex-col gap-3 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:px-6">
           <p className="text-xs leading-relaxed text-neutral-500">
-            Pastikan data dan jumlah barang sudah benar sebelum menyimpan
+            Pastikan data dan jumlah barang sudah benar sebelum mengirim
             permintaan.
           </p>
 
@@ -568,7 +543,7 @@ export function PermintaanForm({
               ) : (
                 <IconDeviceFloppy size={18} stroke={2} aria-hidden="true" />
               )}
-              {isPending ? "Menyimpan..." : "Simpan Permintaan"}
+              {isPending ? "Mengirim..." : "Kirim Permintaan"}
             </button>
           </div>
         </div>
