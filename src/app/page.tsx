@@ -16,7 +16,7 @@ type DashboardPageProps = {
 
 export default function DashboardPage({ searchParams }: DashboardPageProps) {
   return (
-    <div className="page-backdrop">
+    <div>
       <div className="mx-auto w-full max-w-[1200px] px-4 pb-14 pt-4 sm:px-6 sm:pb-16 sm:pt-5 lg:px-8 lg:pb-20 lg:pt-6">
         <h1 className="sr-only">Dashboard Inventaris</h1>
 

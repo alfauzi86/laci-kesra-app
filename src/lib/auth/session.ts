@@ -10,6 +10,8 @@ export type AdminSessionData = {
   username: string;
   name: string;
   roleLevel: AdminRoleValue;
+  issuedAt: number;
+  passwordFingerprint: string | null;
 };
 
 export type AdminSessionActor = {
@@ -17,6 +19,8 @@ export type AdminSessionActor = {
   username: string;
   name: string;
   roleLevel: AdminRoleValue;
+  issuedAt: number;
+  passwordFingerprint: string | null;
 };
 
 const MIN_SESSION_SECRET_LENGTH = 32;
@@ -54,6 +58,8 @@ export async function createAdminSessionToken(
       username: actor.username,
       name: actor.name,
       roleLevel: actor.roleLevel,
+      issuedAt: actor.issuedAt,
+      passwordFingerprint: actor.passwordFingerprint,
     } satisfies AdminSessionData,
     { password, ttl: ADMIN_SESSION_TTL_SECONDS },
   );
@@ -81,7 +87,14 @@ export async function unsealAdminSession(
       return null;
     }
 
-    if (isAdminRole(data.roleLevel) && typeof data.username === "string") {
+    if (
+      isAdminRole(data.roleLevel) &&
+      typeof data.username === "string" &&
+      Number.isSafeInteger(data.issuedAt) &&
+      typeof data.issuedAt === "number" &&
+      data.issuedAt <= Date.now() &&
+      Date.now() - data.issuedAt <= ADMIN_SESSION_TTL_SECONDS * 1000
+    ) {
       return {
         role: "admin",
         userId: typeof data.userId === "string" ? data.userId : null,
@@ -91,18 +104,17 @@ export async function unsealAdminSession(
             ? data.name
             : data.username,
         roleLevel: data.roleLevel,
+        issuedAt: data.issuedAt,
+        passwordFingerprint:
+          typeof data.passwordFingerprint === "string"
+            ? data.passwordFingerprint
+            : null,
       };
     }
 
-    // Kompatibilitas sesi lama yang hanya menyimpan { role: "admin" }.
-    const fallbackUsername = process.env.ADMIN_USERNAME?.trim() || "admin";
-    return {
-      role: "admin",
-      userId: null,
-      username: fallbackUsername,
-      name: "Administrator",
-      roleLevel: "SUPER_ADMIN",
-    };
+    // Sesi lama tidak memiliki userId/peran terverifikasi. Minta login ulang
+    // daripada menaikkan sesi lama menjadi SUPER_ADMIN.
+    return null;
   } catch {
     return null;
   }
@@ -114,7 +126,53 @@ export async function getAdminSession(): Promise<AdminSessionData | null> {
   "use cache: private";
 
   const cookieStore = await cookies();
-  return unsealAdminSession(cookieStore.get(ADMIN_SESSION_COOKIE)?.value);
+  const session = await unsealAdminSession(
+    cookieStore.get(ADMIN_SESSION_COOKIE)?.value,
+  );
+
+  if (!session) {
+    return null;
+  }
+
+  // Sesi akun database divalidasi ulang ke basis data agar perubahan peran,
+  // penonaktifan, penghapusan, dan reset kata sandi segera berlaku.
+  if (session.userId) {
+    try {
+      const { getPrisma } = await import("@/lib/prisma");
+      const { createPasswordFingerprint } = await import("./credentials");
+      const user = await getPrisma().adminUser.findUnique({
+        where: { id: session.userId },
+        select: {
+          username: true,
+          name: true,
+          role: true,
+          active: true,
+          passwordHash: true,
+        },
+      });
+
+      if (
+        !user ||
+        !user.active ||
+        !session.passwordFingerprint ||
+        createPasswordFingerprint(user.passwordHash) !==
+          session.passwordFingerprint
+      ) {
+        return null;
+      }
+
+      return {
+        ...session,
+        username: user.username,
+        name: user.name,
+        roleLevel: user.role,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  return session;
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {

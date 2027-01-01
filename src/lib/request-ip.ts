@@ -62,5 +62,17 @@ export async function getClientIp(): Promise<string> {
     }
   }
 
-  return getRightmostIp(headerStore.get("x-forwarded-for")) ?? "unknown";
+  // Di luar platform yang menyediakan header IP tepercaya, `x-forwarded-for`
+  // dapat dikirim langsung oleh klien sehingga tidak boleh dipercaya. Aktifkan
+  // TRUST_PROXY=1 hanya bila aplikasi berada di belakang reverse proxy yang
+  // menimpa/menambahkan entri terkanan header tersebut.
+  if (process.env.TRUST_PROXY === "1") {
+    const proxyIp = getRightmostIp(headerStore.get("x-forwarded-for"));
+
+    if (proxyIp) {
+      return proxyIp;
+    }
+  }
+
+  return "unknown";
 }

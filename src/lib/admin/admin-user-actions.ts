@@ -165,28 +165,63 @@ export async function updateAdminUser(input: {
 
   try {
     const prisma = getPrisma();
-    const existing = await prisma.adminUser.findUnique({
-      where: { id },
-      select: { id: true, username: true },
+    const username = await prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<
+        Array<{ id: string; username: string; role: string; active: boolean }>
+      >`
+        SELECT "id", "username", "role", "active"
+        FROM "AdminUser"
+        WHERE "id" = ${id}
+        FOR UPDATE
+      `;
+      const user = rows[0];
+
+      if (!user) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (user.role === "SUPER_ADMIN" && user.active && role !== "SUPER_ADMIN") {
+        await tx.$queryRaw`
+          SELECT "id"
+          FROM "AdminUser"
+          WHERE "role" = 'SUPER_ADMIN' AND "active" = true
+          ORDER BY "id"
+          FOR UPDATE
+        `;
+        const remaining = await tx.adminUser.count({
+          where: { role: "SUPER_ADMIN", active: true, id: { not: id } },
+        });
+        if (remaining === 0) {
+          throw new Error("LAST_SUPER_ADMIN");
+        }
+      }
+
+      await tx.adminUser.update({ where: { id }, data: { name, role } });
+      return user.username;
     });
-
-    if (!existing) {
-      return { ok: false, message: "Akun admin tidak ditemukan." };
-    }
-
-    await prisma.adminUser.update({ where: { id }, data: { name, role } });
 
     await recordAudit(actorFromSession(auth.session), {
       action: "admin_user.update",
       entityType: "AdminUser",
       entityId: id,
-      description: `${auth.actor} memperbarui akun ${existing.username} menjadi ${name} (${ADMIN_ROLE_LABEL[role]}).`,
-      metadata: { username: existing.username, role },
+      description: `${auth.actor} memperbarui akun ${username} menjadi ${name} (${ADMIN_ROLE_LABEL[role]}).`,
+      metadata: { username, role },
     });
 
     revalidateAdminViews();
-    return { ok: true, message: `Akun ${existing.username} berhasil diperbarui.` };
+    return { ok: true, message: `Akun ${username} berhasil diperbarui.` };
   } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "NOT_FOUND") {
+        return { ok: false, message: "Akun admin tidak ditemukan." };
+      }
+      if (error.message === "LAST_SUPER_ADMIN") {
+        return {
+          ok: false,
+          message: "Tidak dapat menurunkan peran Super Admin aktif terakhir.",
+        };
+      }
+    }
     console.error("updateAdminUser gagal:", error);
     return { ok: false, message: "Akun admin gagal diperbarui. Coba lagi." };
   }
@@ -200,9 +235,11 @@ export async function setAdminUserActive(input: {
   if (!auth.ok) return auth.result;
 
   const id = clean(input?.id);
-  const active = Boolean(input?.active);
+  const active = input?.active;
 
-  if (!id) return { ok: false, message: "Data akun admin tidak valid." };
+  if (!id || typeof active !== "boolean") {
+    return { ok: false, message: "Data status akun admin tidak valid." };
+  }
 
   if (id === auth.session.userId && !active) {
     return { ok: false, message: "Anda tidak dapat menonaktifkan akun Anda sendiri." };
@@ -210,30 +247,65 @@ export async function setAdminUserActive(input: {
 
   try {
     const prisma = getPrisma();
-    const user = await prisma.adminUser.findUnique({
-      where: { id },
-      select: { id: true, username: true },
+    const username = await prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<
+        Array<{ id: string; username: string; role: string; active: boolean }>
+      >`
+        SELECT "id", "username", "role", "active"
+        FROM "AdminUser"
+        WHERE "id" = ${id}
+        FOR UPDATE
+      `;
+      const user = rows[0];
+
+      if (!user) {
+        throw new Error("NOT_FOUND");
+      }
+
+      if (!active && user.role === "SUPER_ADMIN" && user.active) {
+        await tx.$queryRaw`
+          SELECT "id"
+          FROM "AdminUser"
+          WHERE "role" = 'SUPER_ADMIN' AND "active" = true
+          ORDER BY "id"
+          FOR UPDATE
+        `;
+        const remaining = await tx.adminUser.count({
+          where: { role: "SUPER_ADMIN", active: true, id: { not: id } },
+        });
+        if (remaining === 0) {
+          throw new Error("LAST_SUPER_ADMIN");
+        }
+      }
+
+      await tx.adminUser.update({ where: { id }, data: { active } });
+      return user.username;
     });
-
-    if (!user) {
-      return { ok: false, message: "Akun admin tidak ditemukan." };
-    }
-
-    await prisma.adminUser.update({ where: { id }, data: { active } });
 
     await recordAudit(actorFromSession(auth.session), {
       action: "admin_user.set_active",
       entityType: "AdminUser",
       entityId: id,
-      description: `${auth.actor} ${active ? "mengaktifkan" : "menonaktifkan"} akun admin ${user.username}.`,
+      description: `${auth.actor} ${active ? "mengaktifkan" : "menonaktifkan"} akun admin ${username}.`,
     });
 
     revalidateAdminViews();
     return {
       ok: true,
-      message: `Akun ${user.username} ${active ? "diaktifkan" : "dinonaktifkan"}.`,
+      message: `Akun ${username} ${active ? "diaktifkan" : "dinonaktifkan"}.`,
     };
   } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "NOT_FOUND") {
+        return { ok: false, message: "Akun admin tidak ditemukan." };
+      }
+      if (error.message === "LAST_SUPER_ADMIN") {
+        return {
+          ok: false,
+          message: "Tidak dapat menonaktifkan Super Admin aktif terakhir.",
+        };
+      }
+    }
     console.error("setAdminUserActive gagal:", error);
     return { ok: false, message: "Status akun gagal diubah. Coba lagi." };
   }

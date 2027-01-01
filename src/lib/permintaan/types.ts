@@ -46,6 +46,7 @@ export type CreatePermintaanResult =
   | {
       ok: true;
       savedNomor: string;
+      kodeAkses: string;
       nextNomor: string;
       today: string;
     }
@@ -82,6 +83,7 @@ export type LacakPermintaanResult =
 
 export type UpdatePermintaanByNomorInput = {
   nomor: string;
+  kodeAkses: string;
   tanggal: string;
   namaPegawai: string;
   items: PermintaanDraftItem[];
@@ -94,6 +96,11 @@ export type UpdatePermintaanResult =
       message: string;
       fieldErrors: CreatePermintaanFieldErrors;
     };
+
+export type CancelPermintaanInput = {
+  nomor: string;
+  kodeAkses: string;
+};
 
 export type CancelPermintaanResult =
   | { ok: true; message: string }

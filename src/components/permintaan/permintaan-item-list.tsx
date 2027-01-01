@@ -19,7 +19,7 @@ type PermintaanItemListProps = {
 };
 
 const stepperButtonClassName =
-  "grid size-9 shrink-0 place-items-center text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:bg-transparent";
+  "grid size-9 shrink-0 place-items-center text-content-secondary transition-colors hover:bg-background-secondary hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:text-content-tertiary disabled:hover:bg-transparent";
 
 function JumlahStepper({
   item,
@@ -62,7 +62,7 @@ function JumlahStepper({
     <div
       role="group"
       aria-label={`Jumlah ${item.name}`}
-      className="inline-flex items-center overflow-hidden rounded-[10px] border border-neutral-200 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+      className="inline-flex items-center overflow-hidden rounded-lg border border-stroke-primary bg-surface"
     >
       <button
         type="button"
@@ -109,7 +109,7 @@ function JumlahStepper({
             commit(inputValue);
           }
         }}
-        className="h-9 w-12 border-x border-neutral-200 bg-transparent text-center text-sm font-semibold tabular-nums text-neutral-900 outline-none focus:bg-blue-50/50 disabled:opacity-60"
+        className="h-9 w-12 border-x border-stroke-primary bg-transparent text-center text-sm font-semibold tabular-nums text-content-primary outline-none focus:bg-blue-50/50 disabled:opacity-60"
       />
 
       <button
@@ -147,19 +147,19 @@ export function PermintaanItemList({
         return (
           <li
             key={item.id}
-            className="border-b border-neutral-100 last:border-b-0"
+            className="border-b border-stroke-primary last:border-b-0"
           >
             <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 lg:px-6">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-1 font-mono text-[11px] font-medium tracking-tight text-neutral-700">
+                  <span className="inline-flex items-center rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 tabular-nums text-xs font-medium text-content-secondary">
                     {item.code}
                   </span>
-                  <p className="text-sm font-semibold leading-snug text-neutral-900">
+                  <p className="text-sm font-semibold leading-snug text-content-primary">
                     {item.name}
                   </p>
                 </div>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-content-secondary">
                   {item.category.name} &middot; Sisa stok:{" "}
                   <span
                     className={cn(
@@ -168,7 +168,7 @@ export function PermintaanItemList({
                         ? "text-red-600"
                         : status === "menipis"
                           ? "text-yellow-700"
-                          : "text-neutral-700",
+                          : "text-content-secondary",
                     )}
                   >
                     {item.stock} {item.unit}
@@ -189,7 +189,7 @@ export function PermintaanItemList({
                   onClick={() => onRemove(item.id)}
                   disabled={disabled}
                   aria-label={`Hapus ${item.name} dari daftar permintaan`}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-neutral-200 bg-surface text-neutral-500 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-stroke-primary bg-surface text-content-secondary transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <IconTrash size={16} stroke={1.95} aria-hidden="true" />
                 </button>

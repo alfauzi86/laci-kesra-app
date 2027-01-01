@@ -13,48 +13,43 @@ export function SiteHeader() {
   const { requestAdminAccess } = useAdminAuth();
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-neutral-200/80 bg-surface/90 backdrop-blur-md supports-[backdrop-filter]:bg-surface/80">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px] lg:px-8">
+    <header className="no-print sticky top-0 z-40 border-b border-stroke-primary bg-background-primary/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label="LACI KESRA, kembali ke Dashboard"
-          className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+          className="group flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
           <span
             aria-hidden="true"
-            className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-blue-500 text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors group-hover:bg-blue-600 dark:group-hover:bg-blue-400"
+            className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-500 text-white transition-colors group-hover:bg-blue-600 dark:group-hover:bg-blue-400"
           >
-            <span className="absolute inset-x-0 top-0 h-1/2 bg-white/10" />
-            <IconArchive size={19} stroke={2} className="relative" />
+            <IconArchive size={20} stroke={1.5} />
           </span>
           <span className="min-w-0">
-            <span className="block whitespace-nowrap text-[17px] font-bold leading-none tracking-[-0.02em] text-neutral-900">
+            <span className="block whitespace-nowrap text-lg font-bold leading-none text-content-primary">
               LACI KESRA
             </span>
-            <span className="mt-1 hidden whitespace-nowrap text-[11px] font-medium leading-none text-neutral-500 lg:block">
+            <span className="mt-1 hidden whitespace-nowrap text-xs leading-none text-content-secondary lg:block">
               Layanan Administrasi dan Catatan Inventaris Kesra
             </span>
           </span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <nav aria-label="Navigasi utama" className="hidden md:block">
-            <ul className="flex items-center gap-0.5 rounded-full border border-neutral-200/80 bg-neutral-100/80 p-1">
+          <nav aria-label="Navigasi utama" className="hidden h-16 md:block">
+            <ul className="flex h-full items-center gap-1">
               {NAV_ITEMS.map((item) => {
                 const active = isNavActive(pathname, item.href);
-                const Icon = item.icon;
                 const itemClassName = cn(
-                  "flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:px-4",
+                  "relative flex h-full items-center px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
                   active
-                    ? "bg-surface text-blue-700 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_0_0_1px_rgba(16,24,40,0.04)]"
-                    : "text-neutral-600 hover:bg-surface/70 hover:text-neutral-900",
+                    ? "text-content-guide after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-blue-500"
+                    : "text-content-secondary hover:text-content-primary",
                 );
-                const iconClassName = active
-                  ? "text-blue-600"
-                  : "text-neutral-500";
 
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="h-full">
                     {item.href === "/admin" ? (
                       <button
                         type="button"
@@ -62,12 +57,6 @@ export function SiteHeader() {
                         aria-current={active ? "page" : undefined}
                         className={itemClassName}
                       >
-                        <Icon
-                          size={16}
-                          stroke={2}
-                          aria-hidden="true"
-                          className={iconClassName}
-                        />
                         {item.label}
                       </button>
                     ) : (
@@ -76,12 +65,6 @@ export function SiteHeader() {
                         aria-current={active ? "page" : undefined}
                         className={itemClassName}
                       >
-                        <Icon
-                          size={16}
-                          stroke={2}
-                          aria-hidden="true"
-                          className={iconClassName}
-                        />
                         {item.label}
                       </Link>
                     )}

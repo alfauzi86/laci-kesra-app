@@ -13,17 +13,17 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="no-print fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(15,23,42,0.08)] backdrop-blur-md md:hidden"
+      className="no-print fixed inset-x-0 bottom-0 z-50 border-t border-stroke-primary bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-md backdrop-blur-md md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-3">
         {NAV_ITEMS.map((item) => {
           const active = isNavActive(pathname, item.href);
           const Icon = item.icon;
           const itemClassName = cn(
-            "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-3 py-2 text-[11px] font-medium leading-none transition-colors focus-visible:bg-blue-50 focus-visible:outline-none",
+            "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium leading-none transition-colors focus-visible:bg-blue-50 focus-visible:outline-none",
             active
               ? "text-blue-700"
-              : "text-neutral-500 active:bg-neutral-100",
+              : "text-content-secondary active:bg-background-tertiary",
           );
           const content = (
             <>

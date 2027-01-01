@@ -8,7 +8,7 @@ import {
   useTransition,
   type FormEvent,
 } from "react";
-import { TextField } from "@idds/react";
+import { SelectDropdown, TextField } from "@idds/react";
 import {
   IconAlertCircle,
   IconBan,
@@ -50,6 +50,7 @@ type DraftItem = { itemId: string; jumlah: number };
 
 type LacakPermintaanCardProps = {
   initialNomor?: string;
+  initialKode?: string;
   today: string;
   categories: PermintaanCategory[];
   items: PermintaanItemOption[];
@@ -67,6 +68,7 @@ function dateToIso(date: Date): string {
 
 export function LacakPermintaanCard({
   initialNomor = "",
+  initialKode = "",
   today,
   categories,
   items,
@@ -74,6 +76,7 @@ export function LacakPermintaanCard({
 }: LacakPermintaanCardProps) {
   const [nomor, setNomor] = useState(initialNomor);
   const [data, setData] = useState<LacakPermintaanData | null>(null);
+  const [kodeAkses, setKodeAkses] = useState(initialKode ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -109,10 +112,17 @@ export function LacakPermintaanCard({
     [editItems],
   );
 
-  function fetchTracking(nomorBaru: string, onSuccess?: () => void) {
+  function fetchTracking(
+    nomorBaru: string,
+    kodeBaru: string,
+    onSuccess?: () => void,
+  ) {
     startTransition(async () => {
       try {
-        const result = await lacakPermintaan({ nomor: nomorBaru });
+        const result = await lacakPermintaan({
+          nomor: nomorBaru,
+          kodeAkses: kodeBaru,
+        });
 
         if (result.ok) {
           setData(result.data);
@@ -133,13 +143,13 @@ export function LacakPermintaanCard({
   }
 
   useEffect(() => {
-    if (initialTrackedRef.current || !initialNomor) {
+    if (initialTrackedRef.current || !initialNomor || !initialKode) {
       return;
     }
 
     initialTrackedRef.current = true;
-    fetchTracking(initialNomor);
-  }, [initialNomor]);
+    fetchTracking(initialNomor, initialKode);
+  }, [initialNomor, initialKode]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -149,9 +159,16 @@ export function LacakPermintaanCard({
     }
 
     const cleanNomor = nomor.trim().toUpperCase();
+    const cleanKode = kodeAkses.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
 
     if (!cleanNomor) {
       setErrorMessage("Nomor permintaan wajib diisi.");
+      setData(null);
+      return;
+    }
+
+    if (!cleanKode) {
+      setErrorMessage("Kode akses wajib diisi.");
       setData(null);
       return;
     }
@@ -161,7 +178,8 @@ export function LacakPermintaanCard({
     setEditSuccess(null);
     setEditing(false);
     setNomor(cleanNomor);
-    fetchTracking(cleanNomor);
+    setKodeAkses(cleanKode);
+    fetchTracking(cleanNomor, cleanKode);
   }
 
   function beginEdit(current: LacakPermintaanData) {
@@ -250,6 +268,7 @@ export function LacakPermintaanCard({
       try {
         const response = await updatePermintaanByNomor({
           nomor: nomorAktif,
+          kodeAkses,
           tanggal: editTanggal,
           namaPegawai: editPegawai,
           items: editItems,
@@ -260,7 +279,7 @@ export function LacakPermintaanCard({
           setEditSuccess(
             response.message ?? `Permintaan ${nomorAktif} berhasil diperbarui.`,
           );
-          fetchTracking(nomorAktif);
+          fetchTracking(nomorAktif, kodeAkses);
           return;
         }
 
@@ -287,13 +306,16 @@ export function LacakPermintaanCard({
     const nomorAktif = data.nomor;
     startCancelling(async () => {
       try {
-        const response = await cancelPermintaanByNomor({ nomor: nomorAktif });
+        const response = await cancelPermintaanByNomor({
+          nomor: nomorAktif,
+          kodeAkses,
+        });
         if (response.ok) {
           setEditing(false);
           setSuccessMessage(
             response.message ?? `Permintaan ${nomorAktif} berhasil dibatalkan.`,
           );
-          fetchTracking(nomorAktif);
+          fetchTracking(nomorAktif, kodeAkses);
           return;
         }
         setErrorMessage(response.message);
@@ -306,8 +328,8 @@ export function LacakPermintaanCard({
   }
 
   return (
-    <section className="rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
-      <div className="border-b border-neutral-200/80 px-4 py-5 sm:px-5 lg:px-6">
+    <section className="rounded-xl border border-stroke-primary bg-surface">
+      <div className="border-b border-stroke-primary px-4 py-5 sm:px-5 lg:px-6">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
@@ -316,7 +338,7 @@ export function LacakPermintaanCard({
             <IconFileSearch size={20} stroke={1.9} />
           </span>
           <div>
-            <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900 sm:text-lg">
+            <h2 className="text-base font-bold text-content-primary sm:text-lg">
               Lacak Permintaan
             </h2>
           </div>
@@ -355,16 +377,39 @@ export function LacakPermintaanCard({
                   size={18}
                   stroke={1.9}
                   aria-hidden="true"
-                  className="text-neutral-500"
+                  className="text-content-secondary"
                 />
               }
+            />
+          </div>
+
+          <div className="w-full sm:w-44">
+            <TextField
+              id="lacak-kode-akses"
+              aria-label="Kode Akses"
+              value={kodeAkses}
+              onChange={(value) => {
+                setKodeAkses(value.toUpperCase());
+                if (errorMessage) {
+                  setErrorMessage(null);
+                }
+              }}
+              placeholder="Kode Akses"
+              maxLength={12}
+              autoComplete="off"
+              spellCheck={false}
+              showClearButton
+              onClear={() => {
+                setKodeAkses("");
+                setErrorMessage(null);
+              }}
             />
           </div>
 
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isPending ? (
               <span
@@ -377,6 +422,9 @@ export function LacakPermintaanCard({
             {isPending ? "Mencari..." : "Lacak"}
           </button>
         </form>
+        <p className="mt-2 text-xs text-content-secondary">
+          Kode akses 8 karakter ditampilkan saat permintaan berhasil dikirim.
+        </p>
 
         {errorMessage ? (
           <div
@@ -432,7 +480,7 @@ export function LacakPermintaanCard({
             className="mt-5 space-y-4 rounded-xl border border-blue-200 bg-blue-50/40 p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-neutral-900">
+              <h3 className="text-sm font-bold text-content-primary">
                 Ubah Permintaan {data.nomor}
               </h3>
               <button
@@ -443,7 +491,7 @@ export function LacakPermintaanCard({
                   setEditErrors({});
                 }}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-neutral-800"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-content-secondary hover:text-content-primary"
               >
                 <IconX size={14} stroke={2} aria-hidden="true" />
                 Tutup
@@ -469,7 +517,7 @@ export function LacakPermintaanCard({
               <div>
                 <label
                   htmlFor="lacak-edit-tanggal"
-                  className="mb-1.5 block text-xs font-semibold text-neutral-700"
+                  className="mb-1.5 block text-xs font-semibold text-content-secondary"
                 >
                   Tanggal Permintaan
                 </label>
@@ -480,9 +528,9 @@ export function LacakPermintaanCard({
                   max={today}
                   disabled={isSaving}
                   onChange={(event) => setEditTanggal(event.target.value)}
-                  className="h-10 w-full rounded-[10px] border border-neutral-200 bg-white px-3 text-sm text-neutral-800 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
+                  className="h-10 w-full rounded-lg border border-stroke-primary bg-surface px-3 text-sm text-content-primary focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
                 />
-                <p className="mt-1 text-[11px] text-neutral-500">
+                <p className="mt-1 text-xs text-content-secondary">
                   Maksimal hari ini ({formatIsoToDisplay(today)}).
                 </p>
                 {editErrors.tanggal ? (
@@ -492,28 +540,21 @@ export function LacakPermintaanCard({
                 ) : null}
               </div>
               <div>
-                <label
-                  htmlFor="lacak-edit-pegawai"
-                  className="mb-1.5 block text-xs font-semibold text-neutral-700"
-                >
-                  Nama Pegawai
-                </label>
-                <select
-                  id="lacak-edit-pegawai"
-                  value={editPegawai}
+                <SelectDropdown
+                  label="Nama Pegawai"
+                  options={pegawai.map((nama) => ({ label: nama, value: nama }))}
+                  selected={editPegawai}
+                  onSelect={(selectedValue) =>
+                    setEditPegawai(
+                      typeof selectedValue === "string" ? selectedValue : "",
+                    )
+                  }
+                  placeholder="Pilih nama pegawai"
+                  width="100%"
+                  size="lg"
                   disabled={isSaving}
-                  onChange={(event) => setEditPegawai(event.target.value)}
-                  className="h-10 w-full rounded-[10px] border border-neutral-200 bg-white px-3 text-sm text-neutral-800 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
-                >
-                  <option value="" disabled>
-                    Pilih nama pegawai
-                  </option>
-                  {pegawai.map((nama) => (
-                    <option key={nama} value={nama}>
-                      {nama}
-                    </option>
-                  ))}
-                </select>
+                  searchable
+                />
                 {editErrors.namaPegawai ? (
                   <p role="alert" className="mt-1 text-xs font-medium text-red-600">
                     {editErrors.namaPegawai}
@@ -524,7 +565,7 @@ export function LacakPermintaanCard({
 
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-neutral-700">
+                <p className="text-xs font-semibold text-content-secondary">
                   Daftar Barang ({editRows.length} barang)
                 </p>
                 <button
@@ -544,9 +585,9 @@ export function LacakPermintaanCard({
                 </p>
               ) : null}
 
-              <div className="overflow-hidden rounded-xl border border-neutral-200/80 bg-white">
+              <div className="overflow-hidden rounded-xl border border-stroke-primary bg-surface">
                 {editRows.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-xs text-neutral-500">
+                  <p className="px-4 py-6 text-center text-xs text-content-secondary">
                     Belum ada barang. Klik &ldquo;Tambah Barang&rdquo;.
                   </p>
                 ) : (
@@ -565,14 +606,14 @@ export function LacakPermintaanCard({
                 type="button"
                 onClick={() => setEditing(false)}
                 disabled={isSaving}
-                className="inline-flex h-10 items-center justify-center rounded-[10px] border border-neutral-200 bg-white px-4 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-60"
+                className="inline-flex h-10 items-center justify-center rounded-lg border border-stroke-primary bg-surface px-4 text-sm font-semibold text-content-secondary hover:bg-background-secondary disabled:opacity-60"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] hover:bg-blue-600 disabled:opacity-60"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
               >
                 {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
@@ -581,17 +622,17 @@ export function LacakPermintaanCard({
         ) : null}
 
         {data ? (
-          <div className="mt-5 overflow-hidden rounded-xl border border-neutral-200/80">
-            <div className="border-b border-neutral-200/80 bg-neutral-50/70 px-4 py-4 sm:px-5">
+          <div className="mt-5 overflow-hidden rounded-xl border border-stroke-primary">
+            <div className="border-b border-stroke-primary bg-background-secondary/70 px-4 py-4 sm:px-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-mono text-sm font-bold text-neutral-900">
+                    <p className="tabular-nums text-sm font-bold text-content-primary">
                       {data.nomor}
                     </p>
                     <PermintaanStatusBadge status={data.status} />
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-neutral-500 sm:text-sm">
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-content-secondary sm:text-sm">
                     <span className="inline-flex items-center gap-1.5">
                       <IconUser size={15} stroke={1.9} aria-hidden="true" />
                       {data.namaPegawai}
@@ -602,11 +643,11 @@ export function LacakPermintaanCard({
                     </span>
                   </div>
                   {data.diputuskanAt ? (
-                    <p className="mt-2 text-xs text-neutral-500">
+                    <p className="mt-2 text-xs text-content-secondary">
                       Diputuskan {formatDateTimeId(data.diputuskanAt)} WIB
                     </p>
                   ) : (
-                    <p className="mt-2 text-xs text-neutral-500">
+                    <p className="mt-2 text-xs text-content-secondary">
                       Belum seluruh barang diputuskan
                     </p>
                   )}
@@ -618,7 +659,7 @@ export function LacakPermintaanCard({
                       type="button"
                       onClick={() => beginEdit(data)}
                       disabled={isCancelling}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-60"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-stroke-primary bg-surface px-3 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-60"
                     >
                       <IconEdit size={15} stroke={2} aria-hidden="true" />
                       Ubah Permintaan
@@ -627,7 +668,7 @@ export function LacakPermintaanCard({
                       type="button"
                       onClick={handleCancel}
                       disabled={isCancelling}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-red-200 bg-white px-3 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-60"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-surface px-3 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-60"
                     >
                       <IconBan size={15} stroke={2} aria-hidden="true" />
                       {isCancelling ? "Membatalkan..." : "Batalkan Permintaan"}
@@ -637,8 +678,8 @@ export function LacakPermintaanCard({
               </div>
 
               {data.catatan ? (
-                <div className="mt-3 rounded-lg border border-neutral-200/80 bg-surface px-3 py-2.5 text-xs leading-relaxed text-neutral-700">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                <div className="mt-3 rounded-lg border border-stroke-primary bg-surface px-3 py-2.5 text-xs leading-relaxed text-content-secondary">
+                  <p className="text-xs font-semibold text-content-secondary">
                     Catatan keputusan
                   </p>
                   <p className="mt-1">{data.catatan}</p>
@@ -657,21 +698,21 @@ export function LacakPermintaanCard({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-0.5 font-mono text-[11px] font-medium text-neutral-700">
+                      <span className="inline-flex items-center rounded-md border border-stroke-primary bg-background-secondary px-2 py-0.5 tabular-nums text-xs font-medium text-content-secondary">
                         {item.code}
                       </span>
-                      <p className="text-sm font-semibold text-neutral-900">
+                      <p className="text-sm font-semibold text-content-primary">
                         {item.name}
                       </p>
                     </div>
-                    <p className="mt-1 text-xs text-neutral-500">
+                    <p className="mt-1 text-xs text-content-secondary">
                       Diminta {formatNumber(item.jumlah)} {item.unit}
                       {item.status === "APPROVED"
                         ? ` · Disetujui ${formatNumber(item.jumlahDisetujui)} ${item.unit}`
                         : ""}
                     </p>
                     {item.catatan ? (
-                      <p className="mt-1 max-w-xl text-xs italic leading-relaxed text-neutral-500">
+                      <p className="mt-1 max-w-xl text-xs italic leading-relaxed text-content-secondary">
                         &ldquo;{item.catatan}&rdquo;
                       </p>
                     ) : null}

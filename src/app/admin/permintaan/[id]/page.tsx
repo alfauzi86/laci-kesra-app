@@ -77,7 +77,7 @@ async function DetailContent({ params }: DetailPageProps) {
       <div>
         <Link
           href="/admin/permintaan"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600 transition-colors hover:text-blue-700"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-content-secondary transition-colors hover:text-blue-700"
         >
           <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
           Kembali ke daftar permintaan
@@ -85,7 +85,7 @@ async function DetailContent({ params }: DetailPageProps) {
       </div>
 
       <section className={`${adminCardClass} overflow-hidden`}>
-        <div className="border-b border-neutral-200/80 px-4 py-5 sm:px-5 lg:px-6">
+        <div className="border-b border-stroke-primary px-4 py-5 sm:px-5 lg:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -95,15 +95,15 @@ async function DetailContent({ params }: DetailPageProps) {
                 >
                   <IconFileCheck size={19} stroke={1.9} />
                 </span>
-                <p className="font-mono text-sm font-bold text-neutral-900">
+                <p className="tabular-nums text-sm font-bold text-content-primary">
                   {detail.nomor}
                 </p>
                 <PermintaanStatusBadge status={detail.status} />
               </div>
-              <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-neutral-900">
+              <h2 className="mt-3 text-xl font-bold text-content-primary">
                 Permintaan Barang
               </h2>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-neutral-500 sm:text-sm">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-content-secondary sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
                   <IconUser size={15} stroke={1.9} aria-hidden="true" />
                   {detail.namaPegawai}
@@ -117,26 +117,26 @@ async function DetailContent({ params }: DetailPageProps) {
             </div>
 
             <dl className="grid shrink-0 grid-cols-2 gap-3 sm:w-72">
-              <div className="rounded-xl bg-neutral-50 px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-neutral-500">Barang</dt>
-                <dd className="mt-0.5 text-lg font-bold text-neutral-900 tabular-nums">
+              <div className="rounded-xl bg-background-secondary px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-content-secondary">Barang</dt>
+                <dd className="mt-0.5 text-lg font-bold text-content-primary tabular-nums">
                   {formatNumber(detail.items.length)}
                 </dd>
               </div>
-              <div className="rounded-xl bg-neutral-50 px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-neutral-500">Total diminta</dt>
-                <dd className="mt-0.5 text-lg font-bold text-neutral-900 tabular-nums">
+              <div className="rounded-xl bg-background-secondary px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-content-secondary">Total diminta</dt>
+                <dd className="mt-0.5 text-lg font-bold text-content-primary tabular-nums">
                   {formatNumber(totalDiminta)}
                 </dd>
               </div>
               <div className="rounded-xl bg-green-50 px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-green-700">Disetujui</dt>
+                <dt className="text-xs font-medium text-green-700">Disetujui</dt>
                 <dd className="mt-0.5 text-lg font-bold text-green-800 tabular-nums">
                   {formatNumber(approvedCount)}
                 </dd>
               </div>
               <div className="rounded-xl bg-amber-50 px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-amber-700">Menunggu</dt>
+                <dt className="text-xs font-medium text-amber-700">Menunggu</dt>
                 <dd className="mt-0.5 text-lg font-bold text-amber-800 tabular-nums">
                   {formatNumber(pendingCount)}
                 </dd>
@@ -145,8 +145,8 @@ async function DetailContent({ params }: DetailPageProps) {
           </div>
 
           {detail.catatan ? (
-            <div className="mt-4 rounded-xl border border-neutral-200/80 bg-neutral-50/80 px-3.5 py-3 text-sm text-neutral-700">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+            <div className="mt-4 rounded-xl border border-stroke-primary bg-background-secondary px-3.5 py-3 text-sm text-content-secondary">
+              <p className="text-xs font-semibold text-content-secondary">
                 Catatan keputusan
               </p>
               <p className="mt-1 leading-relaxed">{detail.catatan}</p>
@@ -154,7 +154,7 @@ async function DetailContent({ params }: DetailPageProps) {
           ) : null}
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-content-secondary">
               <span>Total disetujui: {formatNumber(totalDisetujui)} unit</span>
               {detail.diputuskanAt ? (
                 <span>
@@ -189,9 +189,9 @@ async function DetailContent({ params }: DetailPageProps) {
 function DetailSkeleton() {
   return (
     <div aria-hidden="true" className="space-y-5">
-      <div className="h-5 w-56 animate-pulse rounded bg-neutral-200/70" />
-      <div className="h-48 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
-      <div className="h-72 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
+      <div className="h-5 w-56 animate-pulse rounded bg-background-tertiary" />
+      <div className="h-48 animate-pulse rounded-xl border border-stroke-primary bg-surface/70" />
+      <div className="h-72 animate-pulse rounded-xl border border-stroke-primary bg-surface/70" />
     </div>
   );
 }

@@ -33,7 +33,13 @@ import {
 
 type ModalState = { mode: "create" } | { mode: "edit"; employee: EmployeeRow } | null;
 
-export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
+export function EmployeeManager({
+  employees,
+  readOnly = false,
+}: {
+  employees: EmployeeRow[];
+  readOnly?: boolean;
+}) {
   const router = useRouter();
   const notify = useActionToast();
   const { confirm } = useConfirmation();
@@ -109,7 +115,7 @@ export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="flex items-center justify-between gap-3 border-b border-stroke-primary px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
@@ -117,26 +123,28 @@ export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
           >
             <IconUsers size={20} stroke={1.9} />
           </span>
-          <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+          <h2 className="text-base font-bold text-content-primary">
             Manajemen Pegawai
           </h2>
         </div>
-        <button
-          type="button"
-          onClick={() => setModal({ mode: "create" })}
-          className={adminBtnPrimary}
-        >
-          <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-          Tambah Pegawai
-        </button>
+        {!readOnly ? (
+          <button
+            type="button"
+            onClick={() => setModal({ mode: "create" })}
+            className={adminBtnPrimary}
+          >
+            <IconPlus size={17} stroke={2.2} aria-hidden="true" />
+            Tambah Pegawai
+          </button>
+        ) : null}
       </div>
 
       {employees.length === 0 ? (
         <div className="px-5 py-14 text-center">
-          <p className="text-sm font-semibold text-neutral-800">
+          <p className="text-sm font-semibold text-content-primary">
             Belum ada data pegawai
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-content-secondary">
             Tambahkan pegawai agar namanya dapat dipilih pada permintaan.
           </p>
         </div>
@@ -151,7 +159,9 @@ export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
                 <th scope="col" className={adminThClass}>Nama Pegawai</th>
                 <th scope="col" className={adminThClass}>Status</th>
                 <th scope="col" className={adminThClass}>Terdaftar</th>
-                <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                {!readOnly ? (
+                  <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -160,54 +170,56 @@ export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
 
                 return (
                   <tr key={employee.id} className="transition-colors hover:bg-blue-50/30">
-                    <td className={`${adminTdClass} font-semibold text-neutral-900`}>
+                    <td className={`${adminTdClass} font-semibold text-content-primary`}>
                       {employee.name}
                     </td>
                     <td className={adminTdClass}>
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${
+                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
                           employee.active
                             ? "bg-green-50 text-green-700 ring-green-200"
-                            : "bg-neutral-100 text-neutral-600 ring-neutral-200"
+                            : "bg-background-tertiary text-content-secondary ring-stroke-primary"
                         }`}
                       >
                         {employee.active ? "Aktif" : "Nonaktif"}
                       </span>
                     </td>
-                    <td className={`${adminTdClass} whitespace-nowrap text-neutral-600`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>
                       {formatDateId(employee.createdAt)}
                     </td>
-                    <td className={`${adminTdClass} text-right`}>
-                      <div className="flex flex-wrap items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setModal({ mode: "edit", employee })}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-surface px-2.5 text-xs font-semibold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-50"
-                        >
-                          <IconEdit size={14} stroke={2} aria-hidden="true" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggle(employee)}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-surface px-2.5 text-xs font-semibold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-50"
-                        >
-                          <IconPower size={14} stroke={2} aria-hidden="true" />
-                          {rowBusy ? "Proses..." : employee.active ? "Nonaktifkan" : "Aktifkan"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(employee)}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <IconTrash size={14} stroke={2} aria-hidden="true" />
-                          Hapus
-                        </button>
-                      </div>
-                    </td>
+                    {!readOnly ? (
+                      <td className={`${adminTdClass} text-right`}>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setModal({ mode: "edit", employee })}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                          >
+                            <IconEdit size={14} stroke={2} aria-hidden="true" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggle(employee)}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                          >
+                            <IconPower size={14} stroke={2} aria-hidden="true" />
+                            {rowBusy ? "Proses..." : employee.active ? "Nonaktifkan" : "Aktifkan"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(employee)}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <IconTrash size={14} stroke={2} aria-hidden="true" />
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}
@@ -314,7 +326,7 @@ function EmployeeFormModal({
             autoFocus
           />
           {editing ? (
-            <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-content-secondary">
               Perubahan nama berlaku untuk formulir dan permintaan baru.
               Permintaan lama tetap mencatat nama sebelumnya.
             </p>

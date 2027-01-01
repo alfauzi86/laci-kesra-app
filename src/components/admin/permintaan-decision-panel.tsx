@@ -173,13 +173,13 @@ export function PermintaanDecisionPanel({
 
   return (
     <section className={`${adminCardClass} overflow-hidden`}>
-      <div className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="border-b border-stroke-primary px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+            <h2 className="text-base font-bold text-content-primary">
               Keputusan Barang
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-content-secondary sm:text-sm">
               Setujui jumlah sebagian atau penuh per barang. Barang yang belum
               diputuskan tetap berstatus menunggu dan dapat diproses kemudian.
             </p>
@@ -218,7 +218,7 @@ export function PermintaanDecisionPanel({
           <div className="mt-4">
             <label
               htmlFor="catatan-keputusan"
-              className="mb-1.5 block text-xs font-semibold text-neutral-700"
+              className="mb-1.5 block text-xs font-semibold text-content-secondary"
             >
               Catatan keputusan / alasan penolakan (opsional)
             </label>
@@ -249,43 +249,43 @@ export function PermintaanDecisionPanel({
           </caption>
           <thead>
             <tr>
-              <th className="border-b border-neutral-200/80 bg-neutral-50/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+              <th className="border-b border-stroke-primary bg-background-secondary px-4 py-3 text-xs font-semibold text-content-secondary">
                 Barang
               </th>
-              <th className="w-36 border-b border-neutral-200/80 bg-neutral-50/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+              <th className="w-36 border-b border-stroke-primary bg-background-secondary px-4 py-3 text-xs font-semibold text-content-secondary">
                 Diminta
               </th>
-              <th className="w-36 border-b border-neutral-200/80 bg-neutral-50/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+              <th className="w-36 border-b border-stroke-primary bg-background-secondary px-4 py-3 text-xs font-semibold text-content-secondary">
                 Stok Saat Ini
               </th>
-              <th className="w-44 border-b border-neutral-200/80 bg-neutral-50/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+              <th className="w-44 border-b border-stroke-primary bg-background-secondary px-4 py-3 text-xs font-semibold text-content-secondary">
                 Status
               </th>
-              <th className="border-b border-neutral-200/80 bg-neutral-50/80 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+              <th className="border-b border-stroke-primary bg-background-secondary px-4 py-3 text-xs font-semibold text-content-secondary">
                 Keputusan
               </th>
             </tr>
           </thead>
           <tbody>
             {items.map((item) => (
-              <tr key={item.id} className="border-b border-neutral-100 last:border-b-0">
+              <tr key={item.id} className="border-b border-stroke-primary last:border-b-0">
                 <td className="px-4 py-4 align-top">
-                  <span className="inline-flex rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-1 font-mono text-[11px] font-medium text-neutral-700">
+                  <span className="inline-flex rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 tabular-nums text-xs font-medium text-content-secondary">
                     {item.code}
                   </span>
-                  <p className="mt-1.5 text-sm font-semibold text-neutral-900">
+                  <p className="mt-1.5 text-sm font-semibold text-content-primary">
                     {item.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-neutral-500">
+                  <p className="mt-0.5 text-xs text-content-secondary">
                     {item.categoryName}
                     {!item.active ? " · Barang nonaktif" : ""}
                   </p>
                 </td>
-                <td className="whitespace-nowrap px-4 py-4 align-top text-neutral-800">
+                <td className="whitespace-nowrap px-4 py-4 align-top text-content-primary">
                   <span className="font-semibold tabular-nums">
                     {formatNumber(item.jumlah)}
                   </span>{" "}
-                  <span className="text-neutral-500">{item.unit}</span>
+                  <span className="text-content-secondary">{item.unit}</span>
                 </td>
                 <td className="whitespace-nowrap px-4 py-4 align-top">
                   <span
@@ -299,12 +299,12 @@ export function PermintaanDecisionPanel({
                   >
                     {formatNumber(item.stock)}
                   </span>{" "}
-                  <span className="text-neutral-500">{item.unit}</span>
+                  <span className="text-content-secondary">{item.unit}</span>
                 </td>
                 <td className="px-4 py-4 align-top">
                   <PermintaanItemStatusBadge status={item.status} />
                   {item.status === "APPROVED" ? (
-                    <p className="mt-1.5 text-xs text-neutral-500">
+                    <p className="mt-1.5 text-xs text-content-secondary">
                       Disetujui {formatNumber(item.jumlahDisetujui)}{" "}
                       {item.jumlahDisetujui < item.jumlah
                         ? `dari ${formatNumber(item.jumlah)} `
@@ -313,7 +313,7 @@ export function PermintaanDecisionPanel({
                     </p>
                   ) : null}
                   {item.catatan ? (
-                    <p className="mt-1.5 max-w-[220px] text-xs italic leading-relaxed text-neutral-500">
+                    <p className="mt-1.5 max-w-[220px] text-xs italic leading-relaxed text-content-secondary">
                       &ldquo;{item.catatan}&rdquo;
                     </p>
                   ) : null}
@@ -321,7 +321,7 @@ export function PermintaanDecisionPanel({
                 <td className="px-4 py-4 align-top">
                   {item.status === "PENDING" ? (
                     readOnly ? (
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-content-secondary">
                         Menunggu keputusan
                       </p>
                     ) : (
@@ -329,7 +329,7 @@ export function PermintaanDecisionPanel({
                       <div>
                         <label
                           htmlFor={`qty-${item.id}`}
-                          className="mb-1 block text-[11px] font-medium text-neutral-500"
+                          className="mb-1 block text-xs font-medium text-content-secondary"
                         >
                           Jumlah disetujui
                         </label>
@@ -348,9 +348,9 @@ export function PermintaanDecisionPanel({
                               }))
                             }
                             disabled={isPending}
-                            className="h-9 w-20 rounded-lg border border-neutral-200 px-2.5 text-sm font-semibold text-neutral-800 tabular-nums focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15 disabled:bg-neutral-50"
+                            className="h-9 w-20 rounded-lg border border-stroke-primary px-2.5 text-sm font-semibold text-content-primary tabular-nums focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15 disabled:bg-background-secondary"
                           />
-                          <span className="text-xs text-neutral-500">{item.unit}</span>
+                          <span className="text-xs text-content-secondary">{item.unit}</span>
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -376,7 +376,7 @@ export function PermintaanDecisionPanel({
                     </div>
                     )
                   ) : (
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-content-secondary">
                       Sudah diputuskan
                     </p>
                   )}
@@ -388,7 +388,7 @@ export function PermintaanDecisionPanel({
       </div>
 
       {pendingItems.length > 0 ? (
-        <div className="flex flex-col gap-2 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-3.5 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-col gap-2 border-t border-stroke-primary bg-background-secondary/50 px-4 py-3.5 text-xs text-content-secondary sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <p>
             {pendingItems.length} barang menunggu keputusan &middot;{" "}
             {formatNumber(pendingTotal)} unit belum diputuskan.

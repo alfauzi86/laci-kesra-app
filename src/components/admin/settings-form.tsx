@@ -8,7 +8,13 @@ import { updateAppSetting } from "@/lib/admin/settings-actions";
 import { useActionToast } from "@/components/providers/use-action-toast";
 import { adminBtnPrimary, adminInputClass, adminLabelClass } from "./styles";
 
-export function SettingsForm({ initial }: { initial: AppSettingData }) {
+export function SettingsForm({
+  initial,
+  readOnly = false,
+}: {
+  initial: AppSettingData;
+  readOnly?: boolean;
+}) {
   const router = useRouter();
   const notify = useActionToast();
   const [instansi, setInstansi] = useState(initial.instansi);
@@ -60,7 +66,7 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
           id="setting-instansi"
           value={instansi}
           onChange={(event) => setInstansi(event.target.value)}
-          disabled={isPending}
+          disabled={isPending || readOnly}
           maxLength={120}
           className={adminInputClass}
           required
@@ -80,7 +86,7 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
           id="setting-alamat"
           value={alamat}
           onChange={(event) => setAlamat(event.target.value)}
-          disabled={isPending}
+          disabled={isPending || readOnly}
           rows={2}
           maxLength={300}
           className={`${adminInputClass} h-auto min-h-[72px] py-2.5`}
@@ -96,7 +102,7 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
             id="setting-telepon"
             value={telepon}
             onChange={(event) => setTelepon(event.target.value)}
-            disabled={isPending}
+            disabled={isPending || readOnly}
             maxLength={120}
             className={adminInputClass}
           />
@@ -110,7 +116,7 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            disabled={isPending}
+            disabled={isPending || readOnly}
             maxLength={120}
             className={adminInputClass}
             aria-invalid={fieldErrors.email ? true : undefined}
@@ -132,7 +138,7 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
             id="setting-penandatangan"
             value={penandatangan}
             onChange={(event) => setPenandatangan(event.target.value)}
-            disabled={isPending}
+            disabled={isPending || readOnly}
             maxLength={120}
             placeholder="Mis. Kepala Bagian Kesra"
             className={adminInputClass}
@@ -146,7 +152,7 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
             id="setting-jabatan"
             value={jabatan}
             onChange={(event) => setJabatan(event.target.value)}
-            disabled={isPending}
+            disabled={isPending || readOnly}
             maxLength={120}
             placeholder="Mis. Kepala Bagian"
             className={adminInputClass}
@@ -154,18 +160,24 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 border-t border-neutral-200/80 pt-4">
-        <button type="submit" disabled={isPending} className={adminBtnPrimary}>
-          {isPending ? (
-            <span
-              aria-hidden="true"
-              className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
-            />
-          ) : (
-            <IconDeviceFloppy size={17} stroke={2} aria-hidden="true" />
-          )}
-          {isPending ? "Menyimpan..." : "Simpan Pengaturan"}
-        </button>
+      <div className="flex items-center gap-3 border-t border-stroke-primary pt-4">
+        {readOnly ? (
+          <p className="text-xs font-medium text-content-secondary">
+            Anda hanya memiliki akses baca. Pengaturan tidak dapat diubah.
+          </p>
+        ) : (
+          <button type="submit" disabled={isPending} className={adminBtnPrimary}>
+            {isPending ? (
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+              />
+            ) : (
+              <IconDeviceFloppy size={17} stroke={2} aria-hidden="true" />
+            )}
+            {isPending ? "Menyimpan..." : "Simpan Pengaturan"}
+          </button>
+        )}
       </div>
     </form>
   );

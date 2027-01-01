@@ -59,7 +59,10 @@ export async function loginAdmin(
 
   resetRateLimit(rateLimitKey);
 
-  const token = await createAdminSessionToken(actor);
+  const token = await createAdminSessionToken({
+    ...actor,
+    issuedAt: Date.now(),
+  });
   if (!token) {
     return {
       success: false,

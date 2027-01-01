@@ -10,7 +10,7 @@ Aplikasi ini mencakup **Dashboard Inventaris**, formulir **Permintaan Barang** u
 - Ringkasan total jenis barang, stok tersedia, stok menipis, dan stok habis.
 - Pencarian barang berdasarkan nama atau kode, filter kategori, pagination, dan state di URL.
 - Formulir permintaan barang dengan nomor otomatis, pilihan pegawai aktif, dan validasi stok.
-- **Lacak permintaan** (di halaman `/permintaan`): cari berdasarkan nomor permintaan untuk melihat status dan rincian barang. Pemohon dapat **mengubah** atau **membatalkan** permintaannya selama status masih **Menunggu**.
+- **Lacak permintaan** (di halaman `/permintaan`): cari berdasarkan nomor permintaan dan kode akses 8 karakter yang ditampilkan setelah permintaan dikirim untuk melihat status dan rincian barang. Pemohon dapat **mengubah** atau **membatalkan** permintaannya selama status masih **Menunggu**.
 - Tabel persediaan responsif dan tampilan mengikuti INA Digital Design System (IDDS).
 
 ### Panel Admin (`/admin`, dilindungi login admin)

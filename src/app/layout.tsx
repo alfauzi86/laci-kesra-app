@@ -70,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <AppProviders>
           <div className="flex min-h-dvh flex-col">
-            <Suspense fallback={<div aria-hidden="true" className="h-16 border-b border-neutral-200/80 bg-surface lg:h-[72px]" />}>
+            <Suspense fallback={<div aria-hidden="true" className="h-16 border-b border-stroke-primary bg-surface lg:h-[72px]" />}>
               <SiteHeader />
             </Suspense>
             <main id="konten" tabIndex={-1} className="flex-1 outline-none">

@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { TextField } from "@idds/react";
+import { Button, TextField } from "@idds/react";
 import {
   IconFolder,
   IconRefresh,
@@ -60,7 +60,7 @@ function stockTextClassName(status: StockStatus): string {
     return "text-yellow-700";
   }
 
-  return "text-neutral-900";
+  return "text-content-primary";
 }
 
 export function InventoryWorkspace({
@@ -237,14 +237,12 @@ export function InventoryWorkspace({
         tabIndex={-1}
         className="mt-5 scroll-mt-24 outline-none sm:mt-6"
       >
-        <div className="relative rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <div className="relative rounded-xl border border-stroke-primary bg-surface">
           {isPending ? (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden rounded-t-2xl bg-blue-100"
-            >
-              <div className="inventory-progress-bar h-full rounded-full bg-blue-500" />
-            </div>
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 animate-pulse rounded-t-xl bg-blue-500"
+            />
           ) : null}
 
           <div className="px-4 pt-5 sm:px-5 lg:px-6">
@@ -252,7 +250,7 @@ export function InventoryWorkspace({
               <div>
                 <h2
                   id="daftar-persediaan-title"
-                  className="text-base font-bold tracking-[-0.01em] text-neutral-900 sm:text-lg"
+                  className="text-lg font-semibold text-content-primary"
                 >
                   Daftar Persediaan
                 </h2>
@@ -266,7 +264,7 @@ export function InventoryWorkspace({
                 {LEGEND_ITEMS.map((item) => (
                   <span
                     key={item.label}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-neutral-500"
+                    className="inline-flex items-center gap-2 text-xs font-medium text-content-secondary"
                   >
                     <span
                       aria-hidden="true"
@@ -279,7 +277,7 @@ export function InventoryWorkspace({
             </div>
           </div>
 
-          <div className="sticky top-16 z-30 mt-1 border-b border-neutral-200/80 bg-surface px-4 py-3.5 sm:mt-2 sm:px-5 lg:top-[72px] lg:px-6">
+          <div className="sticky top-16 z-30 mt-1 border-b border-stroke-primary bg-surface px-4 py-4 sm:mt-2 sm:px-5 lg:top-16 lg:px-6">
             <div className="flex flex-col gap-3 md:flex-row md:items-end">
               <form
                 role="search"
@@ -296,17 +294,17 @@ export function InventoryWorkspace({
                   placeholder="Nama barang atau kode, mis. ATK-001"
                   prefixIcon={
                     <IconSearch
-                      size={18}
-                      stroke={1.9}
+                      size={20}
+                      stroke={1.5}
                       aria-hidden="true"
-                      className="text-neutral-500"
+                      className="text-content-secondary"
                     />
                   }
                   showClearButton
                   maxLength={80}
                   autoComplete="off"
                   spellCheck={false}
-                  className="inventory-search"
+                  size="lg"
                 />
               </form>
 
@@ -319,15 +317,16 @@ export function InventoryWorkspace({
                 />
 
                 {hasActiveFilters ? (
-                  <button
+                  <Button
                     type="button"
+                    hierarchy="secondary"
+                    size="lg"
                     onClick={handleReset}
                     aria-label="Reset pencarian dan filter"
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-neutral-200 bg-surface px-3.5 text-sm font-medium text-neutral-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 focus-visible:border-blue-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+                    prefixIcon={<IconRefresh size={16} stroke={1.25} aria-hidden="true" />}
                   >
-                    <IconRefresh size={16} stroke={2} aria-hidden="true" />
                     Reset
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </div>
@@ -340,7 +339,7 @@ export function InventoryWorkspace({
           <div
             aria-busy={isPending}
             className={cn(
-              "border-t border-neutral-200/80 transition-opacity duration-200",
+              "border-t border-stroke-primary transition-opacity duration-200",
               isPending && "opacity-60",
             )}
           >
@@ -361,28 +360,28 @@ export function InventoryWorkspace({
                       statusnya
                     </caption>
                     <thead>
-                      <tr className="border-b border-neutral-200/80 bg-neutral-50/80 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                      <tr className="border-b border-stroke-primary bg-background-secondary text-xs font-medium text-content-secondary">
                         <th
                           scope="col"
-                          className="w-[120px] py-3 pl-5 pr-3 font-semibold lg:w-[136px] lg:pl-6"
+                          className="w-[120px] py-3 pl-5 pr-3 font-medium lg:w-[136px] lg:pl-6"
                         >
                           Kode
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3 font-semibold"
+                          className="px-3 py-3 font-medium"
                         >
-                          Nama Barang
+                          Nama barang
                         </th>
                         <th
                           scope="col"
-                          className="w-[136px] px-3 py-3 font-semibold lg:w-[156px]"
+                          className="w-[136px] px-3 py-3 font-medium lg:w-[156px]"
                         >
                           Persediaan
                         </th>
                         <th
                           scope="col"
-                          className="w-[132px] py-3 pl-3 pr-5 font-semibold lg:w-[148px] lg:pr-6"
+                          className="w-[132px] py-3 pl-3 pr-5 font-medium lg:w-[148px] lg:pr-6"
                         >
                           Status
                         </th>
@@ -398,23 +397,23 @@ export function InventoryWorkspace({
                         return (
                           <tr
                             key={item.id}
-                            className="border-b border-neutral-100 transition-colors duration-150 last:border-b-0 hover:bg-blue-50/30"
+                            className="border-b border-stroke-primary transition-colors duration-150 last:border-b-0 hover:bg-blue-50/30"
                           >
                             <td className="whitespace-nowrap py-4 pl-5 pr-3 align-middle lg:pl-6">
-                              <span className="inline-flex items-center rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-1 font-mono text-xs font-medium tracking-tight text-neutral-700">
+                              <span className="inline-flex items-center rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 text-xs font-medium tabular-nums text-content-secondary">
                                 {item.code}
                               </span>
                             </td>
                             <td className="px-3 py-4 align-middle">
-                              <p className="text-sm font-semibold leading-snug text-neutral-900">
+                              <p className="text-base font-medium leading-snug text-content-primary">
                                 {item.name}
                               </p>
-                              <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-500">
+                              <p className="mt-1 flex items-center gap-1.5 text-xs text-content-secondary">
                                 <IconFolder
-                                  size={13}
-                                  stroke={1.8}
+                                  size={14}
+                                  stroke={1.25}
                                   aria-hidden="true"
-                                  className="shrink-0 text-neutral-400"
+                                  className="shrink-0 text-content-tertiary"
                                 />
                                 {item.category.name}
                               </p>
@@ -423,13 +422,13 @@ export function InventoryWorkspace({
                               <span className="inline-flex items-baseline gap-1.5">
                                 <span
                                   className={cn(
-                                    "text-[15px] font-semibold tabular-nums",
+                                    "text-base font-semibold tabular-nums",
                                     stockTextClassName(status),
                                   )}
                                 >
                                   {item.stock}
                                 </span>
-                                <span className="text-sm text-neutral-500">
+                                <span className="text-sm text-content-secondary">
                                   {item.unit}
                                 </span>
                               </span>
@@ -455,23 +454,23 @@ export function InventoryWorkspace({
                     return (
                       <li
                         key={item.id}
-                        className="border-b border-neutral-100 last:border-b-0"
+                        className="border-b border-stroke-primary last:border-b-0"
                       >
                         <article className="px-4 py-4">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <span className="inline-flex items-center rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-1 font-mono text-[11px] font-medium tracking-tight text-neutral-700">
+                              <span className="inline-flex items-center rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 text-xs font-medium tabular-nums text-content-secondary">
                                 {item.code}
                               </span>
-                              <h3 className="mt-2 text-[15px] font-semibold leading-snug text-neutral-900">
+                              <h3 className="mt-2 text-base font-medium leading-snug text-content-primary">
                                 {item.name}
                               </h3>
-                              <p className="mt-1 flex items-center gap-1.5 text-xs text-neutral-500">
+                              <p className="mt-1 flex items-center gap-1.5 text-xs text-content-secondary">
                                 <IconFolder
-                                  size={13}
-                                  stroke={1.8}
+                                  size={14}
+                                  stroke={1.25}
                                   aria-hidden="true"
-                                  className="shrink-0 text-neutral-400"
+                                  className="shrink-0 text-content-tertiary"
                                 />
                                 {item.category.name}
                               </p>
@@ -482,20 +481,20 @@ export function InventoryWorkspace({
                             />
                           </div>
 
-                          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-neutral-50 px-3.5 py-2.5">
-                            <span className="text-xs font-medium text-neutral-500">
+                          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-background-secondary px-3.5 py-2.5">
+                            <span className="text-xs font-medium text-content-secondary">
                               Persediaan
                             </span>
                             <span className="inline-flex items-baseline gap-1.5">
                               <span
                                 className={cn(
-                                  "text-base font-bold tabular-nums",
+                                  "text-base font-semibold tabular-nums",
                                   stockTextClassName(status),
                                 )}
                               >
                                 {item.stock}
                               </span>
-                              <span className="text-sm text-neutral-600">
+                              <span className="text-sm text-content-secondary">
                                 {item.unit}
                               </span>
                             </span>

@@ -9,10 +9,8 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --laci-canvas: #f4f6fa;
+  --laci-canvas: #fdfbfb;
   --laci-surface: #ffffff;
-  --laci-backdrop-primary: rgb(9 104 246 / 0.13);
-  --laci-backdrop-secondary: rgb(9 104 246 / 0.07);
   --laci-selection-bg: #dceafe;
   --laci-selection-fg: #070e17;
 
@@ -78,10 +76,8 @@
   color-scheme: dark;
   scrollbar-color: var(--laci-neutral-500) var(--laci-neutral-100);
 
-  --laci-canvas: #0a0a0a;
-  --laci-surface: #141414;
-  --laci-backdrop-primary: rgb(77 147 252 / 0.16);
-  --laci-backdrop-secondary: rgb(77 147 252 / 0.08);
+  --laci-canvas: #141414;
+  --laci-surface: #1f1f1f;
   --laci-selection-bg: #1e416f;
   --laci-selection-fg: #e6f0ff;
 
@@ -241,115 +237,6 @@
   }
 }
 
-/* Latar lembut di bagian atas halaman, memakai turunan palet biru IDDS. */
-.page-backdrop {
-  background-image:
-    radial-gradient(
-      62rem 24rem at 88% -8rem,
-      var(--laci-backdrop-primary),
-      transparent 68%
-    ),
-    radial-gradient(
-      42rem 20rem at 4% -6rem,
-      var(--laci-backdrop-secondary),
-      transparent 72%
-    );
-}
-
-/* Penyesuaian TextField IDDS agar selaras dengan kontrol filter lainnya. */
-.inventory-search .ina-text-field__wrapper {
-  height: 44px;
-  border-radius: 0.625rem;
-  border-color: var(--laci-neutral-200);
-  padding-inline: 0.875rem;
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
-}
-
-.inventory-search .ina-text-field__wrapper:hover {
-  border-color: var(--laci-neutral-300);
-}
-
-.inventory-search .ina-text-field__wrapper:focus-within {
-  border-color: var(--laci-blue-500);
-  box-shadow: 0 0 0 4px rgb(9 104 246 / 0.12);
-  background-color: var(--laci-surface);
-}
-
-.inventory-search .ina-text-field__input {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: var(--laci-neutral-800);
-}
-
-.inventory-search .ina-text-field__input::placeholder {
-  color: var(--laci-neutral-500) !important;
-  opacity: 1;
-}
-
-.inventory-search .ina-text-field__prefix-icon {
-  color: var(--laci-neutral-500);
-}
-
-.inventory-search .ina-text-field__clear-button {
-  padding: 6px !important;
-  margin: -6px;
-  border-radius: 9999px;
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.inventory-search .ina-text-field__clear-button:hover {
-  background-color: var(--laci-neutral-100);
-  color: var(--laci-neutral-700);
-}
-
-.inventory-search .ina-text-field__clear-button:focus-visible {
-  border: 2px solid var(--laci-blue-500);
-  background-color: var(--laci-blue-50);
-  color: var(--laci-blue-700);
-}
-
-/* Field nomor permintaan yang terisi otomatis: tampak terkunci namun tetap bisa disalin. */
-.permintaan-readonly .ina-text-field__wrapper {
-  background-color: var(--laci-neutral-50);
-  border-color: var(--laci-neutral-200);
-}
-
-.permintaan-readonly .ina-text-field__input {
-  color: var(--laci-neutral-700);
-  cursor: default;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Samakan tinggi dan radius pemicu DatePicker dengan TextField di formulir. */
-.permintaan-tanggal .ina-date-picker__trigger {
-  height: 44px;
-  border-radius: 0.625rem;
-}
-
-@keyframes laci-progress {
-  0% {
-    transform: translateX(-110%);
-  }
-  100% {
-    transform: translateX(310%);
-  }
-}
-
-.inventory-progress-bar {
-  width: 34%;
-  animation: laci-progress 1.1s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .inventory-progress-bar {
-    width: 100%;
-    transform: none;
-    animation: none;
-  }
-}
-
 /* Cetak / simpan PDF: hanya area laporan yang ditampilkan. */
 @media print {
   @page {
@@ -439,10 +326,6 @@
     --laci-red-700: #570303;
     --laci-red-800: #2a0303;
     --laci-red-900: #1d0202;
-  }
-
-  .page-backdrop {
-    background-image: none !important;
   }
 
   .no-print {

@@ -185,7 +185,7 @@ export function AdminUserManager({
   return (
     <div className="space-y-5">
       <section className={`${adminCardClass} overflow-hidden`}>
-        <div className="flex items-start gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+        <div className="flex items-start gap-3 border-b border-stroke-primary px-4 py-4 sm:px-5">
           <span
             aria-hidden="true"
             className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
@@ -193,7 +193,7 @@ export function AdminUserManager({
             <IconUserCog size={20} stroke={1.9} />
           </span>
           <div>
-            <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+            <h2 className="text-base font-bold text-content-primary">
               Tambah Akun Admin
             </h2>
           </div>
@@ -290,8 +290,8 @@ export function AdminUserManager({
       </section>
 
       <section className={`${adminCardClass} overflow-hidden`}>
-        <div className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
-          <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+        <div className="border-b border-stroke-primary px-4 py-4 sm:px-5">
+          <h2 className="text-base font-bold text-content-primary">
             Daftar Akun Admin
           </h2>
         </div>
@@ -344,22 +344,22 @@ export function AdminUserManager({
                         </div>
                       ) : (
                         <>
-                          <p className="text-sm font-semibold text-neutral-900">
+                          <p className="text-sm font-semibold text-content-primary">
                             {user.name}
                             {isSelf ? (
-                              <span className="ml-1.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+                              <span className="ml-1.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-700">
                                 Anda
                               </span>
                             ) : null}
                           </p>
-                          <p className="font-mono text-xs text-neutral-500">
+                          <p className="tabular-nums text-xs text-content-secondary">
                             {user.username}
                           </p>
                         </>
                       )}
                     </td>
                     <td className={adminTdClass}>
-                      <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-neutral-700">
+                      <span className="inline-flex rounded-full bg-background-tertiary px-2.5 py-0.5 text-xs font-semibold text-content-secondary">
                         {ADMIN_ROLE_LABEL[user.role]}
                       </span>
                     </td>
@@ -368,13 +368,13 @@ export function AdminUserManager({
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           user.active
                             ? "bg-green-50 text-green-700"
-                            : "bg-neutral-100 text-neutral-500"
+                            : "bg-background-tertiary text-content-secondary"
                         }`}
                       >
                         {user.active ? "Aktif" : "Nonaktif"}
                       </span>
                     </td>
-                    <td className={`${adminTdClass} whitespace-nowrap text-xs text-neutral-600`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-xs text-content-secondary`}>
                       {user.lastLoginAt ? formatDateTimeId(user.lastLoginAt) : "-"}
                     </td>
                     <td className={adminTdClass}>
@@ -386,7 +386,7 @@ export function AdminUserManager({
                             onChange={(event) => setNewPassword(event.target.value)}
                             disabled={isPending}
                             placeholder="Sandi baru (min 8)"
-                            className="h-8 w-40 rounded-lg border border-neutral-200 px-2.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
+                            className="h-8 w-40 rounded-lg border border-stroke-primary px-2.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
                             aria-label={`Kata sandi baru ${user.username}`}
                           />
                           <button

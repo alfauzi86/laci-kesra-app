@@ -16,6 +16,8 @@ import {
   getItemSelectOptions,
 } from "@/lib/admin/queries/inventory";
 import { getStringParam } from "@/lib/admin/shared";
+import { requireAdminSession } from "@/lib/auth/require-admin";
+import { canWrite } from "@/lib/auth/roles";
 import type { RawSearchParams } from "@/lib/inventory/params";
 import { todayIso } from "@/lib/permintaan/date";
 
@@ -39,6 +41,7 @@ export default function AdminBarangPage({ searchParams }: BarangPageProps) {
 }
 
 async function BarangContent({ searchParams }: BarangPageProps) {
+  const session = await requireAdminSession();
   const raw = await searchParams;
   const q = getStringParam(raw.q).trim().slice(0, 80);
   const rawStatus = getStringParam(raw.status);
@@ -71,7 +74,7 @@ async function BarangContent({ searchParams }: BarangPageProps) {
 
   return (
     <section className={`${adminCardClass} overflow-hidden`}>
-      <div className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="border-b border-stroke-primary px-4 py-4 sm:px-5">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
@@ -80,14 +83,14 @@ async function BarangContent({ searchParams }: BarangPageProps) {
             <IconPackage size={20} stroke={1.9} />
           </span>
           <div>
-            <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+            <h2 className="text-base font-bold text-content-primary">
               Manajemen Barang
             </h2>
           </div>
         </div>
       </div>
 
-      <div className="border-b border-neutral-200/80 px-4 py-3.5 sm:px-5">
+      <div className="border-b border-stroke-primary px-4 py-3.5 sm:px-5">
         <form
           method="get"
           action="/admin/barang"
@@ -101,7 +104,7 @@ async function BarangContent({ searchParams }: BarangPageProps) {
               size={17}
               stroke={1.9}
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-content-tertiary"
             />
             <input
               id="barang-search"
@@ -155,7 +158,7 @@ async function BarangContent({ searchParams }: BarangPageProps) {
             {q || category || status !== "active" ? (
               <Link
                 href="/admin/barang"
-                className="inline-flex h-10 items-center justify-center rounded-[10px] px-3 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                className="inline-flex h-10 items-center justify-center rounded-lg px-3 text-sm font-semibold text-content-secondary hover:bg-background-tertiary hover:text-content-primary"
               >
                 Reset
               </Link>
@@ -170,6 +173,7 @@ async function BarangContent({ searchParams }: BarangPageProps) {
         units={units}
         itemOptions={itemOptions}
         today={today}
+        readOnly={!canWrite(session.roleLevel)}
       />
 
       <AdminPagination
@@ -190,6 +194,6 @@ async function BarangContent({ searchParams }: BarangPageProps) {
 
 function PageSkeleton() {
   return (
-    <div aria-hidden="true" className="h-[32rem] animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
+    <div aria-hidden="true" className="h-[32rem] animate-pulse rounded-xl border border-stroke-primary bg-surface/70" />
   );
 }

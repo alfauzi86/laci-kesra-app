@@ -69,7 +69,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
 
   return (
     <section className={`${adminCardClass} overflow-hidden print-area`}>
-      <div className="no-print border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="no-print border-b border-stroke-primary px-4 py-4 sm:px-5">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
@@ -78,14 +78,14 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
             <IconReportAnalytics size={20} stroke={1.9} />
           </span>
           <div>
-            <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+            <h2 className="text-base font-bold text-content-primary">
               Laporan Persediaan
             </h2>
           </div>
         </div>
       </div>
 
-      <div className="no-print border-b border-neutral-200/80 px-4 py-3.5 sm:px-5">
+      <div className="no-print border-b border-stroke-primary px-4 py-3.5 sm:px-5">
         <div className="flex flex-wrap gap-1.5">
           {REPORT_TYPES.map((type) => {
             const active = query.type === type;
@@ -97,7 +97,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
                 className={`inline-flex h-9 items-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
                   active
                     ? "bg-blue-500 text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-900"
+                    : "bg-background-tertiary text-content-secondary hover:bg-background-tertiary hover:text-content-primary"
                 }`}
               >
                 {REPORT_TYPE_LABEL[type].replace("Laporan ", "")}
@@ -107,7 +107,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
         </div>
       </div>
 
-      <div className="no-print border-b border-neutral-200/80 px-4 py-3.5 sm:px-5">
+      <div className="no-print border-b border-stroke-primary px-4 py-3.5 sm:px-5">
         <form
           method="get"
           action="/admin/laporan"
@@ -117,7 +117,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
           <div>
             <label
               htmlFor="laporan-dari"
-              className="mb-1 block text-[11px] font-semibold text-neutral-500"
+              className="mb-1 block text-xs font-semibold text-content-secondary"
             >
               Dari tanggal
             </label>
@@ -133,7 +133,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
           <div>
             <label
               htmlFor="laporan-sampai"
-              className="mb-1 block text-[11px] font-semibold text-neutral-500"
+              className="mb-1 block text-xs font-semibold text-content-secondary"
             >
               Sampai tanggal
             </label>
@@ -149,7 +149,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
           <div>
             <label
               htmlFor="laporan-kategori"
-              className="mb-1 block text-[11px] font-semibold text-neutral-500"
+              className="mb-1 block text-xs font-semibold text-content-secondary"
             >
               Kategori
             </label>
@@ -184,23 +184,23 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
       </div>
 
       <div className="px-4 py-5 sm:px-5 lg:px-6 print:p-0">
-        <div className="mb-4 flex break-inside-avoid break-after-avoid flex-col gap-1 border-b border-neutral-200 pb-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-4 flex break-inside-avoid break-after-avoid flex-col gap-1 border-b border-stroke-primary pb-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-blue-700">
+            <p className="text-xs font-semibold text-blue-700">
               LACI KESRA &middot; {setting.instansi}
             </p>
             {setting.alamat || setting.telepon || setting.email ? (
-              <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-500">
+              <p className="mt-0.5 text-xs leading-relaxed text-content-secondary">
                 {[setting.alamat, setting.telepon, setting.email]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
             ) : null}
-            <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-neutral-900">
+            <h3 className="mt-1 text-lg font-bold text-content-primary">
               {report.title}
             </h3>
           </div>
-          <div className="text-xs leading-relaxed text-neutral-500 sm:text-right">
+          <div className="text-xs leading-relaxed text-content-secondary sm:text-right">
             {query.type === "stok" ? (
               <p>Per {formatDateId(today)}</p>
             ) : (
@@ -218,10 +218,10 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
 
         {setting.penandatangan ? (
           <div className="mt-8 flex break-inside-avoid justify-end print:mt-10">
-            <div className="min-w-[220px] text-center text-xs leading-relaxed text-neutral-700">
+            <div className="min-w-[220px] text-center text-xs leading-relaxed text-content-secondary">
               <p>{setting.jabatan || "Penanggung Jawab"}</p>
               <div className="h-16" aria-hidden="true" />
-              <p className="font-semibold text-neutral-900 underline underline-offset-4">
+              <p className="font-semibold text-content-primary underline underline-offset-4">
                 {setting.penandatangan}
               </p>
             </div>
@@ -275,10 +275,10 @@ function ReportSummary({
       {cards.map((card) => (
         <div
           key={card.label}
-          className="break-inside-avoid rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-3.5 py-3 print:bg-white"
+          className="break-inside-avoid rounded-xl border border-stroke-primary bg-background-secondary/70 px-3.5 py-3 print:bg-surface"
         >
-          <p className="text-[11px] font-medium text-neutral-500">{card.label}</p>
-          <p className="mt-1 text-xl font-bold tracking-[-0.02em] text-neutral-900 tabular-nums">
+          <p className="text-xs font-medium text-content-secondary">{card.label}</p>
+          <p className="mt-1 text-xl font-bold text-content-primary tabular-nums">
             {typeof card.value === "number"
               ? formatNumber(card.value)
               : card.value}
@@ -296,11 +296,11 @@ function ReportTable({
 }) {
   if (report.rows.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-neutral-300 px-5 py-12 text-center">
-        <p className="text-sm font-semibold text-neutral-800">
+      <div className="rounded-xl border border-dashed border-stroke-secondary px-5 py-12 text-center">
+        <p className="text-sm font-semibold text-content-primary">
           Tidak ada data pada laporan ini
         </p>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-content-secondary">
           Ubah jenis laporan, kategori, atau rentang tanggal.
         </p>
       </div>
@@ -309,8 +309,8 @@ function ReportTable({
 
   if (report.type === "stok") {
     return (
-      <div className="overflow-x-auto rounded-xl border border-neutral-200/80">
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm print:min-w-0 print:text-[11px]">
+      <div className="overflow-x-auto rounded-xl border border-stroke-primary">
+        <table className="w-full min-w-[720px] border-collapse text-left text-sm print:min-w-0 print:text-xs">
           <caption className="sr-only">Rincian laporan stok barang</caption>
           <thead>
             <tr>
@@ -325,22 +325,22 @@ function ReportTable({
           <tbody>
             {report.rows.map((row) => (
               <tr key={row.id}>
-                <td className={`${adminTdClass} whitespace-nowrap font-mono text-xs text-neutral-600`}>
+                <td className={`${adminTdClass} whitespace-nowrap tabular-nums text-xs text-content-secondary`}>
                   {row.code}
                 </td>
-                <td className={`${adminTdClass} font-medium text-neutral-900`}>
+                <td className={`${adminTdClass} font-medium text-content-primary`}>
                   {row.name}
                   {!row.active ? (
-                    <span className="ml-1.5 text-[11px] font-normal text-neutral-400">
+                    <span className="ml-1.5 text-xs font-normal text-content-tertiary">
                       (nonaktif)
                     </span>
                   ) : null}
                 </td>
-                <td className={`${adminTdClass} text-neutral-600`}>{row.category}</td>
-                <td className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums text-neutral-900`}>
+                <td className={`${adminTdClass} text-content-secondary`}>{row.category}</td>
+                <td className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums text-content-primary`}>
                   {formatNumber(row.stock)} {row.unit}
                 </td>
-                <td className={`${adminTdClass} whitespace-nowrap tabular-nums text-neutral-600`}>
+                <td className={`${adminTdClass} whitespace-nowrap tabular-nums text-content-secondary`}>
                   {formatNumber(row.minimumStock)} {row.unit}
                 </td>
                 <td className={adminTdClass}>
@@ -356,8 +356,8 @@ function ReportTable({
 
   if (report.type === "permintaan") {
     return (
-      <div className="overflow-x-auto rounded-xl border border-neutral-200/80">
-        <table className="w-full min-w-[1000px] border-collapse text-left text-sm print:min-w-0 print:text-[11px]">
+      <div className="overflow-x-auto rounded-xl border border-stroke-primary">
+        <table className="w-full min-w-[1000px] border-collapse text-left text-sm print:min-w-0 print:text-xs">
           <caption className="sr-only">Rincian laporan permintaan barang</caption>
           <thead>
             <tr>
@@ -374,24 +374,24 @@ function ReportTable({
           <tbody>
             {report.rows.map((row) => (
               <tr key={row.id}>
-                <td className={`${adminTdClass} whitespace-nowrap font-mono text-xs text-neutral-700`}>
+                <td className={`${adminTdClass} whitespace-nowrap tabular-nums text-xs text-content-secondary`}>
                   {row.nomor}
                 </td>
-                <td className={`${adminTdClass} whitespace-nowrap text-neutral-600`}>
+                <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>
                   {formatDateId(row.tanggal)}
                 </td>
-                <td className={`${adminTdClass} font-medium text-neutral-800`}>
+                <td className={`${adminTdClass} font-medium text-content-primary`}>
                   {row.namaPegawai}
                 </td>
                 <td className={`${adminTdClass} align-top`}>
-                  <p className="whitespace-nowrap text-xs text-neutral-600">
+                  <p className="whitespace-nowrap text-xs text-content-secondary">
                     {formatNumber(row.itemCount)} barang
                   </p>
                   {row.items.length > 0 ? (
-                    <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-neutral-500">
+                    <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-content-secondary">
                       {row.items.map((item) => (
                         <li key={item.itemId}>
-                          <span className="font-medium text-neutral-800">
+                          <span className="font-medium text-content-primary">
                             {item.name}
                           </span>
                           : {formatNumber(item.jumlah)} {item.unit}
@@ -407,16 +407,16 @@ function ReportTable({
                     </ul>
                   ) : null}
                 </td>
-                <td className={`${adminTdClass} tabular-nums text-neutral-700`}>
+                <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
                   {formatNumber(row.totalDiminta)}
                 </td>
-                <td className={`${adminTdClass} tabular-nums text-neutral-700`}>
+                <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
                   {formatNumber(row.totalDisetujui)}
                 </td>
                 <td className={adminTdClass}>
                   <PermintaanStatusBadge status={row.status} />
                 </td>
-                <td className={`${adminTdClass} max-w-[220px] text-xs leading-relaxed text-neutral-500`}>
+                <td className={`${adminTdClass} max-w-[220px] text-xs leading-relaxed text-content-secondary`}>
                   {row.catatan ?? "-"}
                 </td>
               </tr>
@@ -428,8 +428,8 @@ function ReportTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-neutral-200/80">
-      <table className="w-full min-w-[820px] border-collapse text-left text-sm print:min-w-0 print:text-[11px]">
+    <div className="overflow-x-auto rounded-xl border border-stroke-primary">
+      <table className="w-full min-w-[820px] border-collapse text-left text-sm print:min-w-0 print:text-xs">
         <caption className="sr-only">
           Rincian laporan barang {report.type === "masuk" ? "masuk" : "keluar"}
         </caption>
@@ -447,27 +447,27 @@ function ReportTable({
         <tbody>
           {report.rows.map((row) => (
             <tr key={row.id}>
-              <td className={`${adminTdClass} whitespace-nowrap text-neutral-600`}>
+              <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>
                 {formatDateId(row.date)}
               </td>
               <td className={adminTdClass}>
-                <span className="font-mono text-[11px] text-neutral-500">{row.code}</span>
-                <p className="font-medium text-neutral-900">{row.name}</p>
+                <span className="tabular-nums text-xs text-content-secondary">{row.code}</span>
+                <p className="font-medium text-content-primary">{row.name}</p>
               </td>
-              <td className={`${adminTdClass} text-neutral-600`}>{row.category}</td>
-              <td className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums text-neutral-800`}>
+              <td className={`${adminTdClass} text-content-secondary`}>{row.category}</td>
+              <td className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums text-content-primary`}>
                 {formatNumber(row.quantity)} {row.unit}
               </td>
-              <td className={`${adminTdClass} tabular-nums text-neutral-600`}>
+              <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
                 {formatNumber(row.stockBefore)}
               </td>
-              <td className={`${adminTdClass} tabular-nums text-neutral-600`}>
+              <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
                 {formatNumber(row.stockAfter)}
               </td>
-              <td className={`${adminTdClass} max-w-[240px] text-xs leading-relaxed text-neutral-600`}>
+              <td className={`${adminTdClass} max-w-[240px] text-xs leading-relaxed text-content-secondary`}>
                 <p>{row.note ?? "-"}</p>
                 {row.reference ? (
-                  <p className="mt-1 font-mono text-[10px] font-semibold text-blue-700">
+                  <p className="mt-1 tabular-nums text-xs font-semibold text-blue-700">
                     {row.reference}
                   </p>
                 ) : null}
@@ -482,6 +482,6 @@ function ReportTable({
 
 function PageSkeleton() {
   return (
-    <div aria-hidden="true" className="h-[34rem] animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
+    <div aria-hidden="true" className="h-[34rem] animate-pulse rounded-xl border border-stroke-primary bg-surface/70" />
   );
 }

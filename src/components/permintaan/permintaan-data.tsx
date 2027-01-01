@@ -14,6 +14,11 @@ export async function PermintaanData({
     searchParams,
   ]);
   const nomor = getStringParam(raw.nomor).trim().toUpperCase().slice(0, 30);
+  const kode = getStringParam(raw.kode)
+    .trim()
+    .toUpperCase()
+    .replace(/[^0-9A-F]/g, "")
+    .slice(0, 8);
 
   return (
     <div className="space-y-5">
@@ -26,6 +31,7 @@ export async function PermintaanData({
       />
       <LacakPermintaanCard
         initialNomor={nomor}
+        initialKode={kode}
         today={data.today}
         categories={data.categories}
         items={data.items}

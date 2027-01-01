@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 function AdminShellFallback() {
   return (
     <div aria-hidden="true" className="lg:flex lg:items-start lg:gap-6">
-      <div className="hidden h-[420px] w-60 shrink-0 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70 lg:block" />
+      <div className="hidden h-[420px] w-60 shrink-0 animate-pulse rounded-xl border border-stroke-primary bg-surface/70 lg:block" />
       <div className="min-w-0 flex-1">
-        <div className="h-[58px] animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70 lg:hidden" />
-        <div className="mt-4 h-64 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70 lg:mt-0" />
+        <div className="h-[58px] animate-pulse rounded-xl border border-stroke-primary bg-surface/70 lg:hidden" />
+        <div className="mt-4 h-64 animate-pulse rounded-xl border border-stroke-primary bg-surface/70 lg:mt-0" />
       </div>
     </div>
   );
@@ -23,7 +23,7 @@ function AdminShellFallback() {
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="page-backdrop">
+    <div>
       <div className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-4 sm:px-6 sm:pb-20 sm:pt-5 lg:px-8 lg:pb-10 lg:pt-6 print:p-0">
         <Suspense fallback={<AdminShellFallback />}>
           <AdminLayoutContent>{children}</AdminLayoutContent>

@@ -2,6 +2,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { AdminRoleValue } from "./roles";
 import { verifyPassword } from "./password";
 
+/** Sidik jari hash kata sandi untuk mengikat sesi ke kredensial saat ini. */
+export function createPasswordFingerprint(passwordHash: string): string {
+  return createHash("sha256").update(passwordHash).digest("hex");
+}
+
 function safeEqual(value: string, expected: string): boolean {
   const valueHash = createHash("sha256").update(value).digest();
   const expectedHash = createHash("sha256").update(expected).digest();
@@ -13,6 +18,7 @@ export type AdminLoginActor = {
   username: string;
   name: string;
   roleLevel: AdminRoleValue;
+  passwordFingerprint: string | null;
 };
 
 /**
@@ -67,15 +73,17 @@ export async function verifyAdminLogin(
 
     if (user) {
       if (!user.active || !verifyPassword(password, user.passwordHash)) {
-        return null;
+        // Akun database dengan username yang sama tidak boleh mengunci akun
+        // cadangan dari environment; lanjutkan ke pemeriksaan kredensial env.
+      } else {
+        return {
+          userId: user.id,
+          username: user.username,
+          name: user.name,
+          roleLevel: user.role,
+          passwordFingerprint: createPasswordFingerprint(user.passwordHash),
+        };
       }
-
-      return {
-        userId: user.id,
-        username: user.username,
-        name: user.name,
-        roleLevel: user.role,
-      };
     }
   } catch (error) {
     console.error("Pemeriksaan akun admin database gagal:", error);
@@ -87,6 +95,7 @@ export async function verifyAdminLogin(
       username: process.env.ADMIN_USERNAME?.trim() || "admin",
       name: "Administrator",
       roleLevel: "SUPER_ADMIN",
+      passwordFingerprint: null,
     };
   }
 

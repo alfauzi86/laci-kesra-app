@@ -71,7 +71,7 @@ async function AuditContent({ searchParams }: AuditPageProps) {
 
   return (
     <section className={`${adminCardClass} overflow-hidden`}>
-      <div className="flex items-start gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="flex items-start gap-3 border-b border-stroke-primary px-4 py-4 sm:px-5">
         <span
           aria-hidden="true"
           className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
@@ -79,13 +79,13 @@ async function AuditContent({ searchParams }: AuditPageProps) {
           <IconHistory size={20} stroke={1.9} />
         </span>
         <div>
-          <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+          <h2 className="text-base font-bold text-content-primary">
             Log Aktivitas
           </h2>
         </div>
       </div>
 
-      <div className="border-b border-neutral-200/80 px-4 py-3.5 sm:px-5">
+      <div className="border-b border-stroke-primary px-4 py-3.5 sm:px-5">
         <form
           method="get"
           action="/admin/audit"
@@ -137,7 +137,7 @@ async function AuditContent({ searchParams }: AuditPageProps) {
             {q || actor || action ? (
               <Link
                 href="/admin/audit"
-                className="inline-flex h-10 items-center justify-center rounded-[10px] px-3 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                className="inline-flex h-10 items-center justify-center rounded-lg px-3 text-sm font-semibold text-content-secondary hover:bg-background-tertiary hover:text-content-primary"
               >
                 Reset
               </Link>
@@ -148,10 +148,10 @@ async function AuditContent({ searchParams }: AuditPageProps) {
 
       {data.total === 0 ? (
         <div className="px-5 py-14 text-center">
-          <p className="text-sm font-semibold text-neutral-800">
+          <p className="text-sm font-semibold text-content-primary">
             Belum ada aktivitas tercatat
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-content-secondary">
             Ubah filter untuk melihat aktivitas lainnya.
           </p>
         </div>
@@ -171,23 +171,23 @@ async function AuditContent({ searchParams }: AuditPageProps) {
               <tbody>
                 {data.rows.map((row) => (
                   <tr key={row.id} className="transition-colors hover:bg-blue-50/30">
-                    <td className={`${adminTdClass} whitespace-nowrap text-xs text-neutral-600`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-xs text-content-secondary`}>
                       {formatDateTimeId(row.createdAt)}
                     </td>
                     <td className={adminTdClass}>
-                      <p className="text-sm font-semibold text-neutral-900">{row.actor}</p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-sm font-semibold text-content-primary">{row.actor}</p>
+                      <p className="text-xs text-content-secondary">
                         {row.actorRole
                           ? ROLE_LABEL[row.actorRole] ?? row.actorRole
                           : "-"}
                       </p>
                     </td>
                     <td className={adminTdClass}>
-                      <span className="inline-flex rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-[11px] font-medium text-neutral-700">
+                      <span className="inline-flex rounded-md bg-background-tertiary px-2 py-0.5 tabular-nums text-xs font-medium text-content-secondary">
                         {row.action}
                       </span>
                     </td>
-                    <td className={`${adminTdClass} max-w-[440px] text-sm leading-relaxed text-neutral-700`}>
+                    <td className={`${adminTdClass} max-w-[440px] text-sm leading-relaxed text-content-secondary`}>
                       {row.description}
                     </td>
                   </tr>
@@ -218,7 +218,7 @@ function PageSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="h-[30rem] animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70"
+      className="h-[30rem] animate-pulse rounded-xl border border-stroke-primary bg-surface/70"
     />
   );
 }

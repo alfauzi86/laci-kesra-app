@@ -18,6 +18,8 @@ import {
   getStockMovementListData,
 } from "@/lib/admin/queries/inventory";
 import { formatDateId, formatNumber, getStringParam } from "@/lib/admin/shared";
+import { requireAdminSession } from "@/lib/auth/require-admin";
+import { canWrite } from "@/lib/auth/roles";
 import type { RawSearchParams } from "@/lib/inventory/params";
 import { isValidIsoDate, todayIso } from "@/lib/permintaan/date";
 
@@ -40,6 +42,7 @@ export default function AdminStokPage({ searchParams }: StokPageProps) {
 }
 
 async function StokContent({ searchParams }: StokPageProps) {
+  const session = await requireAdminSession();
   const raw = await searchParams;
   const rawType = getStringParam(raw.type).toUpperCase();
   const type =
@@ -83,11 +86,15 @@ async function StokContent({ searchParams }: StokPageProps) {
 
   return (
     <section className={`${adminCardClass} overflow-hidden`}>
-      <div className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
-        <StockMovementActions items={itemOptions} today={today} />
+      <div className="border-b border-stroke-primary px-4 py-4 sm:px-5">
+        <StockMovementActions
+          items={itemOptions}
+          today={today}
+          readOnly={!canWrite(session.roleLevel)}
+        />
       </div>
 
-      <div className="border-b border-neutral-200/80 px-4 py-3.5 sm:px-5">
+      <div className="border-b border-stroke-primary px-4 py-3.5 sm:px-5">
         <form
           method="get"
           action="/admin/stok"
@@ -180,7 +187,7 @@ async function StokContent({ searchParams }: StokPageProps) {
             {type !== "ALL" || category || itemId || dari || sampai ? (
               <Link
                 href="/admin/stok"
-                className="inline-flex h-10 items-center justify-center rounded-[10px] px-3 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                className="inline-flex h-10 items-center justify-center rounded-lg px-3 text-sm font-semibold text-content-secondary hover:bg-background-tertiary hover:text-content-primary"
               >
                 Reset
               </Link>
@@ -191,10 +198,10 @@ async function StokContent({ searchParams }: StokPageProps) {
 
       {data.total === 0 ? (
         <div className="px-5 py-14 text-center">
-          <p className="text-sm font-semibold text-neutral-800">
+          <p className="text-sm font-semibold text-content-primary">
             Belum ada transaksi stok
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-content-secondary">
             Ubah filter tanggal/jenis atau catat transaksi baru.
           </p>
         </div>
@@ -218,20 +225,20 @@ async function StokContent({ searchParams }: StokPageProps) {
               <tbody>
                 {data.rows.map((row) => (
                   <tr key={row.id} className="transition-colors hover:bg-blue-50/30">
-                    <td className={`${adminTdClass} whitespace-nowrap text-neutral-600`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>
                       {formatDateId(row.date)}
                     </td>
                     <td className={adminTdClass}>
                       <MovementTypeBadge type={row.type} />
                     </td>
                     <td className={adminTdClass}>
-                      <span className="font-mono text-[11px] text-neutral-500">
+                      <span className="tabular-nums text-xs text-content-secondary">
                         {row.item.code}
                       </span>
-                      <p className="text-sm font-semibold text-neutral-900">
+                      <p className="text-sm font-semibold text-content-primary">
                         {row.item.name}
                       </p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-content-secondary">
                         {row.item.category.name}
                       </p>
                     </td>
@@ -249,24 +256,24 @@ async function StokContent({ searchParams }: StokPageProps) {
                         ? "+"
                         : "-"}
                       {formatNumber(row.quantity)}{" "}
-                      <span className="text-xs font-normal text-neutral-500">
+                      <span className="text-xs font-normal text-content-secondary">
                         {row.item.unit}
                       </span>
                     </td>
-                    <td className={`${adminTdClass} whitespace-nowrap text-xs text-neutral-600 tabular-nums`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-xs text-content-secondary tabular-nums`}>
                       {formatNumber(row.stockBefore)} &rarr;{" "}
-                      <span className="font-semibold text-neutral-800">
+                      <span className="font-semibold text-content-primary">
                         {formatNumber(row.stockAfter)}
                       </span>
                     </td>
-                    <td className={`${adminTdClass} max-w-[260px] text-xs leading-relaxed text-neutral-600`}>
+                    <td className={`${adminTdClass} max-w-[260px] text-xs leading-relaxed text-content-secondary`}>
                       <p>{row.note ?? "-"}</p>
                       {row.type === "ADJUSTMENT" && row.reason && row.reason !== row.note ? (
                         <p className="mt-1 text-amber-700">Alasan: {row.reason}</p>
                       ) : null}
                       {row.reference ? (
                         <p className="mt-1">
-                          <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700">
+                          <span className="rounded-md bg-blue-50 px-1.5 py-0.5 tabular-nums text-xs font-semibold text-blue-700">
                             {row.reference}
                           </span>
                         </p>
@@ -300,6 +307,6 @@ async function StokContent({ searchParams }: StokPageProps) {
 
 function PageSkeleton() {
   return (
-    <div aria-hidden="true" className="h-[30rem] animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
+    <div aria-hidden="true" className="h-[30rem] animate-pulse rounded-xl border border-stroke-primary bg-surface/70" />
   );
 }

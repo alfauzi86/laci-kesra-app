@@ -1,3 +1,6 @@
+"use client";
+
+import { Button } from "@idds/react";
 import {
   IconDatabaseOff,
   IconRefresh,
@@ -20,13 +23,13 @@ export function EmptyState({
   if (!hasAnyItems) {
     return (
       <div className="flex flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-16">
-        <span className="grid size-14 place-items-center rounded-2xl bg-neutral-100 text-neutral-500 ring-8 ring-neutral-50">
-          <IconDatabaseOff size={26} stroke={1.7} aria-hidden="true" />
+        <span className="grid size-14 place-items-center rounded-xl bg-background-tertiary text-content-secondary">
+          <IconDatabaseOff size={32} stroke={2} aria-hidden="true" />
         </span>
-        <h3 className="mt-4 text-base font-semibold text-neutral-900">
+        <h3 className="mt-4 text-lg font-semibold text-content-primary">
           Belum ada data persediaan
         </h3>
-        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-neutral-500">
+        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-content-secondary">
           Data barang persediaan belum tersedia. Silakan hubungi administrator
           untuk melengkapi data inventaris.
         </p>
@@ -50,23 +53,18 @@ export function EmptyState({
 
   return (
     <div className="flex flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-16">
-      <span className="grid size-14 place-items-center rounded-2xl bg-blue-100 text-blue-600 ring-8 ring-blue-100/50">
-        <IconSearchOff size={26} stroke={1.7} aria-hidden="true" />
+      <span className="grid size-14 place-items-center rounded-xl bg-blue-100 text-blue-600">
+        <IconSearchOff size={32} stroke={2} aria-hidden="true" />
       </span>
-      <h3 className="mt-4 text-base font-semibold text-neutral-900">
+      <h3 className="mt-4 text-lg font-semibold text-content-primary">
         Barang tidak ditemukan
       </h3>
-      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-neutral-500">
+      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-content-secondary">
         {description}
       </p>
-      <button
-        type="button"
-        onClick={onReset}
-        className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
-      >
-        <IconRefresh size={16} stroke={2} aria-hidden="true" />
-        Reset pencarian &amp; filter
-      </button>
+      <Button type="button" hierarchy="secondary" onClick={onReset} className="mt-5" prefixIcon={<IconRefresh size={16} stroke={1.25} aria-hidden="true" />}>
+        Reset pencarian dan filter
+      </Button>
     </div>
   );
 }

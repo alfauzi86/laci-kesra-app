@@ -29,7 +29,13 @@ import {
 
 type ModalState = { mode: "create" } | { mode: "edit"; category: AdminCategory } | null;
 
-export function CategoryManager({ categories }: { categories: AdminCategory[] }) {
+export function CategoryManager({
+  categories,
+  readOnly = false,
+}: {
+  categories: AdminCategory[];
+  readOnly?: boolean;
+}) {
   const router = useRouter();
   const notify = useActionToast();
   const [modal, setModal] = useState<ModalState>(null);
@@ -76,7 +82,7 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="flex items-center justify-between gap-3 border-b border-stroke-primary px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
@@ -84,26 +90,28 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
           >
             <IconCategory size={20} stroke={1.9} />
           </span>
-          <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+          <h2 className="text-base font-bold text-content-primary">
             Manajemen Kategori
           </h2>
         </div>
-        <button
-          type="button"
-          onClick={() => setModal({ mode: "create" })}
-          className={adminBtnPrimary}
-        >
-          <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-          Tambah Kategori
-        </button>
+        {!readOnly ? (
+          <button
+            type="button"
+            onClick={() => setModal({ mode: "create" })}
+            className={adminBtnPrimary}
+          >
+            <IconPlus size={17} stroke={2.2} aria-hidden="true" />
+            Tambah Kategori
+          </button>
+        ) : null}
       </div>
 
       {categories.length === 0 ? (
         <div className="px-5 py-14 text-center">
-          <p className="text-sm font-semibold text-neutral-800">
+          <p className="text-sm font-semibold text-content-primary">
             Belum ada kategori
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-content-secondary">
             Tambahkan kategori pertama untuk mulai mengelompokkan barang.
           </p>
         </div>
@@ -118,7 +126,9 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
                 <th scope="col" className={adminThClass}>Nama Kategori</th>
                 <th scope="col" className={adminThClass}>Slug</th>
                 <th scope="col" className={adminThClass}>Jumlah Barang</th>
-                <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                {!readOnly ? (
+                  <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -127,40 +137,42 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
 
                 return (
                   <tr key={category.id} className="transition-colors hover:bg-blue-50/30">
-                    <td className={`${adminTdClass} font-semibold text-neutral-900`}>
+                    <td className={`${adminTdClass} font-semibold text-content-primary`}>
                       {category.name}
                     </td>
-                    <td className={`${adminTdClass} font-mono text-xs text-neutral-500`}>
+                    <td className={`${adminTdClass} tabular-nums text-xs text-content-secondary`}>
                       {category.slug}
                     </td>
-                    <td className={`${adminTdClass} text-neutral-600`}>
+                    <td className={`${adminTdClass} text-content-secondary`}>
                       {category.itemCount} barang
-                      <span className="ml-1 text-xs text-neutral-400">
+                      <span className="ml-1 text-xs text-content-tertiary">
                         ({category.activeItemCount} aktif)
                       </span>
                     </td>
-                    <td className={`${adminTdClass} text-right`}>
-                      <div className="flex flex-wrap items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setModal({ mode: "edit", category })}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-surface px-2.5 text-xs font-semibold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-50"
-                        >
-                          <IconEdit size={14} stroke={2} aria-hidden="true" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(category)}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <IconTrash size={14} stroke={2} aria-hidden="true" />
-                          {rowBusy ? "Proses..." : "Hapus"}
-                        </button>
-                      </div>
-                    </td>
+                    {!readOnly ? (
+                      <td className={`${adminTdClass} text-right`}>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setModal({ mode: "edit", category })}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                          >
+                            <IconEdit size={14} stroke={2} aria-hidden="true" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(category)}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <IconTrash size={14} stroke={2} aria-hidden="true" />
+                            {rowBusy ? "Proses..." : "Hapus"}
+                          </button>
+                        </div>
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}
@@ -267,8 +279,8 @@ function CategoryFormModal({
             autoFocus
           />
           {editing ? (
-            <p className="mt-1.5 text-xs text-neutral-500">
-              Slug <span className="font-mono">{category.slug}</span> tetap
+            <p className="mt-1.5 text-xs text-content-secondary">
+              Slug <span className="tabular-nums">{category.slug}</span> tetap
               dipertahankan agar tautan filter yang ada tidak berubah.
             </p>
           ) : null}

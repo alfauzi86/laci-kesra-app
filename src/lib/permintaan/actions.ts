@@ -4,6 +4,7 @@ import { getPrisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-ip";
 import { isValidIsoDate, isoToUtcDate, todayIso } from "./date";
+import { createKodeAkses, verifyKodeAkses } from "./access";
 import {
   getNextNomorPermintaan,
   getNextNomorUntukPeriode,
@@ -13,6 +14,7 @@ import {
 import {
   MAX_ITEMS_PER_PERMINTAAN,
   MAX_NAMA_PEGAWAI_LENGTH,
+  type CancelPermintaanInput,
   type CancelPermintaanResult,
   type CreatePermintaanFieldErrors,
   type CreatePermintaanInput,
@@ -233,11 +235,13 @@ export async function createPermintaan(
   const tanggalDate = isoToUtcDate(tanggal);
   const periode = periodeFromIsoDate(tanggal);
   let nomorTersimpan = "";
+  let kodeAksesTersimpan = "";
   let saved = false;
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     try {
       nomorTersimpan = await getNextNomorUntukPeriode(periode);
+      kodeAksesTersimpan = createKodeAkses(nomorTersimpan);
 
       await prisma.permintaan.create({
         data: {
@@ -295,6 +299,7 @@ export async function createPermintaan(
   return {
     ok: true,
     savedNomor: nomorTersimpan,
+    kodeAkses: kodeAksesTersimpan,
     nextNomor,
     today,
   };
@@ -306,6 +311,7 @@ export async function createPermintaan(
  */
 export async function lacakPermintaan(input: {
   nomor: string;
+  kodeAkses: string;
 }): Promise<LacakPermintaanResult> {
   const rateLimit = consumeRateLimit(
     `permintaan:track:${await getClientIp()}`,
@@ -327,6 +333,13 @@ export async function lacakPermintaan(input: {
     return {
       ok: false,
       message: "Format nomor permintaan tidak valid. Contoh: PRM-202701-001.",
+    };
+  }
+
+  if (!verifyKodeAkses(nomor, input?.kodeAkses)) {
+    return {
+      ok: false,
+      message: "Nomor permintaan atau kode akses tidak sesuai.",
     };
   }
 
@@ -362,7 +375,7 @@ export async function lacakPermintaan(input: {
   if (!row) {
     return {
       ok: false,
-      message: "Permintaan dengan nomor tersebut tidak ditemukan.",
+      message: "Nomor permintaan atau kode akses tidak sesuai.",
     };
   }
 
@@ -422,6 +435,14 @@ export async function updatePermintaanByNomor(
     return {
       ok: false,
       message: "Format nomor permintaan tidak valid. Contoh: PRM-202701-001.",
+      fieldErrors: {},
+    };
+  }
+
+  if (!verifyKodeAkses(nomor, raw.kodeAkses)) {
+    return {
+      ok: false,
+      message: "Nomor permintaan atau kode akses tidak sesuai.",
       fieldErrors: {},
     };
   }
@@ -559,10 +580,15 @@ export async function updatePermintaanByNomor(
 
   try {
     await prisma.$transaction(async (tx) => {
-      const current = await tx.permintaan.findUnique({
-        where: { nomor },
-        select: { id: true, status: true },
-      });
+      const lockedRows = await tx.$queryRaw<
+        Array<{ id: string; status: string }>
+      >`
+        SELECT "id", "status"
+        FROM "Permintaan"
+        WHERE "nomor" = ${nomor}
+        FOR UPDATE
+      `;
+      const current = lockedRows[0];
 
       if (!current) {
         throw new Error("NOT_FOUND");
@@ -629,9 +655,9 @@ export async function updatePermintaanByNomor(
 }
 
 /** Membatalkan permintaan oleh pemohon selama status masih PENDING. */
-export async function cancelPermintaanByNomor(input: {
-  nomor: string;
-}): Promise<CancelPermintaanResult> {
+export async function cancelPermintaanByNomor(
+  input: CancelPermintaanInput,
+): Promise<CancelPermintaanResult> {
   const rateLimit = consumeRateLimit(
     `permintaan:cancel:${await getClientIp()}`,
     CANCEL_RATE_LIMIT,
@@ -655,12 +681,24 @@ export async function cancelPermintaanByNomor(input: {
     };
   }
 
+  if (!verifyKodeAkses(nomor, input?.kodeAkses)) {
+    return {
+      ok: false,
+      message: "Nomor permintaan atau kode akses tidak sesuai.",
+    };
+  }
+
   try {
     await getPrisma().$transaction(async (tx) => {
-      const current = await tx.permintaan.findUnique({
-        where: { nomor },
-        select: { id: true, status: true, namaPegawai: true },
-      });
+      const lockedRows = await tx.$queryRaw<
+        Array<{ id: string; status: string; namaPegawai: string }>
+      >`
+        SELECT "id", "status", "namaPegawai"
+        FROM "Permintaan"
+        WHERE "nomor" = ${nomor}
+        FOR UPDATE
+      `;
+      const current = lockedRows[0];
 
       if (!current) {
         throw new Error("NOT_FOUND");

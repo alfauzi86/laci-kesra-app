@@ -25,9 +25,11 @@ import { MovementModal } from "./item-manager";
 export function StockMovementActions({
   items,
   today,
+  readOnly = false,
 }: {
   items: ItemSelectOption[];
   today: string;
+  readOnly?: boolean;
 }) {
   const router = useRouter();
   const notify = useActionToast();
@@ -46,38 +48,40 @@ export function StockMovementActions({
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-nowrap sm:items-center">
-        <button
-          type="button"
-          onClick={() => setModalType("IN")}
-          aria-label="Catat Barang Masuk"
-          className={cn(adminBtnPrimary, "px-1.5 text-[11px] sm:px-4 sm:text-sm")}
-        >
-          <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" className="shrink-0" />
-          <span className="sm:hidden">Masuk</span>
-          <span className="hidden sm:inline">Catat Barang Masuk</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setModalType("OUT")}
-          aria-label="Catat Barang Keluar"
-          className={cn(adminBtnSecondary, "px-1.5 text-[11px] sm:px-4 sm:text-sm")}
-        >
-          <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-blue-600" />
-          <span className="sm:hidden">Keluar</span>
-          <span className="hidden sm:inline">Catat Barang Keluar</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setModalType("ADJUST")}
-          aria-label="Penyesuaian Stok"
-          className={cn(adminBtnSecondary, "px-1.5 text-[11px] sm:px-4 sm:text-sm")}
-        >
-          <IconAdjustmentsHorizontal size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-amber-600" />
-          <span className="sm:hidden">Sesuaikan</span>
-          <span className="hidden sm:inline">Penyesuaian Stok</span>
-        </button>
-      </div>
+      {!readOnly ? (
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-nowrap sm:items-center">
+          <button
+            type="button"
+            onClick={() => setModalType("IN")}
+            aria-label="Catat Barang Masuk"
+            className={cn(adminBtnPrimary, "px-1.5 text-xs sm:px-4 sm:text-sm")}
+          >
+            <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" className="shrink-0" />
+            <span className="sm:hidden">Masuk</span>
+            <span className="hidden sm:inline">Catat Barang Masuk</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setModalType("OUT")}
+            aria-label="Catat Barang Keluar"
+            className={cn(adminBtnSecondary, "px-1.5 text-xs sm:px-4 sm:text-sm")}
+          >
+            <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-blue-600" />
+            <span className="sm:hidden">Keluar</span>
+            <span className="hidden sm:inline">Catat Barang Keluar</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setModalType("ADJUST")}
+            aria-label="Penyesuaian Stok"
+            className={cn(adminBtnSecondary, "px-1.5 text-xs sm:px-4 sm:text-sm")}
+          >
+            <IconAdjustmentsHorizontal size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-amber-600" />
+            <span className="sm:hidden">Sesuaikan</span>
+            <span className="hidden sm:inline">Penyesuaian Stok</span>
+          </button>
+        </div>
+      ) : null}
 
       {modalType === "IN" || modalType === "OUT" ? (
         <MovementModal
@@ -220,9 +224,9 @@ function AdjustmentModal({
             ))}
           </select>
           {selectedItem ? (
-            <p className="mt-1.5 text-xs text-neutral-500">
+            <p className="mt-1.5 text-xs text-content-secondary">
               Stok tercatat saat ini:{" "}
-              <span className="font-semibold text-neutral-700">
+              <span className="font-semibold text-content-secondary">
                 {formatNumber(selectedItem.stock)} {selectedItem.unit}
               </span>
               {stockDiff !== null && Number.isInteger(parsedStock) ? (
@@ -232,7 +236,7 @@ function AdjustmentModal({
                   <span
                     className={`font-semibold ${
                       stockDiff === 0
-                        ? "text-neutral-600"
+                        ? "text-content-secondary"
                         : stockDiff > 0
                           ? "text-green-700"
                           : "text-red-600"

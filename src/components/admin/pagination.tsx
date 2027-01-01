@@ -44,11 +44,11 @@ export function AdminPagination({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-neutral-200/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs text-neutral-500">
-        Halaman <span className="font-semibold text-neutral-700">{page}</span>{" "}
+    <div className="flex flex-col gap-3 border-t border-stroke-primary px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-content-secondary">
+        Halaman <span className="font-semibold text-content-secondary">{page}</span>{" "}
         dari{" "}
-        <span className="font-semibold text-neutral-700">{totalPages}</span>{" "}
+        <span className="font-semibold text-content-secondary">{totalPages}</span>{" "}
         &middot; {total} {label}
       </p>
 
@@ -87,7 +87,7 @@ function PageLink({
   iconAfter?: boolean;
 }) {
   const className =
-    "inline-flex h-9 items-center gap-1.5 rounded-lg border border-neutral-200 bg-surface px-3 text-xs font-semibold text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50";
+    "inline-flex h-9 items-center gap-1.5 rounded-lg border border-stroke-primary bg-surface px-3 text-xs font-semibold text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary";
 
   if (disabled) {
     return (

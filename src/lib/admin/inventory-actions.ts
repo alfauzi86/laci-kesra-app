@@ -487,13 +487,15 @@ export async function setItemActive(input: {
   if (!auth.ok) return auth.result;
 
   const id = cleanText(input?.id);
-  if (!id) return { ok: false, message: "Data barang tidak valid." };
+  if (!id || typeof input?.active !== "boolean") {
+    return { ok: false, message: "Data status barang tidak valid." };
+  }
 
   try {
     const prisma = getPrisma();
     const item = await prisma.item.update({
       where: { id },
-      data: { active: Boolean(input?.active) },
+      data: { active: input.active },
       select: { name: true, active: true },
     });
 
@@ -905,7 +907,7 @@ async function parseImportFile(
   const name = file.name.toLowerCase();
   let matrix: string[][] = [];
 
-  if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
+  if (name.endsWith(".xlsx")) {
     const ExcelJS = (await import("exceljs")).default;
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
@@ -1000,8 +1002,7 @@ export async function importItemsFromFile(
   const lowerName = file.name.toLowerCase();
   if (
     !lowerName.endsWith(".csv") &&
-    !lowerName.endsWith(".xlsx") &&
-    !lowerName.endsWith(".xls")
+    !lowerName.endsWith(".xlsx")
   ) {
     return { ok: false, message: "Format berkas harus CSV atau Excel (.xlsx)." };
   }

@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, TextField } from "@idds/react";
+import { Modal, SelectDropdown, TextField } from "@idds/react";
 import {
   IconCheck,
-  IconChevronDown,
   IconPackage,
   IconSearch,
 } from "@tabler/icons-react";
@@ -85,7 +84,7 @@ export function ItemPickerDialog({
       bodyClassName="permintaan-picker-modal__body"
     >
       <div className="flex flex-col gap-3.5">
-        <p className="text-sm leading-relaxed text-neutral-600">
+        <p className="text-sm leading-relaxed text-content-secondary">
           Cari barang berdasarkan nama atau kode, lalu klik untuk menambahkan
           ke daftar permintaan.
         </p>
@@ -107,48 +106,38 @@ export function ItemPickerDialog({
               placeholder="Nama barang atau kode, mis. ATK-001"
               prefixIcon={
                 <IconSearch
-                  size={18}
-                  stroke={1.9}
+                  size={20}
+                  stroke={1.5}
                   aria-hidden="true"
-                  className="text-neutral-500"
+                  className="text-content-secondary"
                 />
               }
               showClearButton
               maxLength={80}
               autoComplete="off"
               spellCheck={false}
-              className="inventory-search"
             />
           </div>
 
           <div className="sm:w-56 sm:shrink-0">
-            <label
-              htmlFor="permintaan-item-category"
-              className="mb-2 block text-sm font-medium text-neutral-800"
-            >
-              Kategori
-            </label>
-            <div className="relative">
-              <select
-                id="permintaan-item-category"
-                value={categorySlug}
-                onChange={(event) => setCategorySlug(event.target.value)}
-                className="h-11 w-full appearance-none rounded-[10px] border border-neutral-200 bg-surface pl-3.5 pr-9 text-sm font-medium text-neutral-800 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-neutral-300 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
-              >
-                <option value="">Semua kategori</option>
-                {categories.map((category) => (
-                  <option key={category.slug} value={category.slug}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-              <IconChevronDown
-                size={17}
-                stroke={2}
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500"
-              />
-            </div>
+            <SelectDropdown
+              label="Kategori"
+              options={[
+                { value: "", label: "Semua kategori" },
+                ...categories.map((category) => ({
+                  value: category.slug,
+                  label: category.name,
+                })),
+              ]}
+              selected={categorySlug}
+              onSelect={(selectedValue) =>
+                setCategorySlug(typeof selectedValue === "string" ? selectedValue : "")
+              }
+              placeholder="Semua kategori"
+              width="100%"
+              size="lg"
+              searchable={false}
+            />
           </div>
         </div>
 
@@ -156,24 +145,24 @@ export function ItemPickerDialog({
           <p
             role="status"
             aria-live="polite"
-            className="text-xs font-medium text-neutral-500"
+            className="text-xs font-medium text-content-secondary"
           >
             {filteredItems.length} barang ditemukan
           </p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-content-secondary">
             Stok habis tidak dapat dipilih
           </p>
         </div>
 
         {filteredItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-neutral-200/80 bg-neutral-50/60 px-4 py-10 text-center">
-            <span className="grid size-12 place-items-center rounded-2xl bg-surface text-neutral-400 ring-1 ring-neutral-200">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-stroke-primary bg-background-secondary px-4 py-10 text-center">
+            <span className="grid size-12 place-items-center rounded-xl bg-surface text-content-tertiary ring-1 ring-stroke-primary">
               <IconPackage size={22} stroke={1.7} aria-hidden="true" />
             </span>
-            <p className="mt-3 text-sm font-semibold text-neutral-800">
+            <p className="mt-3 text-sm font-semibold text-content-primary">
               Barang tidak ditemukan
             </p>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-neutral-500">
+            <p className="mt-1 max-w-sm text-xs leading-relaxed text-content-secondary">
               Coba kata kunci lain atau pilih kategori yang berbeda.
             </p>
           </div>
@@ -194,13 +183,13 @@ export function ItemPickerDialog({
                     className={cn(
                       "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15",
                       disabled
-                        ? "cursor-not-allowed border-neutral-200/70 bg-neutral-50/70"
-                        : "border-neutral-200 bg-surface hover:border-blue-300 hover:bg-blue-50/40",
+                        ? "cursor-not-allowed border-stroke-primary bg-background-secondary/70"
+                        : "border-stroke-primary bg-surface hover:border-blue-300 hover:bg-blue-50/40",
                       sudahDitambahkan && "border-blue-200 bg-blue-50/50",
                     )}
                   >
                     <span className="shrink-0">
-                      <span className="inline-flex items-center rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-1 font-mono text-[11px] font-medium tracking-tight text-neutral-700">
+                      <span className="inline-flex items-center rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 tabular-nums text-xs font-medium text-content-secondary">
                         {item.code}
                       </span>
                     </span>
@@ -209,12 +198,12 @@ export function ItemPickerDialog({
                       <span
                         className={cn(
                           "block truncate text-sm font-semibold leading-snug",
-                          disabled ? "text-neutral-500" : "text-neutral-900",
+                          disabled ? "text-content-secondary" : "text-content-primary",
                         )}
                       >
                         {item.name}
                       </span>
-                      <span className="mt-1 block text-xs text-neutral-500">
+                      <span className="mt-1 block text-xs text-content-secondary">
                         {item.category.name} &middot; Sisa stok:{" "}
                         <span
                           className={cn(
@@ -223,7 +212,7 @@ export function ItemPickerDialog({
                               ? "text-red-600"
                               : status === "menipis"
                                 ? "text-yellow-700"
-                                : "text-neutral-700",
+                                : "text-content-secondary",
                           )}
                         >
                           {item.stock} {item.unit}
@@ -252,8 +241,8 @@ export function ItemPickerDialog({
           </ul>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-neutral-200/80 pt-3.5">
-          <p className="text-xs text-neutral-500">
+        <div className="flex items-center justify-between gap-3 border-t border-stroke-primary pt-3.5">
+          <p className="text-xs text-content-secondary">
             {selectedItemIds.size > 0
               ? `${selectedItemIds.size} barang sudah ada di daftar permintaan`
               : "Belum ada barang yang dipilih"}
@@ -261,7 +250,7 @@ export function ItemPickerDialog({
           <button
             type="button"
             onClick={handleClose}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-blue-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
           >
             Selesai
           </button>

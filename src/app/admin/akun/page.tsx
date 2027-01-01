@@ -23,7 +23,7 @@ async function AkunContent() {
   if (session.roleLevel !== "SUPER_ADMIN") {
     return (
       <section className={`${adminCardClass} px-5 py-12 text-center`}>
-        <h2 className="text-base font-bold text-neutral-900">Akses Dibatasi</h2>
+        <h2 className="text-base font-bold text-content-primary">Akses Dibatasi</h2>
       </section>
     );
   }
@@ -37,7 +37,7 @@ function PageSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="h-[32rem] animate-pulse rounded-2xl border border-neutral-200/70 bg-white/70"
+      className="h-[32rem] animate-pulse rounded-xl border border-stroke-primary bg-surface/70"
     />
   );
 }

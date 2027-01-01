@@ -120,7 +120,7 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
                 "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15",
                 active
                   ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200"
-                  : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900",
+                  : "text-content-secondary hover:bg-background-secondary hover:text-content-primary",
               )}
             >
               <IconComponent
@@ -129,7 +129,7 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
                 aria-hidden="true"
                 className={cn(
                   "shrink-0",
-                  active ? "text-blue-600" : "text-neutral-400",
+                  active ? "text-blue-600" : "text-content-tertiary",
                 )}
               />
               <span className="truncate">{item.label}</span>
@@ -145,13 +145,13 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
       {/* Sidebar desktop */}
       <nav
         aria-label="Navigasi admin"
-        className="hidden rounded-2xl border border-neutral-200/80 bg-surface p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] lg:flex lg:flex-col"
+        className="hidden rounded-xl border border-stroke-primary bg-surface p-2 lg:flex lg:flex-col"
       >
-        <p className="px-2.5 pb-2 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+        <p className="px-2.5 pb-2 pt-1.5 text-xs font-semibold text-content-secondary">
           Menu Admin
         </p>
         {navigationList}
-        <div className="mt-3 border-t border-neutral-200/80 pt-3">
+        <div className="mt-3 border-t border-stroke-primary pt-3">
           <AdminLogoutButton className="w-full justify-start" />
         </div>
       </nav>
@@ -165,17 +165,17 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls="admin-mobile-nav"
-          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-neutral-200/80 bg-surface px-3.5 py-2.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-neutral-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+          className="flex w-full items-center justify-between gap-3 rounded-xl border border-stroke-primary bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-stroke-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
         >
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
               <IconMenu2 size={19} stroke={2} aria-hidden="true" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+              <span className="block text-xs font-semibold text-content-secondary">
                 Menu Admin
               </span>
-              <span className="block truncate text-sm font-semibold text-neutral-900">
+              <span className="block truncate text-sm font-semibold text-content-primary">
                 {activeItem?.label ?? "Navigasi admin"}
               </span>
             </span>
@@ -184,7 +184,7 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
             size={18}
             stroke={2}
             aria-hidden="true"
-            className="shrink-0 text-neutral-400"
+            className="shrink-0 text-content-tertiary"
           />
         </button>
 
@@ -200,10 +200,10 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
               role="dialog"
               aria-modal="true"
               aria-label="Navigasi admin"
-              className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-neutral-200/80 bg-surface p-3 shadow-xl"
+              className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-stroke-primary bg-surface p-3 shadow-xl"
             >
               <div className="mb-2 flex items-center justify-between gap-2 px-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+                <p className="text-xs font-semibold text-content-secondary">
                   Menu Admin
                 </p>
                 <button
@@ -214,13 +214,13 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
                     triggerRef.current?.focus();
                   }}
                   aria-label="Tutup menu admin"
-                  className="grid size-9 place-items-center rounded-xl text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+                  className="grid size-9 place-items-center rounded-xl text-content-secondary transition-colors hover:bg-background-tertiary hover:text-content-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
                 >
                   <IconX size={18} stroke={2} aria-hidden="true" />
                 </button>
               </div>
               {navigationList}
-              <div className="mt-auto border-t border-neutral-200/80 pt-3">
+              <div className="mt-auto border-t border-stroke-primary pt-3">
                 <AdminLogoutButton className="w-full justify-start" />
               </div>
             </div>

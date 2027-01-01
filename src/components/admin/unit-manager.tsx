@@ -29,7 +29,13 @@ import {
 
 type ModalState = { mode: "create" } | { mode: "edit"; unit: AdminUnit } | null;
 
-export function UnitManager({ units }: { units: AdminUnit[] }) {
+export function UnitManager({
+  units,
+  readOnly = false,
+}: {
+  units: AdminUnit[];
+  readOnly?: boolean;
+}) {
   const router = useRouter();
   const notify = useActionToast();
   const [modal, setModal] = useState<ModalState>(null);
@@ -74,7 +80,7 @@ export function UnitManager({ units }: { units: AdminUnit[] }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="flex items-center justify-between gap-3 border-b border-stroke-primary px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
@@ -82,26 +88,28 @@ export function UnitManager({ units }: { units: AdminUnit[] }) {
           >
             <IconRulerMeasure size={20} stroke={1.9} />
           </span>
-          <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+          <h2 className="text-base font-bold text-content-primary">
             Manajemen Satuan
           </h2>
         </div>
-        <button
-          type="button"
-          onClick={() => setModal({ mode: "create" })}
-          className={adminBtnPrimary}
-        >
-          <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-          Tambah Satuan
-        </button>
+        {!readOnly ? (
+          <button
+            type="button"
+            onClick={() => setModal({ mode: "create" })}
+            className={adminBtnPrimary}
+          >
+            <IconPlus size={17} stroke={2.2} aria-hidden="true" />
+            Tambah Satuan
+          </button>
+        ) : null}
       </div>
 
       {units.length === 0 ? (
         <div className="px-5 py-14 text-center">
-          <p className="text-sm font-semibold text-neutral-800">
+          <p className="text-sm font-semibold text-content-primary">
             Belum ada satuan
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-content-secondary">
             Tambahkan satuan pertama untuk mulai menentukan satuan barang.
           </p>
         </div>
@@ -115,7 +123,9 @@ export function UnitManager({ units }: { units: AdminUnit[] }) {
               <tr>
                 <th scope="col" className={adminThClass}>Nama Satuan</th>
                 <th scope="col" className={adminThClass}>Jumlah Barang</th>
-                <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                {!readOnly ? (
+                  <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -124,34 +134,36 @@ export function UnitManager({ units }: { units: AdminUnit[] }) {
 
                 return (
                   <tr key={unit.id} className="transition-colors hover:bg-blue-50/30">
-                    <td className={`${adminTdClass} font-semibold text-neutral-900`}>
+                    <td className={`${adminTdClass} font-semibold text-content-primary`}>
                       {unit.name}
                     </td>
-                    <td className={`${adminTdClass} text-neutral-600`}>
+                    <td className={`${adminTdClass} text-content-secondary`}>
                       {unit.itemCount} barang
                     </td>
-                    <td className={`${adminTdClass} text-right`}>
-                      <div className="flex flex-wrap items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setModal({ mode: "edit", unit })}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs font-semibold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-50"
-                        >
-                          <IconEdit size={14} stroke={2} aria-hidden="true" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(unit)}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <IconTrash size={14} stroke={2} aria-hidden="true" />
-                          {rowBusy ? "Proses..." : "Hapus"}
-                        </button>
-                      </div>
-                    </td>
+                    {!readOnly ? (
+                      <td className={`${adminTdClass} text-right`}>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setModal({ mode: "edit", unit })}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                          >
+                            <IconEdit size={14} stroke={2} aria-hidden="true" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(unit)}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <IconTrash size={14} stroke={2} aria-hidden="true" />
+                            {rowBusy ? "Proses..." : "Hapus"}
+                          </button>
+                        </div>
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}
@@ -258,7 +270,7 @@ function UnitFormModal({
             autoFocus
           />
           {editing ? (
-            <p className="mt-1.5 text-xs text-neutral-500">
+            <p className="mt-1.5 text-xs text-content-secondary">
               Perubahan nama satuan akan diterapkan pada barang yang
               menggunakannya.
             </p>

@@ -59,6 +59,7 @@ type ItemManagerProps = {
   units: AdminUnit[];
   itemOptions: ItemSelectOption[];
   today: string;
+  readOnly?: boolean;
 };
 
 export function ItemManager({
@@ -67,6 +68,7 @@ export function ItemManager({
   units,
   itemOptions,
   today,
+  readOnly = false,
 }: ItemManagerProps) {
   const router = useRouter();
   const notify = useActionToast();
@@ -135,40 +137,44 @@ export function ItemManager({
 
   return (
     <>
-      <div className="flex flex-col gap-3 border-b border-neutral-200/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex flex-col gap-3 border-b border-stroke-primary px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setModal({ kind: "item", item: null })}
-            className={adminBtnPrimary}
-          >
-            <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-            Tambah Barang
-          </button>
-          <button
-            type="button"
-            onClick={() => setModal({ kind: "movement", type: "IN" })}
-            className={adminBtnSecondary}
-          >
-            <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" className="text-green-600" />
-            Barang Masuk
-          </button>
-          <button
-            type="button"
-            onClick={() => setModal({ kind: "movement", type: "OUT" })}
-            className={adminBtnSecondary}
-          >
-            <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="text-blue-600" />
-            Barang Keluar
-          </button>
-          <button
-            type="button"
-            onClick={() => setModal({ kind: "import" })}
-            className={adminBtnSecondary}
-          >
-            <IconUpload size={17} stroke={2} aria-hidden="true" className="text-emerald-600" />
-            Impor Barang
-          </button>
+          {!readOnly ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setModal({ kind: "item", item: null })}
+                className={adminBtnPrimary}
+              >
+                <IconPlus size={17} stroke={2.2} aria-hidden="true" />
+                Tambah Barang
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal({ kind: "movement", type: "IN" })}
+                className={adminBtnSecondary}
+              >
+                <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" className="text-green-600" />
+                Barang Masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal({ kind: "movement", type: "OUT" })}
+                className={adminBtnSecondary}
+              >
+                <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="text-blue-600" />
+                Barang Keluar
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal({ kind: "import" })}
+                className={adminBtnSecondary}
+              >
+                <IconUpload size={17} stroke={2} aria-hidden="true" className="text-emerald-600" />
+                Impor Barang
+              </button>
+            </>
+          ) : null}
           <a
             href="/api/admin/master/export"
             className={adminBtnSecondary}
@@ -182,10 +188,10 @@ export function ItemManager({
 
       {items.length === 0 ? (
         <div className="px-5 py-14 text-center">
-          <p className="text-sm font-semibold text-neutral-800">
+          <p className="text-sm font-semibold text-content-primary">
             Barang tidak ditemukan
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-content-secondary">
             Ubah filter atau tambahkan barang baru.
           </p>
         </div>
@@ -202,7 +208,9 @@ export function ItemManager({
                 <th scope="col" className={adminThClass}>Stok</th>
                 <th scope="col" className={adminThClass}>Status</th>
                 <th scope="col" className={adminThClass}>Keadaan</th>
-                <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                {!readOnly ? (
+                  <th scope="col" className={`${adminThClass} text-right`}>Aksi</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -213,25 +221,25 @@ export function ItemManager({
                 return (
                   <tr
                     key={item.id}
-                    className={`transition-colors hover:bg-blue-50/30 ${!item.active ? "bg-neutral-50/60" : ""}`}
+                    className={`transition-colors hover:bg-blue-50/30 ${!item.active ? "bg-background-secondary" : ""}`}
                   >
                     <td className={adminTdClass}>
-                      <span className="inline-flex rounded-md border border-neutral-200/70 bg-neutral-50 px-2 py-1 font-mono text-[11px] font-medium text-neutral-700">
+                      <span className="inline-flex rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 tabular-nums text-xs font-medium text-content-secondary">
                         {item.code}
                       </span>
-                      <p className="mt-1.5 text-sm font-semibold text-neutral-900">
+                      <p className="mt-1.5 text-sm font-semibold text-content-primary">
                         {item.name}
                       </p>
                     </td>
-                    <td className={`${adminTdClass} whitespace-nowrap text-neutral-600`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>
                       {item.category.name}
                     </td>
                     <td className={`${adminTdClass} whitespace-nowrap`}>
-                      <span className="font-semibold text-neutral-900 tabular-nums">
+                      <span className="font-semibold text-content-primary tabular-nums">
                         {formatNumber(item.stock)}
                       </span>{" "}
-                      <span className="text-xs text-neutral-500">{item.unit}</span>
-                      <p className="mt-0.5 text-[11px] text-neutral-500">
+                      <span className="text-xs text-content-secondary">{item.unit}</span>
+                      <p className="mt-0.5 text-xs text-content-secondary">
                         Min. {formatNumber(item.minimumStock)} {item.unit}
                       </p>
                     </td>
@@ -240,46 +248,48 @@ export function ItemManager({
                     </td>
                     <td className={adminTdClass}>
                       <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${
+                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
                           item.active
                             ? "bg-green-50 text-green-700 ring-green-200"
-                            : "bg-neutral-100 text-neutral-600 ring-neutral-200"
+                            : "bg-background-tertiary text-content-secondary ring-stroke-primary"
                         }`}
                       >
                         {item.active ? "Aktif" : "Nonaktif"}
                       </span>
                     </td>
-                    <td className={`${adminTdClass} text-right`}>
-                      <div className="flex flex-wrap items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setModal({ kind: "item", item })}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-surface px-2.5 text-xs font-semibold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-50"
-                        >
-                          <IconEdit size={14} stroke={2} aria-hidden="true" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActive(item)}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-surface px-2.5 text-xs font-semibold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-50"
-                        >
-                          <IconPower size={14} stroke={2} aria-hidden="true" />
-                          {rowBusy ? "Proses..." : item.active ? "Nonaktifkan" : "Aktifkan"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item)}
-                          disabled={isPending}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <IconTrash size={14} stroke={2} aria-hidden="true" />
-                          Hapus
-                        </button>
-                      </div>
-                    </td>
+                    {!readOnly ? (
+                      <td className={`${adminTdClass} text-right`}>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setModal({ kind: "item", item })}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                          >
+                            <IconEdit size={14} stroke={2} aria-hidden="true" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(item)}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                          >
+                            <IconPower size={14} stroke={2} aria-hidden="true" />
+                            {rowBusy ? "Proses..." : item.active ? "Nonaktifkan" : "Aktifkan"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item)}
+                            disabled={isPending}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <IconTrash size={14} stroke={2} aria-hidden="true" />
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}
@@ -401,13 +411,13 @@ function ImportModal({
           <input
             id="import-file"
             type="file"
-            accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             onChange={(event) => {
               setFile(event.target.files?.[0] ?? null);
               setResult(null);
             }}
             disabled={isPending}
-            className="block w-full rounded-[10px] border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:border-neutral-300"
+            className="block w-full rounded-lg border border-stroke-primary bg-surface px-3 py-2 text-sm text-content-secondary file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:border-stroke-secondary"
             required
           />
         </div>
@@ -615,7 +625,7 @@ function ItemFormModal({
               disabled={isPending}
               maxLength={30}
               placeholder="mis. ATK-013"
-              className={`${adminInputClass} font-mono`}
+              className={`${adminInputClass} tabular-nums`}
               required
             />
           </div>
@@ -713,7 +723,7 @@ function ItemFormModal({
                 disabled={isPending}
                 className={adminInputClass}
               />
-              <p className="mt-1 text-[11px] leading-relaxed text-neutral-500">
+              <p className="mt-1 text-xs leading-relaxed text-content-secondary">
                 Stok awal &gt; 0 otomatis dicatat sebagai barang masuk.
               </p>
             </div>
@@ -721,7 +731,7 @@ function ItemFormModal({
         </div>
 
         {editing ? (
-          <p className="rounded-xl bg-neutral-50 px-3.5 py-2.5 text-xs leading-relaxed text-neutral-500">
+          <p className="rounded-xl bg-background-secondary px-3.5 py-2.5 text-xs leading-relaxed text-content-secondary">
             Jumlah stok tidak diubah dari formulir ini. Gunakan transaksi
             barang masuk/keluar untuk menyesuaikan stok.
           </p>
@@ -897,9 +907,9 @@ export function MovementModal({
             ))}
           </select>
           {selectedItem ? (
-            <p className="mt-1.5 text-xs text-neutral-500">
+            <p className="mt-1.5 text-xs text-content-secondary">
               Stok saat ini:{" "}
-              <span className="font-semibold text-neutral-700">
+              <span className="font-semibold text-content-secondary">
                 {formatNumber(selectedItem.stock)} {selectedItem.unit}
               </span>
               {previewStock !== null ? (
@@ -908,7 +918,7 @@ export function MovementModal({
                   &rarr; setelah transaksi:{" "}
                   <span
                     className={`font-semibold ${
-                      previewStock < 0 ? "text-red-600" : "text-neutral-700"
+                      previewStock < 0 ? "text-red-600" : "text-content-secondary"
                     }`}
                   >
                     {formatNumber(previewStock)} {selectedItem.unit}

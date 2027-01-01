@@ -71,6 +71,7 @@ export function PermintaanForm({
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [savedNomor, setSavedNomor] = useState<string | null>(null);
+  const [savedKodeAkses, setSavedKodeAkses] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const nomorRequestRef = useRef(0);
   const skipInitialNomorPreviewRef = useRef(true);
@@ -314,6 +315,7 @@ export function PermintaanForm({
             `Permintaan ${result.savedNomor} berhasil dikirim.`,
           );
           setSavedNomor(result.savedNomor);
+          setSavedKodeAkses(result.kodeAkses);
           return;
         }
 
@@ -328,14 +330,14 @@ export function PermintaanForm({
   }
 
   return (
-    <section className="rounded-2xl border border-neutral-200/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+    <section className="rounded-xl border border-stroke-primary bg-surface">
       <form
         onSubmit={handleSubmit}
         noValidate
         aria-label="Formulir permintaan barang"
         aria-busy={isPending}
       >
-        <div className="border-b border-neutral-200/80 px-4 py-5 sm:px-5 lg:px-6">
+        <div className="border-b border-stroke-primary px-4 py-5 sm:px-5 lg:px-6">
           <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
@@ -344,7 +346,7 @@ export function PermintaanForm({
               <IconShoppingCartPlus size={20} stroke={1.9} />
             </span>
             <div>
-              <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900 sm:text-lg">
+              <h2 className="text-base font-bold text-content-primary sm:text-lg">
                 Formulir Permintaan Barang
               </h2>
             </div>
@@ -364,15 +366,31 @@ export function PermintaanForm({
                 aria-hidden="true"
                 className="mt-0.5 shrink-0 text-green-600"
               />
-              <p className="leading-relaxed">
-                Permintaan {savedNomor} berhasil disimpan.{" "}
-                <Link
-                  href={`/permintaan?nomor=${encodeURIComponent(savedNomor)}`}
-                  className="font-semibold underline underline-offset-2 hover:text-green-900"
-                >
-                  Lacak atau ubah permintaan
-                </Link>
-              </p>
+              <div className="leading-relaxed">
+                <p>
+                  Permintaan {savedNomor} berhasil disimpan.
+                  {savedKodeAkses ? (
+                    <>
+                      {" "}
+                      Simpan kode akses{" "}
+                      <span className="rounded-md border border-green-300 bg-surface px-1.5 py-0.5 tabular-nums text-sm font-bold text-green-900">
+                        {savedKodeAkses}
+                      </span>{" "}
+                      untuk melacak atau mengubah permintaan.
+                    </>
+                  ) : null}{" "}
+                  <Link
+                    href={`/permintaan?nomor=${encodeURIComponent(savedNomor)}${
+                      savedKodeAkses
+                        ? `&kode=${encodeURIComponent(savedKodeAkses)}`
+                        : ""
+                    }`}
+                    className="font-semibold underline underline-offset-2 hover:text-green-900"
+                  >
+                    Lacak atau ubah permintaan
+                  </Link>
+                </p>
+              </div>
             </div>
           ) : null}
 
@@ -406,7 +424,6 @@ export function PermintaanForm({
               onChange={() => {}}
               readOnly
               showClearButton={false}
-              className="permintaan-readonly"
             />
 
             <div>
@@ -420,7 +437,6 @@ export function PermintaanForm({
                 placeholder="Pilih tanggal"
                 disabledDateAfter={formatIsoToDisplay(maxTanggal)}
                 triggerWidth="100%"
-                className="permintaan-tanggal"
                 required
               />
               {fieldErrors.tanggal ? (
@@ -436,7 +452,7 @@ export function PermintaanForm({
             <div>
               <label
                 htmlFor="nama-pegawai"
-                className="mb-2 block text-sm font-medium text-neutral-800"
+                className="mb-2 block text-sm font-medium text-content-primary"
               >
                 Nama Pegawai
                 <span className="ml-0.5 text-red-500" aria-hidden="true">
@@ -456,11 +472,11 @@ export function PermintaanForm({
                     fieldErrors.namaPegawai ? "nama-pegawai-error" : undefined
                   }
                   className={cn(
-                    "h-11 w-full appearance-none rounded-[10px] border bg-surface pl-3.5 pr-9 text-sm font-medium shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors focus:outline-none focus:ring-4",
-                    namaPegawai ? "text-neutral-800" : "text-neutral-400",
+                    "h-11 w-full appearance-none rounded-lg border bg-surface pl-3.5 pr-9 text-sm font-medium transition-colors focus:outline-none focus:ring-4",
+                    namaPegawai ? "text-content-primary" : "text-content-tertiary",
                     fieldErrors.namaPegawai
                       ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
-                      : "border-neutral-200 hover:border-neutral-300 focus:border-blue-500 focus:ring-blue-500/15",
+                      : "border-stroke-primary hover:border-stroke-secondary focus:border-blue-500 focus:ring-blue-500/15",
                   )}
                 >
                   <option value="" disabled>
@@ -482,7 +498,7 @@ export function PermintaanForm({
                     "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2",
                     fieldErrors.namaPegawai
                       ? "text-red-500"
-                      : "text-neutral-500",
+                      : "text-content-secondary",
                   )}
                 />
               </div>
@@ -503,15 +519,15 @@ export function PermintaanForm({
             </div>
           </div>
 
-          <div className="mt-6 border-t border-neutral-200/80 pt-5">
+          <div className="mt-6 border-t border-stroke-primary pt-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-bold tracking-[-0.01em] text-neutral-900 sm:text-base">
+                  <h3 className="text-sm font-bold text-content-primary sm:text-base">
                     Daftar Permintaan
                   </h3>
                   {rows.length > 0 ? (
-                    <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
+                    <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
                       {rows.length} barang &middot; {totalJumlah} unit
                     </span>
                   ) : null}
@@ -522,7 +538,7 @@ export function PermintaanForm({
                 type="button"
                 onClick={() => setPickerOpen(true)}
                 disabled={isPending}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-blue-500 px-4 text-sm font-semibold text-white shadow-[0_2px_6px_rgba(9,104,246,0.24)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <IconPlus size={17} stroke={2.2} aria-hidden="true" />
                 Tambah Barang
@@ -544,16 +560,16 @@ export function PermintaanForm({
               </p>
             ) : null}
 
-            <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200/80">
+            <div className="mt-4 overflow-hidden rounded-xl border border-stroke-primary">
               {rows.length === 0 ? (
                 <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
                   <span
                     aria-hidden="true"
-                    className="grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-500 ring-8 ring-blue-50/50"
+                    className="grid size-12 place-items-center rounded-xl bg-blue-50 text-blue-500 ring-8 ring-blue-50/50"
                   >
                     <IconShoppingCartPlus size={22} stroke={1.8} />
                   </span>
-                  <p className="mt-3 text-sm font-semibold text-neutral-800">
+                  <p className="mt-3 text-sm font-semibold text-content-primary">
                     Belum ada barang yang diminta
                   </p>
                 </div>
@@ -569,13 +585,13 @@ export function PermintaanForm({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-5 lg:px-6">
+        <div className="flex flex-col gap-3 border-t border-stroke-primary bg-background-secondary/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-5 lg:px-6">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-end">
             <button
               type="button"
               onClick={handleReset}
               disabled={isPending}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-surface px-4 text-sm font-semibold text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-stroke-primary bg-surface px-4 text-sm font-semibold text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <IconRefresh size={17} stroke={2} aria-hidden="true" />
               Reset
@@ -584,7 +600,7 @@ export function PermintaanForm({
               type="button"
               onClick={handleCancel}
               disabled={isPending}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-surface px-4 text-sm font-semibold text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-stroke-primary bg-surface px-4 text-sm font-semibold text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
               Batal
@@ -592,7 +608,7 @@ export function PermintaanForm({
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending ? (
                 <span
