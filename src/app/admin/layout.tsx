@@ -11,9 +11,12 @@ export const metadata: Metadata = {
 
 function AdminShellFallback() {
   return (
-    <div aria-hidden="true">
-      <div className="h-14 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
-      <div className="mt-6 h-64 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
+    <div aria-hidden="true" className="lg:flex lg:items-start lg:gap-6">
+      <div className="hidden h-[420px] w-60 shrink-0 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70 lg:block" />
+      <div className="min-w-0 flex-1">
+        <div className="h-[58px] animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70 lg:hidden" />
+        <div className="mt-4 h-64 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70 lg:mt-0" />
+      </div>
     </div>
   );
 }
@@ -21,7 +24,7 @@ function AdminShellFallback() {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="page-backdrop">
-      <div className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-4 sm:px-6 sm:pb-20 sm:pt-5 lg:px-8 lg:pb-24 lg:pt-6 print:p-0">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pb-24 pt-4 sm:px-6 sm:pb-20 sm:pt-5 lg:px-8 lg:pb-10 lg:pt-6 print:p-0">
         <Suspense fallback={<AdminShellFallback />}>
           <AdminLayoutContent>{children}</AdminLayoutContent>
         </Suspense>
@@ -37,11 +40,13 @@ async function AdminLayoutContent({ children }: { children: ReactNode }) {
     <>
       <h1 className="sr-only">Panel Admin</h1>
 
-      <div className="no-print">
-        <AdminNav roleLevel={session.roleLevel} />
-      </div>
+      <div className="lg:flex lg:items-start lg:gap-6">
+        <aside className="no-print lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:w-60 lg:shrink-0 lg:overflow-y-auto">
+          <AdminNav roleLevel={session.roleLevel} />
+        </aside>
 
-      {children}
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
     </>
   );
 }

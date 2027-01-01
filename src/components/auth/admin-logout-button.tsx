@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { IconLogout } from "@tabler/icons-react";
 import { logoutAdmin } from "@/lib/auth/actions";
 import { useActionToast } from "@/components/providers/use-action-toast";
+import { cn } from "@/lib/cn";
 
-export function AdminLogoutButton() {
+export function AdminLogoutButton({ className }: { className?: string }) {
   const router = useRouter();
   const notify = useActionToast();
   const [isPending, startTransition] = useTransition();
@@ -43,7 +44,10 @@ export function AdminLogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={isPending}
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-red-200 bg-surface px-3.5 text-sm font-semibold text-red-700 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+      className={cn(
+        "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-red-200 bg-surface px-3.5 text-sm font-semibold text-red-700 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-60",
+        className,
+      )}
     >
       {isPending ? (
         <span
