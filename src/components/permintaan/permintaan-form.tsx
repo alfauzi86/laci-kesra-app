@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { DatePicker, TextField } from "@idds/react";
 import {
   IconAlertCircle,
+  IconArrowLeft,
   IconChevronDown,
   IconCircleCheck,
   IconDeviceFloppy,
   IconPlus,
+  IconRefresh,
   IconShoppingCartPlus,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/cn";
@@ -42,6 +45,7 @@ export function PermintaanForm({
   items,
   pegawai,
 }: PermintaanFormProps) {
+  const router = useRouter();
   const [nomor, setNomor] = useState(initialNomor);
   const [maxTanggal, setMaxTanggal] = useState(today);
   const [tanggal, setTanggal] = useState(today);
@@ -163,6 +167,29 @@ export function PermintaanForm({
     setDraftItems((previous) =>
       previous.filter((draft) => draft.itemId !== itemId),
     );
+  }
+
+  function handleReset() {
+    if (isPending) {
+      return;
+    }
+
+    setTanggal(maxTanggal);
+    setNamaPegawai("");
+    setDraftItems([]);
+    setPickerOpen(false);
+    setFieldErrors({});
+    setErrorMessage(null);
+    setSuccessMessage(null);
+  }
+
+  function handleCancel() {
+    if (isPending) {
+      return;
+    }
+
+    setPickerOpen(false);
+    router.push("/");
   }
 
   function validate(): CreatePermintaanFieldErrors {
@@ -509,21 +536,41 @@ export function PermintaanForm({
             permintaan.
           </p>
 
-          <button
-            type="submit"
-            disabled={isPending}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isPending ? (
-              <span
-                aria-hidden="true"
-                className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
-              />
-            ) : (
-              <IconDeviceFloppy size={18} stroke={2} aria-hidden="true" />
-            )}
-            {isPending ? "Menyimpan..." : "Simpan Permintaan"}
-          </button>
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-end">
+            <button
+              type="button"
+              onClick={handleReset}
+              disabled={isPending}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-surface px-4 text-sm font-semibold text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <IconRefresh size={17} stroke={2} aria-hidden="true" />
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={isPending}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-neutral-200 bg-surface px-4 text-sm font-semibold text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-blue-500 px-5 text-sm font-semibold text-white shadow-[0_2px_8px_rgba(9,104,246,0.28)] transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isPending ? (
+                <span
+                  aria-hidden="true"
+                  className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                />
+              ) : (
+                <IconDeviceFloppy size={18} stroke={2} aria-hidden="true" />
+              )}
+              {isPending ? "Menyimpan..." : "Simpan Permintaan"}
+            </button>
+          </div>
         </div>
       </form>
 
