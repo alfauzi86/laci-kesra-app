@@ -2,10 +2,9 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Modal } from "@idds/react";
+import { Modal, useConfirmation } from "@idds/react";
 import {
   IconAlertCircle,
-  IconCircleCheck,
   IconEdit,
   IconPlus,
   IconPower,
@@ -20,6 +19,7 @@ import {
   updateEmployee,
 } from "@/lib/admin/employee-actions";
 import { formatDateId } from "@/lib/admin/shared";
+import { useActionToast } from "@/components/providers/use-action-toast";
 import {
   adminBtnPrimary,
   adminBtnSecondary,
@@ -30,19 +30,19 @@ import {
   adminThClass,
 } from "./styles";
 
-type Feedback = { type: "success" | "error"; message: string } | null;
 type ModalState = { mode: "create" } | { mode: "edit"; employee: EmployeeRow } | null;
 
 export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
   const router = useRouter();
+  const notify = useActionToast();
+  const { confirm } = useConfirmation();
   const [modal, setModal] = useState<ModalState>(null);
-  const [feedback, setFeedback] = useState<Feedback>(null);
   const [isPending, startTransition] = useTransition();
   const [pendingRowId, setPendingRowId] = useState<string | null>(null);
 
   function handleSaved(message: string) {
     setModal(null);
-    setFeedback({ type: "success", message });
+    notify.success(message);
     router.refresh();
   }
 
@@ -51,41 +51,43 @@ export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
     action: () => Promise<{ ok: boolean; message?: string }>,
   ) {
     if (isPending) return;
-    setFeedback(null);
     setPendingRowId(employee.id);
 
     startTransition(async () => {
       try {
         const result = await action();
-        setFeedback({
-          type: result.ok ? "success" : "error",
-          message:
-            result.message ??
-            (result.ok ? "Perubahan berhasil disimpan." : "Perubahan gagal disimpan."),
-        });
-        if (result.ok) router.refresh();
+
+        if (result.ok) {
+          notify.success(result.message ?? "Perubahan berhasil disimpan.");
+          router.refresh();
+        } else {
+          notify.error(result.message ?? "Perubahan gagal disimpan.");
+        }
       } catch {
-        setFeedback({
-          type: "error",
-          message: "Terjadi kesalahan. Periksa koneksi lalu coba lagi.",
-        });
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       } finally {
         setPendingRowId(null);
       }
     });
   }
 
-  function handleToggle(employee: EmployeeRow) {
+  async function handleToggle(employee: EmployeeRow) {
+    if (isPending) return;
+
     const nextActive = !employee.active;
-    if (
-      !window.confirm(
-        nextActive
-          ? `Aktifkan kembali ${employee.name}? Nama akan muncul di formulir permintaan.`
-          : `Nonaktifkan ${employee.name}? Nama tidak akan muncul di formulir permintaan baru.`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: nextActive ? "Aktifkan Kembali Pegawai?" : "Nonaktifkan Pegawai?",
+      message: nextActive
+        ? `Aktifkan kembali ${employee.name}? Nama akan muncul di formulir permintaan.`
+        : `Nonaktifkan ${employee.name}? Nama tidak akan muncul di formulir permintaan baru.`,
+      confirmText: nextActive ? "Aktifkan" : "Nonaktifkan",
+      cancelText: "Batal",
+      confirmClassName: nextActive
+        ? "bg-blue-500 text-white hover:bg-blue-600"
+        : "bg-red-600 text-white hover:bg-red-700",
+    });
+
+    if (!confirmed) return;
 
     runRowAction(employee, () =>
       setEmployeeActive({ id: employee.id, active: nextActive }),
@@ -119,24 +121,6 @@ export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
           Tambah Pegawai
         </button>
       </div>
-
-      {feedback ? (
-        <div
-          role={feedback.type === "error" ? "alert" : "status"}
-          className={`mx-4 mt-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm sm:mx-5 ${
-            feedback.type === "success"
-              ? "border-green-200 bg-green-50 text-green-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          {feedback.type === "success" ? (
-            <IconCircleCheck size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-green-600" />
-          ) : (
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
-          )}
-          <p className="leading-relaxed">{feedback.message}</p>
-        </div>
-      ) : null}
 
       {employees.length === 0 ? (
         <div className="px-5 py-14 text-center">
@@ -244,6 +228,7 @@ function EmployeeFormModal({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const notify = useActionToast();
   const editing = employee !== null;
   const [name, setName] = useState(employee?.name ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -277,9 +262,9 @@ function EmployeeFormModal({
           return;
         }
 
-        setErrorMessage(result.message);
+        notify.error(result.message);
       } catch {
-        setErrorMessage("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       }
     });
   }

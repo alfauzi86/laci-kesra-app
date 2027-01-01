@@ -8,7 +8,6 @@ import {
   IconAlertCircle,
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconCircleCheck,
   IconEdit,
   IconPackage,
   IconPlus,
@@ -25,6 +24,7 @@ import {
 } from "@/lib/admin/inventory-actions";
 import { formatNumber } from "@/lib/admin/shared";
 import { getStockStatus } from "@/lib/inventory/status";
+import { useActionToast } from "@/components/providers/use-action-toast";
 import {
   adminBtnDangerSolid,
   adminBtnPrimary,
@@ -42,8 +42,6 @@ type ModalState =
   | { kind: "movement"; type: "IN" | "OUT" }
   | null;
 
-type Feedback = { type: "success" | "error"; message: string } | null;
-
 type ItemManagerProps = {
   items: AdminItemRow[];
   categories: AdminCategory[];
@@ -58,14 +56,14 @@ export function ItemManager({
   today,
 }: ItemManagerProps) {
   const router = useRouter();
+  const notify = useActionToast();
   const [modal, setModal] = useState<ModalState>(null);
-  const [feedback, setFeedback] = useState<Feedback>(null);
   const [isPending, startTransition] = useTransition();
   const [pendingRowId, setPendingRowId] = useState<string | null>(null);
 
   function handleSaved(message: string) {
     setModal(null);
-    setFeedback({ type: "success", message });
+    notify.success(message);
     router.refresh();
   }
 
@@ -75,27 +73,20 @@ export function ItemManager({
   ) {
     if (isPending) return;
 
-    setFeedback(null);
     setPendingRowId(item.id);
 
     startTransition(async () => {
       try {
         const result = await action();
-        setFeedback({
-          type: result.ok ? "success" : "error",
-          message:
-            result.message ??
-            (result.ok ? "Perubahan berhasil disimpan." : "Perubahan gagal disimpan."),
-        });
 
         if (result.ok) {
+          notify.success(result.message ?? "Perubahan berhasil disimpan.");
           router.refresh();
+        } else {
+          notify.error(result.message ?? "Perubahan gagal disimpan.");
         }
       } catch {
-        setFeedback({
-          type: "error",
-          message: "Terjadi kesalahan. Periksa koneksi lalu coba lagi.",
-        });
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       } finally {
         setPendingRowId(null);
       }
@@ -163,24 +154,6 @@ export function ItemManager({
           permintaan.
         </p>
       </div>
-
-      {feedback ? (
-        <div
-          role={feedback.type === "error" ? "alert" : "status"}
-          className={`mx-4 mt-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm sm:mx-5 ${
-            feedback.type === "success"
-              ? "border-green-200 bg-green-50 text-green-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          {feedback.type === "success" ? (
-            <IconCircleCheck size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-green-600" />
-          ) : (
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
-          )}
-          <p className="leading-relaxed">{feedback.message}</p>
-        </div>
-      ) : null}
 
       {items.length === 0 ? (
         <div className="px-5 py-14 text-center">
@@ -325,6 +298,7 @@ function ItemFormModal({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const notify = useActionToast();
   const editing = item !== null;
   const [code, setCode] = useState(item?.code ?? "");
   const [name, setName] = useState(item?.name ?? "");
@@ -397,9 +371,9 @@ function ItemFormModal({
           return;
         }
 
-        setErrorMessage(result.message);
+        notify.error(result.message);
       } catch {
-        setErrorMessage("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       }
     });
   }
@@ -599,6 +573,7 @@ export function MovementModal({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const notify = useActionToast();
   const [itemId, setItemId] = useState(items[0]?.id ?? "");
   const [quantity, setQuantity] = useState("1");
   const [date, setDate] = useState(today);
@@ -670,9 +645,9 @@ export function MovementModal({
           return;
         }
 
-        setErrorMessage(result.message);
+        notify.error(result.message);
       } catch {
-        setErrorMessage("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       }
     });
   }

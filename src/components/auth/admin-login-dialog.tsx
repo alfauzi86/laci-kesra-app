@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { Modal, PasswordInput, TextField } from "@idds/react";
 import { IconAlertCircle, IconLogin, IconUser } from "@tabler/icons-react";
 import { loginAdmin } from "@/lib/auth/actions";
+import { useActionToast } from "@/components/providers/use-action-toast";
 
 type AdminLoginDialogProps = {
   open: boolean;
@@ -17,6 +18,7 @@ export function AdminLoginDialog({
   onClose,
   onSuccess,
 }: AdminLoginDialogProps) {
+  const notify = useActionToast();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,14 +77,18 @@ export function AdminLoginDialog({
         const result = await loginAdmin(formData);
 
         if (result.success) {
+          notify.success(
+            "Selamat datang di panel admin.",
+            "Berhasil masuk",
+          );
           resetForm();
           onSuccess();
           return;
         }
 
-        setErrorMessage(result.message ?? "Login gagal. Silakan coba lagi.");
+        notify.error(result.message ?? "Login gagal. Silakan coba lagi.");
       } catch {
-        setErrorMessage("Terjadi kesalahan. Silakan coba lagi.");
+        notify.error("Terjadi kesalahan. Silakan coba lagi.");
       }
     });
   }
