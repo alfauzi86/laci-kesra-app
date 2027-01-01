@@ -77,10 +77,11 @@ async function syncPermintaanStatus(tx: Tx, permintaanId: string) {
 
 async function lockItem(tx: Tx, itemId: string): Promise<LockedItem> {
   const rows = await tx.$queryRaw<LockedItem[]>`
-    SELECT "id", "name", "unit", "stock"
-    FROM "Item"
-    WHERE "id" = ${itemId}
-    FOR UPDATE
+    SELECT i."id", i."name", u."name" AS "unit", i."stock"
+    FROM "Item" i
+    JOIN "Unit" u ON u."id" = i."unitId"
+    WHERE i."id" = ${itemId}
+    FOR UPDATE OF i
   `;
 
   const item = rows[0];

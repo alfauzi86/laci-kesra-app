@@ -35,7 +35,7 @@ export async function getPermintaanFormData(): Promise<PermintaanFormData> {
         id: true,
         code: true,
         name: true,
-        unit: true,
+        unit: { select: { name: true } },
         stock: true,
         minimumStock: true,
         category: {
@@ -55,7 +55,7 @@ export async function getPermintaanFormData(): Promise<PermintaanFormData> {
     today,
     nomor,
     categories,
-    items,
+    items: items.map((item) => ({ ...item, unit: item.unit.name })),
     pegawai: pegawai.map((row) => row.name),
   };
 }

@@ -118,10 +118,12 @@ export async function createPermintaan(
     }),
     prisma.item.findMany({
       where: { id: { in: [...jumlahByItemId.keys()] }, active: true },
-      select: { id: true, name: true, unit: true, stock: true },
+      select: { id: true, name: true, unit: { select: { name: true } }, stock: true },
     }),
   ]);
-  const itemById = new Map(dbItems.map((item) => [item.id, item]));
+  const itemById = new Map(
+    dbItems.map((item) => [item.id, { ...item, unit: item.unit.name }]),
+  );
 
   if (!employee) {
     return {

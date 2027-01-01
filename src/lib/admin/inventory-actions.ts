@@ -16,7 +16,6 @@ import type { AdminActionResult } from "./types";
 const MAX_CATEGORY_NAME = 80;
 const MAX_ITEM_CODE = 30;
 const MAX_ITEM_NAME = 120;
-const MAX_UNIT = 30;
 const MAX_NOTE = 300;
 const MAX_STOCK = 1_000_000_000;
 
@@ -238,7 +237,7 @@ type ItemInput = {
   code: string;
   name: string;
   categoryId: string;
-  unit: string;
+  unitId: string;
   minimumStock: number | string;
   initialStock?: number | string;
 };
@@ -246,7 +245,7 @@ type ItemInput = {
 function validateItemFields(input: ItemInput) {
   const code = cleanText(input?.code).toUpperCase();
   const name = cleanText(input?.name);
-  const unit = cleanText(input?.unit);
+  const unitId = cleanText(input?.unitId);
   const categoryId = cleanText(input?.categoryId);
   const minimumStock = parseNonNegativeInt(input?.minimumStock);
   const fieldErrors: Record<string, string> = {};
@@ -265,10 +264,8 @@ function validateItemFields(input: ItemInput) {
     fieldErrors.name = `Nama barang maksimal ${MAX_ITEM_NAME} karakter.`;
   }
 
-  if (!unit) {
-    fieldErrors.unit = "Satuan wajib diisi.";
-  } else if (unit.length > MAX_UNIT) {
-    fieldErrors.unit = `Satuan maksimal ${MAX_UNIT} karakter.`;
+  if (!unitId) {
+    fieldErrors.unitId = "Satuan wajib dipilih.";
   }
 
   if (!categoryId) {
@@ -279,7 +276,7 @@ function validateItemFields(input: ItemInput) {
     fieldErrors.minimumStock = "Stok minimum harus bilangan bulat 0 atau lebih.";
   }
 
-  return { code, name, unit, categoryId, minimumStock, fieldErrors };
+  return { code, name, unitId, categoryId, minimumStock, fieldErrors };
 }
 
 export async function createItem(
@@ -288,7 +285,7 @@ export async function createItem(
   const authError = await ensureAdmin();
   if (authError) return authError;
 
-  const { code, name, unit, categoryId, minimumStock, fieldErrors } =
+  const { code, name, unitId, categoryId, minimumStock, fieldErrors } =
     validateItemFields(input);
   const initialStock = parseNonNegativeInt(input?.initialStock ?? 0);
 
@@ -303,16 +300,24 @@ export async function createItem(
   try {
     const prisma = getPrisma();
 
-    const category = await prisma.category.findUnique({
-      where: { id: categoryId },
-      select: { id: true },
-    });
+    const [category, unit] = await Promise.all([
+      prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } }),
+      prisma.unit.findUnique({ where: { id: unitId }, select: { id: true } }),
+    ]);
 
     if (!category) {
       return {
         ok: false,
         message: "Kategori yang dipilih tidak ditemukan.",
         fieldErrors: { categoryId: "Kategori tidak ditemukan." },
+      };
+    }
+
+    if (!unit) {
+      return {
+        ok: false,
+        message: "Satuan yang dipilih tidak ditemukan.",
+        fieldErrors: { unitId: "Satuan tidak ditemukan." },
       };
     }
 
@@ -334,7 +339,7 @@ export async function createItem(
         data: {
           code,
           name,
-          unit,
+          unitId,
           categoryId,
           minimumStock,
           stock: initialStock,
@@ -378,7 +383,7 @@ export async function updateItem(
   const id = cleanText(input?.id);
   if (!id) return { ok: false, message: "Data barang tidak valid." };
 
-  const { code, name, unit, categoryId, minimumStock, fieldErrors } =
+  const { code, name, unitId, categoryId, minimumStock, fieldErrors } =
     validateItemFields(input);
 
   if (Object.keys(fieldErrors).length > 0 || minimumStock === null) {
@@ -397,8 +402,9 @@ export async function updateItem(
       return { ok: false, message: "Barang tidak ditemukan." };
     }
 
-    const [category, duplicateCode] = await Promise.all([
+    const [category, unit, duplicateCode] = await Promise.all([
       prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } }),
+      prisma.unit.findUnique({ where: { id: unitId }, select: { id: true } }),
       prisma.item.findFirst({
         where: { code, id: { not: id } },
         select: { id: true },
@@ -413,6 +419,14 @@ export async function updateItem(
       };
     }
 
+    if (!unit) {
+      return {
+        ok: false,
+        message: "Satuan yang dipilih tidak ditemukan.",
+        fieldErrors: { unitId: "Satuan tidak ditemukan." },
+      };
+    }
+
     if (duplicateCode) {
       return {
         ok: false,
@@ -423,7 +437,7 @@ export async function updateItem(
 
     await prisma.item.update({
       where: { id },
-      data: { code, name, unit, categoryId, minimumStock },
+      data: { code, name, unitId, categoryId, minimumStock },
     });
 
     revalidateAdminViews();
@@ -568,10 +582,11 @@ export async function createStockMovement(input: {
     const prisma = getPrisma();
     const itemName = await prisma.$transaction(async (tx) => {
       const rows = await tx.$queryRaw<LockedItem[]>`
-        SELECT "id", "name", "unit", "stock"
-        FROM "Item"
-        WHERE "id" = ${itemId}
-        FOR UPDATE
+        SELECT i."id", i."name", u."name" AS "unit", i."stock"
+        FROM "Item" i
+        JOIN "Unit" u ON u."id" = i."unitId"
+        WHERE i."id" = ${itemId}
+        FOR UPDATE OF i
       `;
       const item = rows[0];
 

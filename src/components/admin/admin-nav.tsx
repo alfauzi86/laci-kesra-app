@@ -8,6 +8,7 @@ import {
   IconLayoutDashboard,
   IconPackage,
   IconReportAnalytics,
+  IconRulerMeasure,
   IconTruckDelivery,
   IconUsers,
   type Icon,
@@ -28,6 +29,7 @@ const ITEMS: AdminNavItem[] = [
   { href: "/admin/barang", label: "Barang", icon: IconPackage },
   { href: "/admin/stok", label: "Stok", icon: IconTruckDelivery },
   { href: "/admin/kategori", label: "Kategori", icon: IconCategory },
+  { href: "/admin/satuan", label: "Satuan", icon: IconRulerMeasure },
   { href: "/admin/pegawai", label: "Pegawai", icon: IconUsers },
   { href: "/admin/laporan", label: "Laporan", icon: IconReportAnalytics },
 ];

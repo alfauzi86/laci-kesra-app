@@ -6,6 +6,31 @@ import type { StockMovementType } from "@/generated/prisma/enums";
 import { getPrisma } from "@/lib/prisma";
 import { isoToUtcDate } from "@/lib/permintaan/date";
 
+export type AdminUnit = {
+  id: string;
+  name: string;
+  itemCount: number;
+};
+
+export async function getAdminUnits(): Promise<AdminUnit[]> {
+  await io();
+
+  const rows = await getPrisma().unit.findMany({
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      _count: { select: { items: true } },
+    },
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    itemCount: row._count.items,
+  }));
+}
+
 export type AdminCategory = {
   id: string;
   name: string;
@@ -44,6 +69,7 @@ export type AdminItemRow = {
   id: string;
   code: string;
   name: string;
+  unitId: string;
   unit: string;
   stock: number;
   minimumStock: number;
@@ -109,7 +135,8 @@ export async function getAdminItemListData(
       id: true,
       code: true,
       name: true,
-      unit: true,
+      unitId: true,
+      unit: { select: { name: true } },
       stock: true,
       minimumStock: true,
       active: true,
@@ -123,7 +150,8 @@ export async function getAdminItemListData(
       id: row.id,
       code: row.code,
       name: row.name,
-      unit: row.unit,
+      unitId: row.unitId,
+      unit: row.unit.name,
       stock: row.stock,
       minimumStock: row.minimumStock,
       active: row.active,
@@ -157,7 +185,7 @@ export async function getItemSelectOptions(): Promise<ItemSelectOption[]> {
       id: true,
       code: true,
       name: true,
-      unit: true,
+      unit: { select: { name: true } },
       stock: true,
       active: true,
       category: { select: { name: true } },
@@ -168,7 +196,7 @@ export async function getItemSelectOptions(): Promise<ItemSelectOption[]> {
     id: row.id,
     code: row.code,
     name: row.name,
-    unit: row.unit,
+    unit: row.unit.name,
     stock: row.stock,
     active: row.active,
     categoryName: row.category.name,
@@ -251,7 +279,7 @@ export async function getStockMovementListData(
           id: true,
           code: true,
           name: true,
-          unit: true,
+          unit: { select: { name: true } },
           category: { select: { name: true } },
         },
       },
@@ -273,7 +301,13 @@ export async function getStockMovementListData(
       stockBefore: row.stockBefore,
       stockAfter: row.stockAfter,
       createdAt: row.createdAt,
-      item: row.item,
+      item: {
+        id: row.item.id,
+        code: row.item.code,
+        name: row.item.name,
+        unit: row.item.unit.name,
+        category: row.item.category,
+      },
       reference: row.permintaanItem?.permintaan.nomor ?? null,
     })),
     total,

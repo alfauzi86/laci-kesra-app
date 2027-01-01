@@ -30,8 +30,29 @@ async function main() {
     categoryIdBySlug.set(row.slug, row.id);
   }
 
+  const unitIdByName = new Map<string, string>();
+  const unitNames = new Set(
+    inventoryItems.map((item) => item.unit.trim().toLowerCase()).filter(Boolean),
+  );
+
+  for (const name of unitNames) {
+    const existing = await prisma.unit.findFirst({
+      where: { name: { equals: name, mode: "insensitive" } },
+      select: { id: true },
+    });
+    const row =
+      existing ??
+      (await prisma.unit.create({
+        data: { name },
+        select: { id: true },
+      }));
+
+    unitIdByName.set(name, row.id);
+  }
+
   for (const item of inventoryItems) {
     const categoryId = categoryIdBySlug.get(item.categorySlug);
+    const unitId = unitIdByName.get(item.unit.trim().toLowerCase());
 
     if (!categoryId) {
       throw new Error(
@@ -39,9 +60,15 @@ async function main() {
       );
     }
 
+    if (!unitId) {
+      throw new Error(
+        `Satuan "${item.unit}" untuk barang ${item.code} tidak ditemukan.`,
+      );
+    }
+
     const data = {
       name: item.name,
-      unit: item.unit,
+      unitId,
       stock: item.stock,
       minimumStock: item.minimumStock,
       categoryId,

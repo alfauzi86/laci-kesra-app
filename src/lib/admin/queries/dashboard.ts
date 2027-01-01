@@ -66,7 +66,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
             id: true,
             code: true,
             name: true,
-            unit: true,
+            unit: { select: { name: true } },
             category: { select: { name: true } },
           },
         },
@@ -95,7 +95,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
       stockBefore: row.stockBefore,
       stockAfter: row.stockAfter,
       createdAt: row.createdAt,
-      item: row.item,
+      item: { ...row.item, unit: row.item.unit.name },
       reference: row.permintaanItem?.permintaan.nomor ?? null,
     })),
   };

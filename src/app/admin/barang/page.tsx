@@ -12,6 +12,7 @@ import {
 import {
   getAdminCategories,
   getAdminItemListData,
+  getAdminUnits,
   getItemSelectOptions,
 } from "@/lib/admin/queries/inventory";
 import { getStringParam } from "@/lib/admin/shared";
@@ -46,8 +47,9 @@ async function BarangContent({ searchParams }: BarangPageProps) {
   const parsedPage = Number.parseInt(getStringParam(raw.page), 10);
   const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-  const [categories, itemOptions] = await Promise.all([
+  const [categories, units, itemOptions] = await Promise.all([
     getAdminCategories(),
+    getAdminUnits(),
     getItemSelectOptions(),
   ]);
 
@@ -169,6 +171,7 @@ async function BarangContent({ searchParams }: BarangPageProps) {
       <ItemManager
         items={data.rows}
         categories={categories}
+        units={units}
         itemOptions={itemOptions}
         today={today}
       />

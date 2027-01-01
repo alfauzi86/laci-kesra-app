@@ -172,7 +172,7 @@ export async function getPermintaanDetail(
 ): Promise<PermintaanDetail | null> {
   await io();
 
-  return getPrisma().permintaan.findUnique({
+  const detail = await getPrisma().permintaan.findUnique({
     where: { id },
     select: {
       id: true,
@@ -198,7 +198,7 @@ export async function getPermintaanDetail(
               id: true,
               code: true,
               name: true,
-              unit: true,
+              unit: { select: { name: true } },
               stock: true,
               minimumStock: true,
               active: true,
@@ -212,6 +212,18 @@ export async function getPermintaanDetail(
       },
     },
   });
+
+  if (!detail) {
+    return null;
+  }
+
+  return {
+    ...detail,
+    items: detail.items.map((item) => ({
+      ...item,
+      item: { ...item.item, unit: item.item.unit.name },
+    })),
+  };
 }
 
 export type PendingPermintaanSummary = {

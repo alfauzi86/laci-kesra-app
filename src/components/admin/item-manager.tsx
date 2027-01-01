@@ -14,7 +14,12 @@ import {
   IconPower,
   IconTrash,
 } from "@tabler/icons-react";
-import type { AdminCategory, AdminItemRow, ItemSelectOption } from "@/lib/admin/queries/inventory";
+import type {
+  AdminCategory,
+  AdminItemRow,
+  AdminUnit,
+  ItemSelectOption,
+} from "@/lib/admin/queries/inventory";
 import {
   createItem,
   createStockMovement,
@@ -45,6 +50,7 @@ type ModalState =
 type ItemManagerProps = {
   items: AdminItemRow[];
   categories: AdminCategory[];
+  units: AdminUnit[];
   itemOptions: ItemSelectOption[];
   today: string;
 };
@@ -52,6 +58,7 @@ type ItemManagerProps = {
 export function ItemManager({
   items,
   categories,
+  units,
   itemOptions,
   today,
 }: ItemManagerProps) {
@@ -268,6 +275,7 @@ export function ItemManager({
           key={modal.item?.id ?? "baru"}
           item={modal.item}
           categories={categories}
+          units={units}
           onClose={() => setModal(null)}
           onSaved={handleSaved}
         />
@@ -290,11 +298,13 @@ export function ItemManager({
 function ItemFormModal({
   item,
   categories,
+  units,
   onClose,
   onSaved,
 }: {
   item: AdminItemRow | null;
   categories: AdminCategory[];
+  units: AdminUnit[];
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
@@ -305,7 +315,7 @@ function ItemFormModal({
   const [categoryId, setCategoryId] = useState(
     item?.category.id ?? categories[0]?.id ?? "",
   );
-  const [unit, setUnit] = useState(item?.unit ?? "");
+  const [unitId, setUnitId] = useState(item?.unitId ?? units[0]?.id ?? "");
   const [minimumStock, setMinimumStock] = useState(
     item ? String(item.minimumStock) : "0",
   );
@@ -325,11 +335,11 @@ function ItemFormModal({
 
     const cleanCode = code.trim().toUpperCase();
     const cleanName = name.trim();
-    const cleanUnit = unit.trim();
+    const cleanUnitId = unitId.trim();
     const min = Number(minimumStock);
     const initial = Number(initialStock);
 
-    if (!cleanCode || !cleanName || !cleanUnit || !categoryId) {
+    if (!cleanCode || !cleanName || !cleanUnitId || !categoryId) {
       setErrorMessage("Lengkapi kode, nama, kategori, dan satuan barang.");
       return;
     }
@@ -354,14 +364,14 @@ function ItemFormModal({
               code: cleanCode,
               name: cleanName,
               categoryId,
-              unit: cleanUnit,
+              unitId: cleanUnitId,
               minimumStock: min,
             })
           : await createItem({
               code: cleanCode,
               name: cleanName,
               categoryId,
-              unit: cleanUnit,
+              unitId: cleanUnitId,
               minimumStock: min,
               initialStock: initial,
             });
@@ -408,6 +418,16 @@ function ItemFormModal({
           </div>
         ) : null}
 
+        {units.length === 0 ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+            Belum ada satuan barang.{" "}
+            <Link href="/admin/satuan" className="font-semibold underline">
+              Tambahkan satuan terlebih dahulu
+            </Link>
+            .
+          </div>
+        ) : null}
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="item-code" className={adminLabelClass}>
@@ -428,16 +448,23 @@ function ItemFormModal({
             <label htmlFor="item-unit" className={adminLabelClass}>
               Satuan <span className="text-red-500">*</span>
             </label>
-            <input
+            <select
               id="item-unit"
-              value={unit}
-              onChange={(event) => setUnit(event.target.value)}
-              disabled={isPending}
-              maxLength={30}
-              placeholder="mis. rim, buah, box"
+              value={unitId}
+              onChange={(event) => setUnitId(event.target.value)}
+              disabled={isPending || units.length === 0}
               className={adminInputClass}
               required
-            />
+            >
+              {units.length === 0 ? (
+                <option value="">Belum ada satuan</option>
+              ) : null}
+              {units.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -536,7 +563,7 @@ function ItemFormModal({
           </button>
           <button
             type="submit"
-            disabled={isPending || categories.length === 0}
+            disabled={isPending || categories.length === 0 || units.length === 0}
             className={adminBtnPrimary}
           >
             {isPending ? (
