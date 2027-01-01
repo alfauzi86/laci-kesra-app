@@ -9,6 +9,8 @@ import {
 } from "./constants";
 import { verifyAdminCredentials } from "./credentials";
 import { createAdminSessionToken } from "./session";
+import { consumeRateLimit, resetRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/request-ip";
 
 export type LoginAdminResult = {
   success: boolean;
@@ -34,12 +36,24 @@ export async function loginAdmin(
     };
   }
 
+  const rateLimitKey = `login:${await getClientIp()}`;
+  const rateLimit = consumeRateLimit(rateLimitKey, 8, 10 * 60 * 1000);
+
+  if (!rateLimit.allowed) {
+    return {
+      success: false,
+      message: `Terlalu banyak percobaan masuk. Coba lagi dalam ${rateLimit.retryAfterSeconds} detik.`,
+    };
+  }
+
   if (!verifyAdminCredentials(username, password)) {
     return {
       success: false,
       message: "Username atau password salah.",
     };
   }
+
+  resetRateLimit(rateLimitKey);
 
   const token = await createAdminSessionToken();
   if (!token) {

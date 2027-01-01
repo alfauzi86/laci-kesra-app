@@ -45,14 +45,13 @@ async function DetailContent({ params }: DetailPageProps) {
     notFound();
   }
 
-  const decisionItems = detail.items.filter((item) => item.status !== "UNFULFILLED");
   const totalDiminta = detail.items.reduce((sum, item) => sum + item.jumlah, 0);
   const totalDisetujui = detail.items.reduce(
     (sum, item) => sum + item.jumlahDisetujui,
     0,
   );
-  const pendingCount = decisionItems.filter((item) => item.status === "PENDING").length;
-  const approvedCount = decisionItems.filter((item) => item.status === "APPROVED").length;
+  const pendingCount = detail.items.filter((item) => item.status === "PENDING").length;
+  const approvedCount = detail.items.filter((item) => item.status === "APPROVED").length;
 
   const panelItems: PermintaanPanelItem[] = detail.items.map((item) => ({
     id: item.id,
@@ -116,7 +115,7 @@ async function DetailContent({ params }: DetailPageProps) {
               <div className="rounded-xl bg-neutral-50 px-3.5 py-2.5">
                 <dt className="text-[11px] font-medium text-neutral-500">Barang</dt>
                 <dd className="mt-0.5 text-lg font-bold text-neutral-900 tabular-nums">
-                  {formatNumber(decisionItems.length)}
+                  {formatNumber(detail.items.length)}
                 </dd>
               </div>
               <div className="rounded-xl bg-neutral-50 px-3.5 py-2.5">

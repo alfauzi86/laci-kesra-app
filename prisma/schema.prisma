@@ -35,11 +35,20 @@ model Category {
   updatedAt DateTime @updatedAt
 }
 
+model Unit {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  items     Item[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Item {
   id              String           @id @default(cuid())
   code            String           @unique
   name            String
-  unit            String
+  unitId          String
+  unit            Unit             @relation(fields: [unitId], references: [id], onDelete: Restrict)
   stock           Int              @default(0)
   minimumStock    Int              @default(0)
   categoryId      String
@@ -51,21 +60,23 @@ model Item {
   updatedAt       DateTime         @updatedAt
 
   @@index([categoryId])
+  @@index([unitId])
   @@index([name])
   @@index([active])
 }
 
 model Permintaan {
-  id           String           @id @default(cuid())
-  nomor        String           @unique
-  tanggal      DateTime         @db.Date
-  namaPegawai  String
-  status       PermintaanStatus @default(PENDING)
-  catatan      String?
-  diputuskanAt DateTime?
-  items        PermintaanItem[]
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id             String           @id @default(cuid())
+  nomor          String           @unique
+  tanggal        DateTime         @db.Date
+  namaPegawai    String
+  status         PermintaanStatus @default(PENDING)
+  catatan        String?
+  diputuskanOleh String?
+  diputuskanAt   DateTime?
+  items          PermintaanItem[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   @@index([tanggal])
   @@index([namaPegawai])
@@ -82,6 +93,7 @@ model PermintaanItem {
   jumlahDisetujui Int                  @default(0)
   status          PermintaanItemStatus @default(PENDING)
   catatan         String?
+  diputuskanOleh  String?
   movement        StockMovement?
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
@@ -119,4 +131,16 @@ model Employee {
   updatedAt DateTime @updatedAt
 
   @@index([active])
+}
+
+model AppSetting {
+  id            Int      @id @default(1)
+  instansi      String   @default("Bagian Kesejahteraan Rakyat")
+  alamat        String?
+  telepon       String?
+  email         String?
+  penandatangan String?
+  jabatan       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

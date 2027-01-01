@@ -1,3 +1,5 @@
+import type { PermintaanItemStatus } from "@/generated/prisma/enums";
+
 export type PermintaanCategory = {
   slug: string;
   name: string;
@@ -22,9 +24,11 @@ export type PermintaanDraftItem = {
 };
 
 export const MAX_NAMA_PEGAWAI_LENGTH = 100;
+export const MAX_ITEMS_PER_PERMINTAAN = 50;
 
 export type CreatePermintaanInput = {
-  nomor: string;
+  /** Nomor dari klien diabaikan; server selalu membuat nomor sendiri. */
+  nomor?: string;
   /** Format ISO tanggal lokal: YYYY-MM-DD. */
   tanggal: string;
   namaPegawai: string;
@@ -50,3 +54,27 @@ export type CreatePermintaanResult =
       message: string;
       fieldErrors: CreatePermintaanFieldErrors;
     };
+
+export type LacakPermintaanItem = {
+  code: string;
+  name: string;
+  unit: string;
+  jumlah: number;
+  jumlahDisetujui: number;
+  status: PermintaanItemStatus;
+  catatan: string | null;
+};
+
+export type LacakPermintaanData = {
+  nomor: string;
+  tanggal: Date;
+  namaPegawai: string;
+  status: "PENDING" | "PARTIAL" | "APPROVED" | "REJECTED";
+  catatan: string | null;
+  diputuskanAt: Date | null;
+  items: LacakPermintaanItem[];
+};
+
+export type LacakPermintaanResult =
+  | { ok: true; data: LacakPermintaanData }
+  | { ok: false; message: string };

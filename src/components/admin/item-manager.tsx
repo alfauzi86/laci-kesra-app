@@ -8,14 +8,18 @@ import {
   IconAlertCircle,
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconCircleCheck,
   IconEdit,
   IconPackage,
   IconPlus,
   IconPower,
   IconTrash,
 } from "@tabler/icons-react";
-import type { AdminCategory, AdminItemRow, ItemSelectOption } from "@/lib/admin/queries/inventory";
+import type {
+  AdminCategory,
+  AdminItemRow,
+  AdminUnit,
+  ItemSelectOption,
+} from "@/lib/admin/queries/inventory";
 import {
   createItem,
   createStockMovement,
@@ -25,6 +29,7 @@ import {
 } from "@/lib/admin/inventory-actions";
 import { formatNumber } from "@/lib/admin/shared";
 import { getStockStatus } from "@/lib/inventory/status";
+import { useActionToast } from "@/components/providers/use-action-toast";
 import {
   adminBtnDangerSolid,
   adminBtnPrimary,
@@ -42,11 +47,10 @@ type ModalState =
   | { kind: "movement"; type: "IN" | "OUT" }
   | null;
 
-type Feedback = { type: "success" | "error"; message: string } | null;
-
 type ItemManagerProps = {
   items: AdminItemRow[];
   categories: AdminCategory[];
+  units: AdminUnit[];
   itemOptions: ItemSelectOption[];
   today: string;
 };
@@ -54,18 +58,19 @@ type ItemManagerProps = {
 export function ItemManager({
   items,
   categories,
+  units,
   itemOptions,
   today,
 }: ItemManagerProps) {
   const router = useRouter();
+  const notify = useActionToast();
   const [modal, setModal] = useState<ModalState>(null);
-  const [feedback, setFeedback] = useState<Feedback>(null);
   const [isPending, startTransition] = useTransition();
   const [pendingRowId, setPendingRowId] = useState<string | null>(null);
 
   function handleSaved(message: string) {
     setModal(null);
-    setFeedback({ type: "success", message });
+    notify.success(message);
     router.refresh();
   }
 
@@ -75,27 +80,20 @@ export function ItemManager({
   ) {
     if (isPending) return;
 
-    setFeedback(null);
     setPendingRowId(item.id);
 
     startTransition(async () => {
       try {
         const result = await action();
-        setFeedback({
-          type: result.ok ? "success" : "error",
-          message:
-            result.message ??
-            (result.ok ? "Perubahan berhasil disimpan." : "Perubahan gagal disimpan."),
-        });
 
         if (result.ok) {
+          notify.success(result.message ?? "Perubahan berhasil disimpan.");
           router.refresh();
+        } else {
+          notify.error(result.message ?? "Perubahan gagal disimpan.");
         }
       } catch {
-        setFeedback({
-          type: "error",
-          message: "Terjadi kesalahan. Periksa koneksi lalu coba lagi.",
-        });
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       } finally {
         setPendingRowId(null);
       }
@@ -163,24 +161,6 @@ export function ItemManager({
           permintaan.
         </p>
       </div>
-
-      {feedback ? (
-        <div
-          role={feedback.type === "error" ? "alert" : "status"}
-          className={`mx-4 mt-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm sm:mx-5 ${
-            feedback.type === "success"
-              ? "border-green-200 bg-green-50 text-green-800"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          {feedback.type === "success" ? (
-            <IconCircleCheck size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-green-600" />
-          ) : (
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
-          )}
-          <p className="leading-relaxed">{feedback.message}</p>
-        </div>
-      ) : null}
 
       {items.length === 0 ? (
         <div className="px-5 py-14 text-center">
@@ -295,6 +275,7 @@ export function ItemManager({
           key={modal.item?.id ?? "baru"}
           item={modal.item}
           categories={categories}
+          units={units}
           onClose={() => setModal(null)}
           onSaved={handleSaved}
         />
@@ -317,21 +298,24 @@ export function ItemManager({
 function ItemFormModal({
   item,
   categories,
+  units,
   onClose,
   onSaved,
 }: {
   item: AdminItemRow | null;
   categories: AdminCategory[];
+  units: AdminUnit[];
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const notify = useActionToast();
   const editing = item !== null;
   const [code, setCode] = useState(item?.code ?? "");
   const [name, setName] = useState(item?.name ?? "");
   const [categoryId, setCategoryId] = useState(
     item?.category.id ?? categories[0]?.id ?? "",
   );
-  const [unit, setUnit] = useState(item?.unit ?? "");
+  const [unitId, setUnitId] = useState(item?.unitId ?? units[0]?.id ?? "");
   const [minimumStock, setMinimumStock] = useState(
     item ? String(item.minimumStock) : "0",
   );
@@ -351,11 +335,11 @@ function ItemFormModal({
 
     const cleanCode = code.trim().toUpperCase();
     const cleanName = name.trim();
-    const cleanUnit = unit.trim();
+    const cleanUnitId = unitId.trim();
     const min = Number(minimumStock);
     const initial = Number(initialStock);
 
-    if (!cleanCode || !cleanName || !cleanUnit || !categoryId) {
+    if (!cleanCode || !cleanName || !cleanUnitId || !categoryId) {
       setErrorMessage("Lengkapi kode, nama, kategori, dan satuan barang.");
       return;
     }
@@ -380,14 +364,14 @@ function ItemFormModal({
               code: cleanCode,
               name: cleanName,
               categoryId,
-              unit: cleanUnit,
+              unitId: cleanUnitId,
               minimumStock: min,
             })
           : await createItem({
               code: cleanCode,
               name: cleanName,
               categoryId,
-              unit: cleanUnit,
+              unitId: cleanUnitId,
               minimumStock: min,
               initialStock: initial,
             });
@@ -397,9 +381,9 @@ function ItemFormModal({
           return;
         }
 
-        setErrorMessage(result.message);
+        notify.error(result.message);
       } catch {
-        setErrorMessage("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       }
     });
   }
@@ -434,6 +418,16 @@ function ItemFormModal({
           </div>
         ) : null}
 
+        {units.length === 0 ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+            Belum ada satuan barang.{" "}
+            <Link href="/admin/satuan" className="font-semibold underline">
+              Tambahkan satuan terlebih dahulu
+            </Link>
+            .
+          </div>
+        ) : null}
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="item-code" className={adminLabelClass}>
@@ -454,16 +448,23 @@ function ItemFormModal({
             <label htmlFor="item-unit" className={adminLabelClass}>
               Satuan <span className="text-red-500">*</span>
             </label>
-            <input
+            <select
               id="item-unit"
-              value={unit}
-              onChange={(event) => setUnit(event.target.value)}
-              disabled={isPending}
-              maxLength={30}
-              placeholder="mis. rim, buah, box"
+              value={unitId}
+              onChange={(event) => setUnitId(event.target.value)}
+              disabled={isPending || units.length === 0}
               className={adminInputClass}
               required
-            />
+            >
+              {units.length === 0 ? (
+                <option value="">Belum ada satuan</option>
+              ) : null}
+              {units.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  {unit.name}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -562,7 +563,7 @@ function ItemFormModal({
           </button>
           <button
             type="submit"
-            disabled={isPending || categories.length === 0}
+            disabled={isPending || categories.length === 0 || units.length === 0}
             className={adminBtnPrimary}
           >
             {isPending ? (
@@ -599,6 +600,7 @@ export function MovementModal({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const notify = useActionToast();
   const [itemId, setItemId] = useState(items[0]?.id ?? "");
   const [quantity, setQuantity] = useState("1");
   const [date, setDate] = useState(today);
@@ -670,9 +672,9 @@ export function MovementModal({
           return;
         }
 
-        setErrorMessage(result.message);
+        notify.error(result.message);
       } catch {
-        setErrorMessage("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       }
     });
   }

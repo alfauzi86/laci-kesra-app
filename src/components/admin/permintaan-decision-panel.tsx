@@ -3,9 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  IconAlertCircle,
   IconCheck,
-  IconCircleCheck,
   IconX,
 } from "@tabler/icons-react";
 import type { PermintaanItemStatus } from "@/generated/prisma/enums";
@@ -16,6 +14,7 @@ import {
   rejectPermintaanItem,
 } from "@/lib/admin/permintaan-actions";
 import { formatNumber } from "@/lib/admin/shared";
+import { useActionToast } from "@/components/providers/use-action-toast";
 import {
   adminBtnDanger,
   adminBtnPrimary,
@@ -49,10 +48,9 @@ export function PermintaanDecisionPanel({
   items,
 }: PermintaanDecisionPanelProps) {
   const router = useRouter();
+  const notify = useActionToast();
   const [isPending, startTransition] = useTransition();
   const [catatan, setCatatan] = useState("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [qtyById, setQtyById] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       items.map((item) => [
@@ -73,22 +71,19 @@ export function PermintaanDecisionPanel({
   function runAction(action: () => Promise<{ ok: boolean; message?: string }>) {
     if (isPending) return;
 
-    setErrorMessage(null);
-    setSuccessMessage(null);
-
     startTransition(async () => {
       try {
         const result = await action();
 
         if (result.ok) {
-          setSuccessMessage(result.message ?? "Perubahan berhasil disimpan.");
+          notify.success(result.message ?? "Perubahan berhasil disimpan.");
           router.refresh();
           return;
         }
 
-        setErrorMessage(result.message ?? "Perubahan gagal disimpan.");
+        notify.error(result.message ?? "Perubahan gagal disimpan.");
       } catch {
-        setErrorMessage("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
+        notify.error("Terjadi kesalahan. Periksa koneksi lalu coba lagi.");
       }
     });
   }
@@ -97,13 +92,17 @@ export function PermintaanDecisionPanel({
     const jumlah = Number.parseInt(qtyById[item.id] ?? "", 10);
 
     if (!Number.isFinite(jumlah) || jumlah < 1) {
-      setErrorMessage(`Jumlah yang disetujui untuk ${item.name} minimal 1.`);
+      notify.error(
+        `Jumlah yang disetujui untuk ${item.name} minimal 1.`,
+        "Jumlah tidak valid",
+      );
       return;
     }
 
     if (jumlah > item.jumlah) {
-      setErrorMessage(
+      notify.error(
         `Jumlah yang disetujui untuk ${item.name} maksimal ${item.jumlah} ${item.unit}.`,
+        "Jumlah tidak valid",
       );
       return;
     }
@@ -221,27 +220,6 @@ export function PermintaanDecisionPanel({
             ) : null}
           </div>
         ) : null}
-
-        {successMessage ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-800"
-          >
-            <IconCircleCheck size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-green-600" />
-            <p>{successMessage}</p>
-          </div>
-        ) : null}
-
-        {errorMessage ? (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
-          >
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
-            <p>{errorMessage}</p>
-          </div>
-        ) : null}
       </div>
 
       <div className="overflow-x-auto">
@@ -307,12 +285,11 @@ export function PermintaanDecisionPanel({
                   <PermintaanItemStatusBadge status={item.status} />
                   {item.status === "APPROVED" ? (
                     <p className="mt-1.5 text-xs text-neutral-500">
-                      Disetujui {formatNumber(item.jumlahDisetujui)} {item.unit}
-                    </p>
-                  ) : null}
-                  {item.status === "UNFULFILLED" ? (
-                    <p className="mt-1.5 text-xs text-neutral-500">
-                      Sisa jumlah yang tidak disetujui
+                      Disetujui {formatNumber(item.jumlahDisetujui)}{" "}
+                      {item.jumlahDisetujui < item.jumlah
+                        ? `dari ${formatNumber(item.jumlah)} `
+                        : ""}
+                      {item.unit}
                     </p>
                   ) : null}
                   {item.catatan ? (

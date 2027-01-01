@@ -73,7 +73,7 @@ export async function getInventoryPage(
             id: true,
             code: true,
             name: true,
-            unit: true,
+            unit: { select: { name: true } },
             stock: true,
             minimumStock: true,
             category: {
@@ -83,7 +83,7 @@ export async function getInventoryPage(
         });
 
   return {
-    items,
+    items: items.map((item) => ({ ...item, unit: item.unit.name })),
     total,
     page,
     totalPages,

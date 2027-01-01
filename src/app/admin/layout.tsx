@@ -1,6 +1,5 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
-import { AdminLogoutButton } from "@/components/auth/admin-logout-button";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 
@@ -13,13 +12,10 @@ export const metadata: Metadata = {
 function AdminShellFallback() {
   return (
     <div aria-hidden="true">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="h-6 w-48 animate-pulse rounded-full bg-neutral-200/80" />
-          <div className="mt-4 h-9 w-64 animate-pulse rounded-lg bg-neutral-200/80" />
-          <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-neutral-200/70" />
-        </div>
-        <div className="h-11 w-28 animate-pulse rounded-[10px] bg-neutral-200/80" />
+      <div>
+        <div className="h-6 w-48 animate-pulse rounded-full bg-neutral-200/80" />
+        <div className="mt-4 h-9 w-64 animate-pulse rounded-lg bg-neutral-200/80" />
+        <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-neutral-200/70" />
       </div>
       <div className="mt-6 h-14 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
       <div className="mt-6 h-64 animate-pulse rounded-2xl border border-neutral-200/70 bg-surface/70" />
@@ -44,7 +40,7 @@ async function AdminLayoutContent({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="no-print mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="no-print mb-6">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-surface/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur sm:text-[11px]">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-blue-500" />
@@ -57,9 +53,6 @@ async function AdminLayoutContent({ children }: { children: ReactNode }) {
             Kelola permintaan barang, persediaan, kategori, pegawai, dan
             laporan LACI KESRA.
           </p>
-        </div>
-        <div className="shrink-0">
-          <AdminLogoutButton />
         </div>
       </div>
 

@@ -136,7 +136,7 @@ export async function getReportData(
         id: true,
         code: true,
         name: true,
-        unit: true,
+        unit: { select: { name: true } },
         stock: true,
         minimumStock: true,
         active: true,
@@ -149,7 +149,7 @@ export async function getReportData(
       code: row.code,
       name: row.name,
       category: row.category.name,
-      unit: row.unit,
+      unit: row.unit.name,
       stock: row.stock,
       minimumStock: row.minimumStock,
       status: getStockStatus(row.stock, row.minimumStock),
@@ -199,7 +199,7 @@ export async function getReportData(
           select: {
             code: true,
             name: true,
-            unit: true,
+            unit: { select: { name: true } },
             category: { select: { name: true } },
           },
         },
@@ -216,7 +216,7 @@ export async function getReportData(
       code: row.item.code,
       name: row.item.name,
       category: row.item.category.name,
-      unit: row.item.unit,
+      unit: row.item.unit.name,
       quantity: row.quantity,
       stockBefore: row.stockBefore,
       stockAfter: row.stockAfter,
@@ -246,7 +246,9 @@ export async function getReportData(
         gte: isoToUtcDate(query.dari),
         lte: isoToUtcDate(query.sampai),
       },
-      ...(query.category ? { items: { some: { item: { category: { slug: query.category } } } } } : {}),
+      ...(query.category
+        ? { items: { some: { item: { category: { slug: query.category } } } } }
+        : {}),
     },
     orderBy: [{ tanggal: "asc" }, { createdAt: "asc" }],
     select: {
@@ -257,6 +259,9 @@ export async function getReportData(
       status: true,
       catatan: true,
       items: {
+        ...(query.category
+          ? { where: { item: { category: { slug: query.category } } } }
+          : {}),
         select: { itemId: true, jumlah: true, jumlahDisetujui: true },
       },
     },
