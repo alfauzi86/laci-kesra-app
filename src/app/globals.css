@@ -360,37 +360,85 @@
   html,
   body {
     background: #ffffff !important;
+    color: var(--laci-neutral-900);
   }
 
   /* Paksa palet terang saat mencetak agar laporan tetap terbaca dari mode gelap. */
   [data-theme="dark"] {
     color-scheme: light;
+    /* Token semantik IDDS: di mode gelap `--ina-white` bernilai gelap, jadi
+       `bg-white` ikut menghitam. Paksa kembali ke palet terang untuk cetak. */
+    --ina-white: #ffffff;
+    --ina-base-white: #ffffff;
+    --ina-black: #141414;
+    --ina-base-black: #141414;
+    --ina-background-primary: #ffffff;
+    --ina-background-secondary: #fdfbfb;
+    --ina-background-tertiary: #f2f2f2;
+    --ina-content-primary: #1f1f1f;
+    --ina-content-secondary: #525252;
+    --ina-content-tertiary: #a3a3a3;
+    --ina-content-guide: #0968f6;
+    --ina-content-negative: #f02d2d;
+    --ina-content-positive: #3cc14e;
+    --ina-stroke-primary: #e5e5e5;
+    --ina-stroke-secondary: #737373;
+    --ina-stroke-tertiary: #1f1f1f;
+    --color-white: #ffffff;
     --laci-canvas: #ffffff;
     --laci-surface: #ffffff;
+    --laci-neutral-25: #ffffff;
     --laci-neutral-50: #fdfbfb;
     --laci-neutral-100: #f2f2f2;
     --laci-neutral-200: #e5e5e5;
     --laci-neutral-300: #d4d4d4;
+    --laci-neutral-400: #a3a3a3;
     --laci-neutral-500: #737373;
     --laci-neutral-600: #525252;
     --laci-neutral-700: #404040;
     --laci-neutral-800: #1f1f1f;
     --laci-neutral-900: #141414;
+    --laci-neutral-1000: #050505;
     --laci-blue-50: #fafcff;
     --laci-blue-100: #ecf3fe;
     --laci-blue-200: #dceafe;
+    --laci-blue-300: #84b4fb;
+    --laci-blue-400: #4d93fc;
+    --laci-blue-500: #0968f6;
     --laci-blue-600: #0049b8;
     --laci-blue-700: #002a69;
+    --laci-blue-800: #0e192a;
+    --laci-blue-900: #070e17;
     --laci-green-50: #fafffa;
     --laci-green-100: #edfded;
     --laci-green-200: #e0fae0;
+    --laci-green-300: #a6f0a5;
+    --laci-green-400: #4ce160;
+    --laci-green-500: #3cc14e;
     --laci-green-600: #288034;
     --laci-green-700: #1b561a;
+    --laci-green-800: #0c310d;
+    --laci-green-900: #021d06;
+    --laci-yellow-50: #fffefa;
+    --laci-yellow-100: #fff9eb;
+    --laci-yellow-200: #fff8d5;
+    --laci-yellow-300: #ffe58a;
+    --laci-yellow-400: #ffcc14;
+    --laci-yellow-500: #eebb04;
+    --laci-yellow-600: #855f00;
+    --laci-yellow-700: #553b06;
+    --laci-yellow-800: #312102;
+    --laci-yellow-900: #1c1402;
     --laci-red-50: #fffafa;
     --laci-red-100: #fdeded;
     --laci-red-200: #ffe0e0;
+    --laci-red-300: #ffa0a0;
+    --laci-red-400: #ff5c5c;
+    --laci-red-500: #f02d2d;
     --laci-red-600: #d50b0b;
     --laci-red-700: #570303;
+    --laci-red-800: #2a0303;
+    --laci-red-900: #1d0202;
   }
 
   .page-backdrop {
@@ -402,14 +450,27 @@
   }
 
   .print-area {
+    width: 100% !important;
+    max-width: none !important;
     border: 0 !important;
     border-radius: 0 !important;
+    background: #ffffff !important;
     box-shadow: none !important;
     overflow: visible !important;
+    color: var(--laci-neutral-900);
+  }
+
+  /* Cetak warna latar, badge, dan garis tabel apa adanya. */
+  .print-area,
+  .print-area * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .print-area .overflow-x-auto {
     overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
   }
 
   .print-area table {
@@ -434,9 +495,14 @@
     word-break: break-word;
   }
 
-  .print-area .ring-1,
-  .print-area [class*="rounded-full"] {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+  .print-area h2,
+  .print-area h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-area img,
+  .print-area svg {
+    break-inside: avoid;
   }
 }

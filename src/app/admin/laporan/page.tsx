@@ -69,11 +69,11 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
 
   return (
     <section className={`${adminCardClass} overflow-hidden print-area`}>
-      <div className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+      <div className="no-print border-b border-neutral-200/80 px-4 py-4 sm:px-5">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid print:hidden"
+            className="size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid print:hidden"
           >
             <IconReportAnalytics size={20} stroke={1.9} />
           </span>
@@ -183,8 +183,8 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
         </div>
       </div>
 
-      <div className="px-4 py-5 sm:px-5 lg:px-6">
-        <div className="mb-4 flex flex-col gap-1 border-b border-neutral-200 pb-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="px-4 py-5 sm:px-5 lg:px-6 print:p-0">
+        <div className="mb-4 flex break-inside-avoid break-after-avoid flex-col gap-1 border-b border-neutral-200 pb-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-blue-700">
               LACI KESRA &middot; {setting.instansi}
@@ -217,7 +217,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
         <ReportTable report={report.data} />
 
         {setting.penandatangan ? (
-          <div className="mt-8 flex justify-end print:mt-10">
+          <div className="mt-8 flex break-inside-avoid justify-end print:mt-10">
             <div className="min-w-[220px] text-center text-xs leading-relaxed text-neutral-700">
               <p>{setting.jabatan || "Penanggung Jawab"}</p>
               <div className="h-16" aria-hidden="true" />
@@ -266,14 +266,16 @@ function ReportSummary({
 
   return (
     <div
-      className={`mb-5 grid gap-2.5 sm:grid-cols-3 ${
-        report.type === "permintaan" ? "lg:grid-cols-6" : "lg:grid-cols-5"
+      className={`mb-5 grid break-inside-avoid gap-2.5 sm:grid-cols-3 ${
+        report.type === "permintaan"
+          ? "lg:grid-cols-6 print:grid-cols-6"
+          : "lg:grid-cols-5 print:grid-cols-5"
       }`}
     >
       {cards.map((card) => (
         <div
           key={card.label}
-          className="rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-3.5 py-3 print:bg-white"
+          className="break-inside-avoid rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-3.5 py-3 print:bg-white"
         >
           <p className="text-[11px] font-medium text-neutral-500">{card.label}</p>
           <p className="mt-1 text-xl font-bold tracking-[-0.02em] text-neutral-900 tabular-nums">
