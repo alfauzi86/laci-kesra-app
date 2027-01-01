@@ -26,3 +26,8 @@ export function verifyAdminCredentials(
 
   return usernameMatches && passwordMatches;
 }
+
+/** Nama admin aktif untuk dicatat sebagai pelaku keputusan. */
+export function getAdminActor(): string {
+  return process.env.ADMIN_USERNAME?.trim() || "admin";
+}

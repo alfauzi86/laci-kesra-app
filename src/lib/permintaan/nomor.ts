@@ -31,28 +31,26 @@ export function parseNomorPermintaan(
 
 /**
  * Nomor berikutnya untuk satu periode bulan (YYYYMM).
- * Urutan dihitung dari nomor terbesar yang sudah tercatat pada periode tersebut.
+ * Urutan dihitung dari nomor terbesar yang sudah tercatat pada periode tersebut
+ * langsung di database agar tidak perlu memuat seluruh baris.
  */
 export async function getNextNomorUntukPeriode(
   periode: string,
 ): Promise<string> {
   const prefix = `${NOMOR_PREFIX}-${periode}-`;
-  const rows = await getPrisma().permintaan.findMany({
-    where: { nomor: { startsWith: prefix } },
-    select: { nomor: true },
-  });
+  const rows = await getPrisma().$queryRaw<Array<{ urutan: number | null }>>`
+    SELECT MAX(CAST(SPLIT_PART("nomor", '-', 3) AS INTEGER)) AS "urutan"
+    FROM "Permintaan"
+    WHERE "nomor" LIKE ${`${prefix}%`}
+      AND SPLIT_PART("nomor", '-', 3) ~ '^[0-9]+$'
+  `;
 
-  let urutanTerakhir = 0;
+  const urutanTerakhir = Number(rows[0]?.urutan ?? 0);
 
-  for (const row of rows) {
-    const parsed = parseNomorPermintaan(row.nomor);
-
-    if (parsed && parsed.periode === periode) {
-      urutanTerakhir = Math.max(urutanTerakhir, parsed.urutan);
-    }
-  }
-
-  return formatNomorPermintaan(periode, urutanTerakhir + 1);
+  return formatNomorPermintaan(
+    periode,
+    Number.isFinite(urutanTerakhir) && urutanTerakhir > 0 ? urutanTerakhir + 1 : 1,
+  );
 }
 
 export async function getNextNomorPermintaan(

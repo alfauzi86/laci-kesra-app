@@ -1,20 +1,29 @@
 "use server";
 
 import { getPrisma } from "@/lib/prisma";
+import { consumeRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/request-ip";
 import { isValidIsoDate, isoToUtcDate, todayIso } from "./date";
 import {
   getNextNomorPermintaan,
   getNextNomorUntukPeriode,
   parseNomorPermintaan,
+  periodeFromIsoDate,
 } from "./nomor";
 import {
+  MAX_ITEMS_PER_PERMINTAAN,
   MAX_NAMA_PEGAWAI_LENGTH,
   type CreatePermintaanFieldErrors,
   type CreatePermintaanInput,
   type CreatePermintaanResult,
+  type LacakPermintaanResult,
 } from "./types";
 
 const MAX_ATTEMPTS = 5;
+const CREATE_RATE_LIMIT = 10;
+const CREATE_RATE_WINDOW_MS = 10 * 60 * 1000;
+const TRACK_RATE_LIMIT = 30;
+const TRACK_RATE_WINDOW_MS = 10 * 60 * 1000;
 
 function isUniqueConstraintError(error: unknown): boolean {
   return (
@@ -27,21 +36,29 @@ function isUniqueConstraintError(error: unknown): boolean {
 /**
  * Menyimpan permintaan beserta daftar barangnya dalam satu transaksi.
  * Validasi dilakukan ulang di server: tanggal tidak melebihi hari ini (WIB),
- * minimal satu barang, dan jumlah tiap barang tidak melebihi stok tersedia.
+ * minimal satu barang, jumlah barang dibatasi, dan jumlah tiap barang tidak
+ * melebihi stok tersedia. Nomor permintaan selalu dibuat di server.
  */
 export async function createPermintaan(
   input: CreatePermintaanInput,
 ): Promise<CreatePermintaanResult> {
+  const rateLimit = consumeRateLimit(
+    `permintaan:create:${await getClientIp()}`,
+    CREATE_RATE_LIMIT,
+    CREATE_RATE_WINDOW_MS,
+  );
+
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      message: `Terlalu banyak permintaan dikirim. Coba lagi dalam ${rateLimit.retryAfterSeconds} detik.`,
+      fieldErrors: {},
+    };
+  }
+
   const raw = (input ?? {}) as Partial<CreatePermintaanInput>;
   const today = todayIso();
   const fieldErrors: CreatePermintaanFieldErrors = {};
-
-  const nomor = typeof raw.nomor === "string" ? raw.nomor.trim() : "";
-  const parsedNomor = parseNomorPermintaan(nomor);
-
-  if (!parsedNomor) {
-    fieldErrors.nomor = "Nomor permintaan tidak valid. Muat ulang halaman.";
-  }
 
   const tanggal = typeof raw.tanggal === "string" ? raw.tanggal.trim() : "";
 
@@ -69,6 +86,8 @@ export async function createPermintaan(
 
   if (rawItems.length === 0) {
     itemError = "Tambahkan minimal satu barang ke daftar permintaan.";
+  } else if (rawItems.length > MAX_ITEMS_PER_PERMINTAAN) {
+    itemError = `Maksimal ${MAX_ITEMS_PER_PERMINTAAN} barang per permintaan.`;
   } else {
     for (const rawItem of rawItems) {
       const itemId =
@@ -102,7 +121,7 @@ export async function createPermintaan(
     fieldErrors.items = itemError;
   }
 
-  if (Object.keys(fieldErrors).length > 0 || !parsedNomor) {
+  if (Object.keys(fieldErrors).length > 0) {
     return {
       ok: false,
       message: "Periksa kembali data permintaan.",
@@ -172,11 +191,14 @@ export async function createPermintaan(
   }
 
   const tanggalDate = isoToUtcDate(tanggal);
-  let nomorTersimpan = nomor;
+  const periode = periodeFromIsoDate(tanggal);
+  let nomorTersimpan = "";
   let saved = false;
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     try {
+      nomorTersimpan = await getNextNomorUntukPeriode(periode);
+
       await prisma.permintaan.create({
         data: {
           nomor: nomorTersimpan,
@@ -194,9 +216,8 @@ export async function createPermintaan(
       break;
     } catch (error) {
       if (isUniqueConstraintError(error)) {
-        // Nomor sudah dipakai (mis. dua pengguna membuka form bersamaan).
-        // Ambil nomor berikutnya pada periode yang sama lalu coba lagi.
-        nomorTersimpan = await getNextNomorUntukPeriode(parsedNomor.periode);
+        // Nomor sudah dipakai (mis. dua pengguna menyimpan bersamaan).
+        // Coba lagi dengan nomor berikutnya pada periode yang sama.
         continue;
       }
 
@@ -225,5 +246,92 @@ export async function createPermintaan(
     savedNomor: nomorTersimpan,
     nextNomor,
     today,
+  };
+}
+
+/**
+ * Melacak status permintaan berdasarkan nomor. Tidak memerlukan login, tetapi
+ * dibatasi rate limit agar nomor tidak bisa dienumerasi secara masif.
+ */
+export async function lacakPermintaan(input: {
+  nomor: string;
+}): Promise<LacakPermintaanResult> {
+  const rateLimit = consumeRateLimit(
+    `permintaan:track:${await getClientIp()}`,
+    TRACK_RATE_LIMIT,
+    TRACK_RATE_WINDOW_MS,
+  );
+
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      message: `Terlalu banyak percobaan pelacakan. Coba lagi dalam ${rateLimit.retryAfterSeconds} detik.`,
+    };
+  }
+
+  const nomor =
+    typeof input?.nomor === "string" ? input.nomor.trim().toUpperCase() : "";
+
+  if (!nomor || !parseNomorPermintaan(nomor)) {
+    return {
+      ok: false,
+      message: "Format nomor permintaan tidak valid. Contoh: PRM-202701-001.",
+    };
+  }
+
+  const row = await getPrisma().permintaan.findUnique({
+    where: { nomor },
+    select: {
+      nomor: true,
+      tanggal: true,
+      namaPegawai: true,
+      status: true,
+      catatan: true,
+      diputuskanAt: true,
+      items: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          jumlah: true,
+          jumlahDisetujui: true,
+          status: true,
+          catatan: true,
+          item: {
+            select: {
+              code: true,
+              name: true,
+              unit: { select: { name: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!row) {
+    return {
+      ok: false,
+      message: "Permintaan dengan nomor tersebut tidak ditemukan.",
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      nomor: row.nomor,
+      tanggal: row.tanggal,
+      namaPegawai: row.namaPegawai,
+      status: row.status,
+      catatan: row.catatan,
+      diputuskanAt: row.diputuskanAt,
+      items: row.items.map((item) => ({
+        code: item.item.code,
+        name: item.item.name,
+        unit: item.item.unit.name,
+        jumlah: item.jumlah,
+        jumlahDisetujui: item.jumlahDisetujui,
+        status: item.status,
+        catatan: item.catatan,
+      })),
+    },
   };
 }

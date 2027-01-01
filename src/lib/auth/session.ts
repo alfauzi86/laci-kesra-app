@@ -6,9 +6,24 @@ export type AdminSessionData = {
   role: "admin";
 };
 
+const MIN_SESSION_SECRET_LENGTH = 32;
+
+let warnedInvalidSecret = false;
+
 function getSessionPassword(): string | null {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  return secret && secret.length > 0 ? secret : null;
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim();
+
+  if (!secret || secret.length < MIN_SESSION_SECRET_LENGTH) {
+    if (!warnedInvalidSecret && process.env.NODE_ENV !== "test") {
+      warnedInvalidSecret = true;
+      console.error(
+        `ADMIN_SESSION_SECRET wajib diisi minimal ${MIN_SESSION_SECRET_LENGTH} karakter.`,
+      );
+    }
+    return null;
+  }
+
+  return secret;
 }
 
 export async function createAdminSessionToken(): Promise<string | null> {

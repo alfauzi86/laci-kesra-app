@@ -66,16 +66,17 @@ model Item {
 }
 
 model Permintaan {
-  id           String           @id @default(cuid())
-  nomor        String           @unique
-  tanggal      DateTime         @db.Date
-  namaPegawai  String
-  status       PermintaanStatus @default(PENDING)
-  catatan      String?
-  diputuskanAt DateTime?
-  items        PermintaanItem[]
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id             String           @id @default(cuid())
+  nomor          String           @unique
+  tanggal        DateTime         @db.Date
+  namaPegawai    String
+  status         PermintaanStatus @default(PENDING)
+  catatan        String?
+  diputuskanOleh String?
+  diputuskanAt   DateTime?
+  items          PermintaanItem[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   @@index([tanggal])
   @@index([namaPegawai])
@@ -92,6 +93,7 @@ model PermintaanItem {
   jumlahDisetujui Int                  @default(0)
   status          PermintaanItemStatus @default(PENDING)
   catatan         String?
+  diputuskanOleh  String?
   movement        StockMovement?
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
@@ -129,4 +131,16 @@ model Employee {
   updatedAt DateTime @updatedAt
 
   @@index([active])
+}
+
+model AppSetting {
+  id            Int      @id @default(1)
+  instansi      String   @default("Bagian Kesejahteraan Rakyat")
+  alamat        String?
+  telepon       String?
+  email         String?
+  penandatangan String?
+  jabatan       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
