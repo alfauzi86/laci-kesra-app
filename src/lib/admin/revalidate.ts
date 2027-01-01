@@ -7,6 +7,5 @@ export function revalidateAdminViews() {
   revalidatePath("/admin", "layout");
   revalidatePath("/");
   revalidatePath("/permintaan");
-  revalidatePath("/lacak");
   refresh();
 }

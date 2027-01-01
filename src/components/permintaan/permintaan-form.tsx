@@ -371,7 +371,7 @@ export function PermintaanForm({
               <p className="leading-relaxed">
                 Permintaan {savedNomor} berhasil disimpan.{" "}
                 <Link
-                  href={`/lacak?nomor=${encodeURIComponent(savedNomor)}`}
+                  href={`/permintaan?nomor=${encodeURIComponent(savedNomor)}`}
                   className="font-semibold underline underline-offset-2 hover:text-green-900"
                 >
                   Lacak atau ubah permintaan

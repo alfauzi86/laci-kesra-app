@@ -2,7 +2,6 @@ import type { ComponentType } from "react";
 import {
   IconFilePlus,
   IconLayoutDashboard,
-  IconSearch,
   IconSettings,
 } from "@tabler/icons-react";
 
@@ -22,7 +21,6 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Dashboard", icon: IconLayoutDashboard },
   { href: "/permintaan", label: "Permintaan", icon: IconFilePlus },
-  { href: "/lacak", label: "Lacak", icon: IconSearch },
   { href: "/admin", label: "Admin", icon: IconSettings },
 ];
 

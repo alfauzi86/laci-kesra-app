@@ -10,7 +10,7 @@ Aplikasi ini mencakup **Dashboard Inventaris**, formulir **Permintaan Barang** u
 - Ringkasan total jenis barang, stok tersedia, stok menipis, dan stok habis.
 - Pencarian barang berdasarkan nama atau kode, filter kategori, pagination, dan state di URL.
 - Formulir permintaan barang dengan nomor otomatis, pilihan pegawai aktif, dan validasi stok.
-- **Lacak permintaan** (`/lacak`): cari berdasarkan nomor permintaan untuk melihat status dan rincian barang. Pemohon dapat **mengubah** atau **membatalkan** permintaannya selama status masih **Menunggu**.
+- **Lacak permintaan** (di halaman `/permintaan`): cari berdasarkan nomor permintaan untuk melihat status dan rincian barang. Pemohon dapat **mengubah** atau **membatalkan** permintaannya selama status masih **Menunggu**.
 - Tabel persediaan responsif dan tampilan mengikuti INA Digital Design System (IDDS).
 
 ### Panel Admin (`/admin`, dilindungi login admin)
@@ -118,8 +118,7 @@ tests/                 Pengujian unit (Node test runner)
 src/
   app/
     page.tsx           Dashboard Inventaris (/)
-    permintaan/        Formulir Permintaan Barang (/permintaan)
-    lacak/             Pelacakan, pengubahan, dan pembatalan permintaan (/lacak)
+    permintaan/        Formulir dan pelacakan/pengubahan/pembatalan Permintaan Barang (/permintaan)
     admin/             Panel Admin: ringkasan, permintaan, barang, stok,
                        kategori, satuan, pegawai, laporan, audit,
                        pengaturan, akun
@@ -191,7 +190,7 @@ Nilai parameter yang tidak valid diabaikan dan dikembalikan ke default. Contoh: 
 - Saat barang disetujui, stok dicek ulang di dalam transaksi dan dikurangi sejumlah yang disetujui. Jika jumlah yang disetujui lebih kecil dari jumlah diminta, baris barang tetap berstatus **Disetujui** (`APPROVED`) dengan `jumlahDisetujui` tercatat sebesar jumlah yang disetujui.
 - Status permintaan menjadi **Diproses sebagian** (`PARTIAL`) bila masih ada barang yang menunggu keputusan atau ada barang yang disetujui kurang dari jumlah diminta, **Disetujui** (`APPROVED`) bila seluruh barang disetujui penuh, atau **Ditolak** (`REJECTED`) bila seluruh barang ditolak.
 - Setiap persetujuan membuat catatan **Barang Keluar** yang terhubung ke permintaan.
-- Pemohon dapat membatalkan permintaan melalui halaman **Lacak** selama masih **Menunggu**; admin juga dapat membatalkan (void) permintaan berstatus **Menunggu** dari halaman detail. Pembatalan mengubah status menjadi **Dibatalkan** (`CANCELLED`) tanpa mengembalikan stok (stok belum dikurangi).
+- Pemohon dapat membatalkan permintaan melalui kartu **Lacak Permintaan** di halaman Permintaan selama masih **Menunggu**; admin juga dapat membatalkan (void) permintaan berstatus **Menunggu** dari halaman detail. Pembatalan mengubah status menjadi **Dibatalkan** (`CANCELLED`) tanpa mengembalikan stok (stok belum dikurangi).
 
 ## Peran dan Keamanan Admin
 
