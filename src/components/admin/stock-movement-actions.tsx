@@ -13,6 +13,7 @@ import type { ItemSelectOption } from "@/lib/admin/queries/inventory";
 import { adjustItemStock } from "@/lib/admin/inventory-actions";
 import { formatNumber } from "@/lib/admin/shared";
 import { useActionToast } from "@/components/providers/use-action-toast";
+import { cn } from "@/lib/cn";
 import {
   adminBtnPrimary,
   adminBtnSecondary,
@@ -45,30 +46,36 @@ export function StockMovementActions({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-nowrap sm:items-center">
         <button
           type="button"
           onClick={() => setModalType("IN")}
-          className={adminBtnPrimary}
+          aria-label="Catat Barang Masuk"
+          className={cn(adminBtnPrimary, "px-1.5 text-[11px] sm:px-4 sm:text-sm")}
         >
-          <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" />
-          Catat Barang Masuk
+          <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" className="shrink-0" />
+          <span className="sm:hidden">Masuk</span>
+          <span className="hidden sm:inline">Catat Barang Masuk</span>
         </button>
         <button
           type="button"
           onClick={() => setModalType("OUT")}
-          className={adminBtnSecondary}
+          aria-label="Catat Barang Keluar"
+          className={cn(adminBtnSecondary, "px-1.5 text-[11px] sm:px-4 sm:text-sm")}
         >
-          <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="text-blue-600" />
-          Catat Barang Keluar
+          <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-blue-600" />
+          <span className="sm:hidden">Keluar</span>
+          <span className="hidden sm:inline">Catat Barang Keluar</span>
         </button>
         <button
           type="button"
           onClick={() => setModalType("ADJUST")}
-          className={adminBtnSecondary}
+          aria-label="Penyesuaian Stok"
+          className={cn(adminBtnSecondary, "px-1.5 text-[11px] sm:px-4 sm:text-sm")}
         >
-          <IconAdjustmentsHorizontal size={17} stroke={2.2} aria-hidden="true" className="text-amber-600" />
-          Penyesuaian Stok
+          <IconAdjustmentsHorizontal size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-amber-600" />
+          <span className="sm:hidden">Sesuaikan</span>
+          <span className="hidden sm:inline">Penyesuaian Stok</span>
         </button>
       </div>
 

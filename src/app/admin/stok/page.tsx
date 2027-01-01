@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconHistory } from "@tabler/icons-react";
 import { AdminPagination } from "@/components/admin/pagination";
 import { MovementTypeBadge } from "@/components/admin/status-badge";
 import { StockMovementActions } from "@/components/admin/stock-movement-actions";
@@ -85,27 +84,7 @@ async function StokContent({ searchParams }: StokPageProps) {
   return (
     <section className={`${adminCardClass} overflow-hidden`}>
       <div className="border-b border-neutral-200/80 px-4 py-4 sm:px-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
-            >
-              <IconHistory size={20} stroke={1.9} />
-            </span>
-            <div>
-              <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
-                Barang Masuk &amp; Keluar
-              </h2>
-              <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
-                Catat transaksi stok manual dan lihat riwayatnya. Barang keluar
-                dari permintaan yang disetujui tercatat otomatis.
-              </p>
-            </div>
-          </div>
-
-          <StockMovementActions items={itemOptions} today={today} />
-        </div>
+        <StockMovementActions items={itemOptions} today={today} />
       </div>
 
       <div className="border-b border-neutral-200/80 px-4 py-3.5 sm:px-5">
