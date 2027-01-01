@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useConfirmation } from "@idds/react";
 import {
   IconCheck,
   IconX,
@@ -49,6 +50,7 @@ export function PermintaanDecisionPanel({
 }: PermintaanDecisionPanelProps) {
   const router = useRouter();
   const notify = useActionToast();
+  const { confirm } = useConfirmation();
   const [isPending, startTransition] = useTransition();
   const [catatan, setCatatan] = useState("");
   const [qtyById, setQtyById] = useState<Record<string, string>>(() =>
@@ -117,10 +119,18 @@ export function PermintaanDecisionPanel({
     );
   }
 
-  function handleReject(item: PermintaanPanelItem) {
-    if (!window.confirm(`Tolak permintaan ${item.name}?`)) {
-      return;
-    }
+  async function handleReject(item: PermintaanPanelItem) {
+    if (isPending) return;
+
+    const confirmed = await confirm({
+      title: "Tolak Permintaan Barang?",
+      message: `Tolak permintaan ${item.name} sebanyak ${formatNumber(item.jumlah)} ${item.unit}?`,
+      confirmText: "Tolak",
+      cancelText: "Batal",
+      confirmClassName: "bg-red-600 text-white hover:bg-red-700",
+    });
+
+    if (!confirmed) return;
 
     runAction(() =>
       rejectPermintaanItem({
@@ -143,10 +153,18 @@ export function PermintaanDecisionPanel({
     runAction(() => approveAllPermintaanItems({ permintaanId, catatan }));
   }
 
-  function handleRejectAll() {
-    if (!window.confirm("Tolak semua barang yang masih menunggu?")) {
-      return;
-    }
+  async function handleRejectAll() {
+    if (isPending) return;
+
+    const confirmed = await confirm({
+      title: "Tolak Semua Permintaan?",
+      message: `Tolak semua ${pendingItems.length} barang yang masih menunggu keputusan? Tindakan ini tidak dapat dibatalkan.`,
+      confirmText: "Tolak Semua",
+      cancelText: "Batal",
+      confirmClassName: "bg-red-600 text-white hover:bg-red-700",
+    });
+
+    if (!confirmed) return;
 
     runAction(() => rejectAllPermintaanItems({ permintaanId, catatan }));
   }
