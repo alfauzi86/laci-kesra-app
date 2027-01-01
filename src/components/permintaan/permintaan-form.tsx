@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
+import Link from "next/link";
 import { DatePicker, TextField } from "@idds/react";
 import {
   IconAlertCircle,
@@ -53,6 +54,7 @@ export function PermintaanForm({
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [savedNomor, setSavedNomor] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const itemById = useMemo(
@@ -247,6 +249,7 @@ export function PermintaanForm({
           setSuccessMessage(
             `Permintaan ${result.savedNomor} berhasil disimpan.`,
           );
+          setSavedNomor(result.savedNomor);
           return;
         }
 
@@ -301,7 +304,20 @@ export function PermintaanForm({
                 aria-hidden="true"
                 className="mt-0.5 shrink-0 text-green-600"
               />
-              <p className="leading-relaxed">{successMessage}</p>
+              <p className="leading-relaxed">
+                {successMessage}
+                {savedNomor ? (
+                  <>
+                    {" "}
+                    <Link
+                      href={`/lacak?nomor=${encodeURIComponent(savedNomor)}`}
+                      className="font-semibold underline underline-offset-2 hover:text-green-900"
+                    >
+                      Lacak atau ubah permintaan
+                    </Link>
+                  </>
+                ) : null}
+              </p>
             </div>
           ) : null}
 

@@ -12,9 +12,12 @@ import {
   PermintaanDecisionPanel,
   type PermintaanPanelItem,
 } from "@/components/admin/permintaan-decision-panel";
+import { PermintaanCancelButton } from "@/components/admin/permintaan-cancel-button";
 import { PermintaanStatusBadge } from "@/components/admin/status-badge";
 import { adminCardClass } from "@/components/admin/styles";
 import { getPermintaanDetail } from "@/lib/admin/queries/permintaan";
+import { requireAdminSession } from "@/lib/auth/require-admin";
+import { canWrite } from "@/lib/auth/roles";
 import {
   formatDateId,
   formatDateTimeId,
@@ -39,6 +42,8 @@ export default function PermintaanDetailPage({ params }: DetailPageProps) {
 
 async function DetailContent({ params }: DetailPageProps) {
   const { id } = await params;
+  const session = await requireAdminSession();
+  const canDecide = canWrite(session.roleLevel);
   const detail = await getPermintaanDetail(id);
 
   if (!detail) {
@@ -148,20 +153,35 @@ async function DetailContent({ params }: DetailPageProps) {
             </div>
           ) : null}
 
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
-            <span>Total disetujui: {formatNumber(totalDisetujui)} unit</span>
-            {detail.diputuskanAt ? (
-              <span>
-                Diputuskan {formatDateTimeId(detail.diputuskanAt)} WIB
-              </span>
-            ) : (
-              <span>Belum seluruh barang diputuskan</span>
-            )}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
+              <span>Total disetujui: {formatNumber(totalDisetujui)} unit</span>
+              {detail.diputuskanAt ? (
+                <span>
+                  Diputuskan {formatDateTimeId(detail.diputuskanAt)} WIB
+                  {detail.diputuskanOleh
+                    ? ` oleh ${detail.diputuskanOleh}`
+                    : ""}
+                </span>
+              ) : (
+                <span>Belum seluruh barang diputuskan</span>
+              )}
+            </div>
+            {canDecide && detail.status === "PENDING" ? (
+              <PermintaanCancelButton
+                permintaanId={detail.id}
+                nomor={detail.nomor}
+              />
+            ) : null}
           </div>
         </div>
       </section>
 
-      <PermintaanDecisionPanel permintaanId={detail.id} items={panelItems} />
+      <PermintaanDecisionPanel
+        permintaanId={detail.id}
+        items={panelItems}
+        readOnly={!canDecide}
+      />
     </div>
   );
 }

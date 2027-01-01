@@ -56,6 +56,7 @@ export type CreatePermintaanResult =
     };
 
 export type LacakPermintaanItem = {
+  itemId: string;
   code: string;
   name: string;
   unit: string;
@@ -69,7 +70,7 @@ export type LacakPermintaanData = {
   nomor: string;
   tanggal: Date;
   namaPegawai: string;
-  status: "PENDING" | "PARTIAL" | "APPROVED" | "REJECTED";
+  status: "PENDING" | "PARTIAL" | "APPROVED" | "REJECTED" | "CANCELLED";
   catatan: string | null;
   diputuskanAt: Date | null;
   items: LacakPermintaanItem[];
@@ -77,4 +78,23 @@ export type LacakPermintaanData = {
 
 export type LacakPermintaanResult =
   | { ok: true; data: LacakPermintaanData }
+  | { ok: false; message: string };
+
+export type UpdatePermintaanByNomorInput = {
+  nomor: string;
+  tanggal: string;
+  namaPegawai: string;
+  items: PermintaanDraftItem[];
+};
+
+export type UpdatePermintaanResult =
+  | { ok: true; message: string }
+  | {
+      ok: false;
+      message: string;
+      fieldErrors: CreatePermintaanFieldErrors;
+    };
+
+export type CancelPermintaanResult =
+  | { ok: true; message: string }
   | { ok: false; message: string };

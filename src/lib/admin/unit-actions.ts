@@ -1,6 +1,7 @@
 "use server";
 
-import { getAdminSession } from "@/lib/auth/session";
+import { requireWriterAction } from "@/lib/auth/action-guard";
+import { actorFromSession, recordAudit } from "@/lib/admin/audit";
 import { getPrisma } from "@/lib/prisma";
 import { revalidateAdminViews } from "./revalidate";
 import type { AdminActionResult } from "./types";
@@ -13,19 +14,6 @@ function isUniqueConstraintError(error: unknown): boolean {
     error !== null &&
     (error as { code?: unknown }).code === "P2002"
   );
-}
-
-async function ensureAdmin(): Promise<AdminActionResult | null> {
-  const session = await getAdminSession();
-
-  if (!session) {
-    return {
-      ok: false,
-      message: "Sesi admin telah berakhir. Silakan masuk kembali.",
-    };
-  }
-
-  return null;
 }
 
 function cleanText(value: unknown): string {
@@ -55,8 +43,8 @@ function validateUnitName(name: string): AdminActionResult | null {
 export async function createUnit(input: {
   name: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-  if (authError) return authError;
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
   const name = cleanText(input?.name);
   const validationError = validateUnitName(name);
@@ -77,7 +65,16 @@ export async function createUnit(input: {
       };
     }
 
-    await prisma.unit.create({ data: { name } });
+    const created = await prisma.unit.create({
+      data: { name },
+      select: { id: true },
+    });
+    await recordAudit(actorFromSession(auth.session), {
+      action: "satuan.create",
+      entityType: "Unit",
+      entityId: created.id,
+      description: `${auth.actor} menambahkan satuan ${name}.`,
+    });
     revalidateAdminViews();
     return { ok: true, message: `Satuan ${name} berhasil ditambahkan.` };
   } catch (error) {
@@ -94,8 +91,8 @@ export async function updateUnit(input: {
   id: string;
   name: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-  if (authError) return authError;
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
   const id = cleanText(input?.id);
   const name = cleanText(input?.name);
@@ -133,6 +130,12 @@ export async function updateUnit(input: {
     }
 
     await prisma.unit.update({ where: { id }, data: { name } });
+    await recordAudit(actorFromSession(auth.session), {
+      action: "satuan.update",
+      entityType: "Unit",
+      entityId: id,
+      description: `${auth.actor} memperbarui satuan ${name}.`,
+    });
     revalidateAdminViews();
     return { ok: true, message: `Satuan ${name} berhasil diperbarui.` };
   } catch (error) {
@@ -148,8 +151,8 @@ export async function updateUnit(input: {
 export async function deleteUnit(input: {
   id: string;
 }): Promise<AdminActionResult> {
-  const authError = await ensureAdmin();
-  if (authError) return authError;
+  const auth = await requireWriterAction();
+  if (!auth.ok) return auth.result;
 
   const id = cleanText(input?.id);
   if (!id) return { ok: false, message: "Data satuan tidak valid." };
@@ -173,6 +176,12 @@ export async function deleteUnit(input: {
     }
 
     await prisma.unit.delete({ where: { id } });
+    await recordAudit(actorFromSession(auth.session), {
+      action: "satuan.delete",
+      entityType: "Unit",
+      entityId: id,
+      description: `${auth.actor} menghapus satuan ${unit.name}.`,
+    });
     revalidateAdminViews();
     return { ok: true, message: `Satuan ${unit.name} berhasil dihapus.` };
   } catch (error) {

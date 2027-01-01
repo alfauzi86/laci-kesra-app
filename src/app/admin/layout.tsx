@@ -31,12 +31,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 }
 
 async function AdminLayoutContent({ children }: { children: ReactNode }) {
-  await requireAdminSession();
+  const session = await requireAdminSession();
 
   return (
     <>
       <div className="no-print">
-        <AdminNav />
+        <AdminNav roleLevel={session.roleLevel} />
       </div>
 
       {children}

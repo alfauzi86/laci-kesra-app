@@ -41,11 +41,13 @@ export type PermintaanPanelItem = {
 type PermintaanDecisionPanelProps = {
   permintaanId: string;
   items: PermintaanPanelItem[];
+  readOnly?: boolean;
 };
 
 export function PermintaanDecisionPanel({
   permintaanId,
   items,
+  readOnly = false,
 }: PermintaanDecisionPanelProps) {
   const router = useRouter();
   const notify = useActionToast();
@@ -165,7 +167,7 @@ export function PermintaanDecisionPanel({
             </p>
           </div>
 
-          {pendingItems.length > 0 ? (
+          {!readOnly && pendingItems.length > 0 ? (
             <div className="flex shrink-0 flex-wrap gap-2">
               <button
                 type="button"
@@ -194,7 +196,7 @@ export function PermintaanDecisionPanel({
           ) : null}
         </div>
 
-        {pendingItems.length > 0 ? (
+        {!readOnly && pendingItems.length > 0 ? (
           <div className="mt-4">
             <label
               htmlFor="catatan-keputusan"
@@ -300,6 +302,11 @@ export function PermintaanDecisionPanel({
                 </td>
                 <td className="px-4 py-4 align-top">
                   {item.status === "PENDING" ? (
+                    readOnly ? (
+                      <p className="text-xs text-neutral-500">
+                        Menunggu keputusan
+                      </p>
+                    ) : (
                     <div className="space-y-2">
                       <div>
                         <label
@@ -349,6 +356,7 @@ export function PermintaanDecisionPanel({
                         </button>
                       </div>
                     </div>
+                    )
                   ) : (
                     <p className="text-xs text-neutral-500">
                       Sudah diputuskan

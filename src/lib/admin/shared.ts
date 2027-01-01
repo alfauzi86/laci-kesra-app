@@ -11,6 +11,7 @@ export const PERMINTAAN_STATUS_LABEL: Record<PermintaanStatus, string> = {
   PARTIAL: "Diproses sebagian",
   APPROVED: "Disetujui",
   REJECTED: "Ditolak",
+  CANCELLED: "Dibatalkan",
 };
 
 export const PERMINTAAN_ITEM_STATUS_LABEL: Record<
@@ -26,6 +27,7 @@ export const PERMINTAAN_ITEM_STATUS_LABEL: Record<
 export const MOVEMENT_TYPE_LABEL: Record<StockMovementType, string> = {
   IN: "Barang Masuk",
   OUT: "Barang Keluar",
+  ADJUSTMENT: "Penyesuaian",
 };
 
 export const REPORT_TYPE_LABEL = {

@@ -60,6 +60,7 @@ export type PermintaanDetail = {
   status: PermintaanStatus;
   catatan: string | null;
   diputuskanAt: Date | null;
+  diputuskanOleh: string | null;
   createdAt: Date;
   updatedAt: Date;
   items: PermintaanDetailItem[];
@@ -79,6 +80,7 @@ const PERMINTAAN_STATUSES: PermintaanStatus[] = [
   "PARTIAL",
   "APPROVED",
   "REJECTED",
+  "CANCELLED",
 ];
 
 export async function getPermintaanListData(
@@ -135,6 +137,7 @@ export async function getPermintaanListData(
     PARTIAL: 0,
     APPROVED: 0,
     REJECTED: 0,
+    CANCELLED: 0,
   };
 
   for (const group of grouped) {
@@ -180,6 +183,7 @@ export async function getPermintaanDetail(
       status: true,
       catatan: true,
       diputuskanAt: true,
+      diputuskanOleh: true,
       createdAt: true,
       updatedAt: true,
       items: {
@@ -263,4 +267,8 @@ export async function getPendingPermintaan(
 }
 
 export const PERMINTAAN_FILTER_STATUSES = PERMINTAAN_STATUSES;
-export const MOVEMENT_FILTER_TYPES: StockMovementType[] = ["IN", "OUT"];
+export const MOVEMENT_FILTER_TYPES: StockMovementType[] = [
+  "IN",
+  "OUT",
+  "ADJUSTMENT",
+];

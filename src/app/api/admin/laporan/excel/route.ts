@@ -1,8 +1,13 @@
 import ExcelJS from "exceljs";
 import { getAdminSession } from "@/lib/auth/session";
 import { getReportData } from "@/lib/admin/queries/reports";
+import { getAppSetting } from "@/lib/admin/queries/settings";
 import { parseReportQuery } from "@/lib/admin/report-params";
-import { formatDateId } from "@/lib/admin/shared";
+import {
+  formatDateId,
+  PERMINTAAN_ITEM_STATUS_LABEL,
+  PERMINTAAN_STATUS_LABEL,
+} from "@/lib/admin/shared";
 
 function dateToIso(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -41,7 +46,10 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const query = parseReportQuery(url.searchParams);
-  const report = await getReportData(query);
+  const [report, setting] = await Promise.all([
+    getReportData(query),
+    getAppSetting(),
+  ]);
 
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "LACI KESRA";
@@ -58,10 +66,10 @@ export async function GET(request: Request) {
           : "Permintaan",
   );
 
-  const lastCol = query.type === "stok" ? 7 : query.type === "permintaan" ? 8 : 9;
+  const lastCol = query.type === "stok" ? 7 : query.type === "permintaan" ? 12 : 9;
   sheet.mergeCells(1, 1, 1, lastCol);
   const titleCell = sheet.getCell(1, 1);
-  titleCell.value = "LACI KESRA — BAGIAN KESEJAHTERAAN RAKYAT";
+  titleCell.value = `LACI KESRA — ${setting.instansi.toUpperCase()}`;
   titleCell.font = { bold: true, size: 11, color: { argb: "FF0968F6" } };
 
   sheet.mergeCells(2, 1, 2, lastCol);
@@ -78,6 +86,16 @@ export async function GET(request: Request) {
           report.categoryName ? ` — Kategori: ${report.categoryName}` : ""
         }`;
   periodCell.font = { size: 10, color: { argb: "FF525252" } };
+
+  const contactLine = [setting.alamat, setting.telepon, setting.email]
+    .filter(Boolean)
+    .join(" · ");
+  if (contactLine) {
+    sheet.mergeCells(4, 1, 4, lastCol);
+    const contactCell = sheet.getCell(4, 1);
+    contactCell.value = contactLine;
+    contactCell.font = { size: 9, color: { argb: "FF737373" } };
+  }
 
   const headerRowNumber = 5;
 
@@ -122,37 +140,61 @@ export async function GET(request: Request) {
       row.getCell(1).font = { bold: true };
     }
   } else if (report.data.type === "permintaan") {
-    setWidths(sheet, [20, 14, 24, 12, 14, 14, 18, 36]);
+    setWidths(sheet, [20, 12, 24, 18, 14, 30, 22, 10, 12, 12, 16, 30]);
     const header = sheet.getRow(headerRowNumber);
     header.values = [
       "Nomor",
       "Tanggal",
       "Pegawai",
-      "Jumlah Barang",
-      "Total Diminta",
-      "Total Disetujui",
-      "Status",
+      "Status Permintaan",
+      "Kode Barang",
+      "Nama Barang",
+      "Kategori",
+      "Satuan",
+      "Diminta",
+      "Disetujui",
+      "Status Barang",
       "Catatan",
     ];
     styleHeader(header);
 
+    // Rincian per barang: satu baris untuk setiap barang dalam permintaan.
     for (const row of report.data.rows) {
-      sheet.addRow([
+      const base = [
         row.nomor,
         dateToIso(row.tanggal),
         row.namaPegawai,
-        row.itemCount,
-        row.totalDiminta,
-        row.totalDisetujui,
-        row.status === "PENDING"
-          ? "Menunggu"
-          : row.status === "PARTIAL"
-            ? "Diproses sebagian"
-            : row.status === "APPROVED"
-              ? "Disetujui"
-              : "Ditolak",
-        row.catatan ?? "-",
-      ]);
+        PERMINTAAN_STATUS_LABEL[row.status],
+      ];
+
+      if (row.items.length === 0) {
+        sheet.addRow([
+          ...base,
+          "-",
+          "-",
+          "-",
+          "-",
+          0,
+          0,
+          "-",
+          row.catatan ?? "-",
+        ]);
+        continue;
+      }
+
+      for (const item of row.items) {
+        sheet.addRow([
+          ...base,
+          item.code,
+          item.name,
+          item.category,
+          item.unit,
+          item.jumlah,
+          item.jumlahDisetujui,
+          PERMINTAAN_ITEM_STATUS_LABEL[item.status],
+          [row.catatan, item.catatan].filter(Boolean).join(" | ") || "-",
+        ]);
+      }
     }
 
     sheet.addRow([]);
@@ -162,6 +204,7 @@ export async function GET(request: Request) {
       ["Diproses sebagian", report.data.summary.partial],
       ["Disetujui", report.data.summary.approved],
       ["Ditolak", report.data.summary.rejected],
+      ["Dibatalkan", report.data.summary.cancelled],
       ["Total diminta", report.data.summary.totalDiminta],
       ["Total disetujui", report.data.summary.totalDisetujui],
     ];
@@ -216,6 +259,11 @@ export async function GET(request: Request) {
       const row = sheet.addRow([label, value]);
       row.getCell(1).font = { bold: true };
     }
+  }
+
+  if (setting.penandatangan) {
+    sheet.addRow([]);
+    sheet.addRow([setting.jabatan || "Penanggung Jawab", setting.penandatangan]);
   }
 
   // Terapkan format angka ribuan pada kolom numerik yang relevan.
