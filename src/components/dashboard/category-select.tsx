@@ -198,7 +198,7 @@ export function CategorySelect({
     >
       <span
         id={`${baseId}-label`}
-        className="mb-2 block text-sm font-medium text-neutral-800"
+        className="sr-only"
       >
         Kategori
       </span>

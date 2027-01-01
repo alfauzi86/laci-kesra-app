@@ -20,7 +20,6 @@ import {
 } from "@/lib/admin/admin-user-actions";
 import {
   ADMIN_ROLES,
-  ADMIN_ROLE_DESCRIPTION,
   ADMIN_ROLE_LABEL,
   type AdminRoleValue,
 } from "@/lib/auth/roles";
@@ -197,10 +196,6 @@ export function AdminUserManager({
             <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
               Tambah Akun Admin
             </h2>
-            <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
-              Buat akun baru dengan peran tertentu. Hanya Super Admin yang dapat
-              mengelola akun.
-            </p>
           </div>
         </div>
 
@@ -285,10 +280,7 @@ export function AdminUserManager({
               </select>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-neutral-500">
-              {ADMIN_ROLE_DESCRIPTION[role]}
-            </p>
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <button type="submit" disabled={isPending} className={adminBtnPrimary}>
               <IconPlus size={17} stroke={2.2} aria-hidden="true" />
               {isPending ? "Menyimpan..." : "Buat Akun"}
@@ -302,9 +294,6 @@ export function AdminUserManager({
           <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
             Daftar Akun Admin
           </h2>
-          <p className="mt-0.5 text-xs text-neutral-500">
-            Total {users.length} akun terdaftar di database.
-          </p>
         </div>
 
         <div className="overflow-x-auto">
@@ -496,11 +485,6 @@ export function AdminUserManager({
               })}
             </tbody>
           </table>
-        </div>
-
-        <div className="border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-3 text-xs text-neutral-500 sm:px-5">
-          Akun bawaan dari environment (<code>ADMIN_USERNAME</code>) tetap dapat
-          digunakan sebagai Super Admin cadangan.
         </div>
       </section>
     </div>

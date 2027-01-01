@@ -82,10 +82,6 @@ async function AuditContent({ searchParams }: AuditPageProps) {
           <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
             Log Aktivitas
           </h2>
-          <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
-            Catatan jejak audit perubahan data dan keputusan yang dilakukan
-            admin maupun pemohon.
-          </p>
         </div>
       </div>
 

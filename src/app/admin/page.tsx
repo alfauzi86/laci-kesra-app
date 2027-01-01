@@ -5,7 +5,6 @@ import {
   IconAlertTriangle,
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconCategory,
   IconFileCheck,
   IconPackage,
   IconReportAnalytics,
@@ -85,9 +84,6 @@ async function DashboardContent() {
                 <h2 className="text-sm font-bold text-amber-900">
                   Peringatan Stok: {formatNumber(data.lowStockTotal)} barang menipis atau habis
                 </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-amber-800">
-                  Segera lakukan pengadaan atau penyesuaian stok untuk barang berikut.
-                </p>
               </div>
             </div>
             <Link
@@ -184,9 +180,6 @@ async function DashboardContent() {
               <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
                 Permintaan Perlu Diproses
               </h2>
-              <p className="mt-0.5 text-xs text-neutral-500">
-                Permintaan menunggu dan diproses sebagian.
-              </p>
             </div>
             <Link
               href="/admin/permintaan"
@@ -231,9 +224,6 @@ async function DashboardContent() {
               <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
                 Pergerakan Stok Terbaru
               </h2>
-              <p className="mt-0.5 text-xs text-neutral-500">
-                Catatan barang masuk dan keluar terakhir.
-              </p>
             </div>
             <Link
               href="/admin/stok"
@@ -284,29 +274,6 @@ async function DashboardContent() {
           )}
         </section>
       </div>
-
-      <section className={`${adminCardClass} p-4 sm:p-5`}>
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
-          >
-            <IconCategory size={20} stroke={1.9} />
-          </span>
-          <div>
-            <h2 className="text-sm font-bold text-neutral-900">
-              Alur kerja admin
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-              Permintaan baru berstatus menunggu. Setujui seluruh atau sebagian
-              barang; stok berkurang dan tercatat sebagai barang keluar saat
-              persetujuan disimpan. Jika jumlah disetujui lebih kecil dari
-              jumlah diminta, sisa kekurangannya tercatat pada barang tersebut
-              dan permintaan berstatus diproses sebagian.
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

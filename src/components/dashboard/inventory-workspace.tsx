@@ -256,10 +256,6 @@ export function InventoryWorkspace({
                 >
                   Daftar Persediaan
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-                  Cari barang berdasarkan nama atau kode, lalu saring sesuai
-                  kategori.
-                </p>
               </div>
 
               <div
@@ -283,7 +279,7 @@ export function InventoryWorkspace({
             </div>
           </div>
 
-          <div className="sticky top-16 z-30 mt-4 border-b border-neutral-200/80 bg-surface px-4 py-3.5 sm:mt-5 sm:px-5 lg:top-[72px] lg:px-6">
+          <div className="sticky top-16 z-30 mt-1 border-b border-neutral-200/80 bg-surface px-4 py-3.5 sm:mt-2 sm:px-5 lg:top-[72px] lg:px-6">
             <div className="flex flex-col gap-3 md:flex-row md:items-end">
               <form
                 role="search"
@@ -293,7 +289,7 @@ export function InventoryWorkspace({
               >
                 <TextField
                   id="inventory-search"
-                  label="Cari barang"
+                  aria-label="Cari barang"
                   value={searchText}
                   onChange={(value) => setSearchText(value)}
                   onClear={handleSearchClear}

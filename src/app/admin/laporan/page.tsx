@@ -81,10 +81,6 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
             <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
               Laporan Persediaan
             </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 sm:text-sm print:hidden">
-              Pilih jenis laporan dan rentang tanggal, lalu cetak/simpan PDF
-              atau unduh sebagai Excel.
-            </p>
           </div>
         </div>
       </div>
@@ -184,12 +180,6 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
             Unduh Excel
           </a>
           <PrintButton />
-          {query.type === "stok" ? (
-            <p className="text-xs text-neutral-500">
-              Laporan stok menampilkan kondisi saat ini; rentang tanggal tidak
-              memengaruhi data stok.
-            </p>
-          ) : null}
         </div>
       </div>
 

@@ -319,11 +319,6 @@ export function LacakPermintaanCard({
             <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900 sm:text-lg">
               Lacak Permintaan
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-              Masukkan nomor permintaan untuk melihat status keputusan dan
-              rincian barang yang disetujui, serta mengubah atau membatalkan
-              permintaan selama statusnya masih menunggu.
-            </p>
           </div>
         </div>
       </div>
@@ -338,7 +333,7 @@ export function LacakPermintaanCard({
           <div className="min-w-0 flex-1">
             <TextField
               id="lacak-nomor-permintaan"
-              label="Nomor Permintaan"
+              aria-label="Nomor Permintaan"
               value={nomor}
               onChange={(value) => {
                 setNomor(value.toUpperCase());

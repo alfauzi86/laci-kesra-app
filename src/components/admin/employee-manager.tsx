@@ -10,6 +10,7 @@ import {
   IconPower,
   IconTrash,
   IconUserPlus,
+  IconUsers,
 } from "@tabler/icons-react";
 import type { EmployeeRow } from "@/lib/admin/queries/inventory";
 import {
@@ -108,10 +109,18 @@ export function EmployeeManager({ employees }: { employees: EmployeeRow[] }) {
 
   return (
     <>
-      <div className="flex flex-col gap-3 border-b border-neutral-200/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <p className="text-xs leading-relaxed text-neutral-500">
-          Nama pegawai aktif menjadi pilihan pada formulir permintaan barang.
-        </p>
+      <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
+          >
+            <IconUsers size={20} stroke={1.9} />
+          </span>
+          <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+            Manajemen Pegawai
+          </h2>
+        </div>
         <button
           type="button"
           onClick={() => setModal({ mode: "create" })}

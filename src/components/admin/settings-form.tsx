@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { IconCheck, IconDeviceFloppy } from "@tabler/icons-react";
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import type { AppSettingData } from "@/lib/admin/queries/settings";
 import { updateAppSetting } from "@/lib/admin/settings-actions";
 import { useActionToast } from "@/components/providers/use-action-toast";
@@ -65,9 +65,6 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
           className={adminInputClass}
           required
         />
-        <p className="mt-1 text-xs text-neutral-500">
-          Ditampilkan sebagai kop pada laporan dan berkas Excel.
-        </p>
         {fieldErrors.instansi ? (
           <p role="alert" className="mt-1 text-xs font-medium text-red-600">
             {fieldErrors.instansi}
@@ -169,10 +166,6 @@ export function SettingsForm({ initial }: { initial: AppSettingData }) {
           )}
           {isPending ? "Menyimpan..." : "Simpan Pengaturan"}
         </button>
-        <p className="inline-flex items-center gap-1.5 text-xs text-neutral-500">
-          <IconCheck size={14} stroke={2} aria-hidden="true" className="text-green-600" />
-          Perubahan langsung berlaku pada laporan berikutnya.
-        </p>
       </div>
     </form>
   );

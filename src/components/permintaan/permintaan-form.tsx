@@ -347,10 +347,6 @@ export function PermintaanForm({
               <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900 sm:text-lg">
                 Formulir Permintaan Barang
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-                Lengkapi data permintaan, tambahkan barang yang dibutuhkan,
-                lalu simpan.
-              </p>
             </div>
           </div>
         </div>
@@ -398,12 +394,18 @@ export function PermintaanForm({
           <div className="grid gap-4 md:grid-cols-3">
             <TextField
               id="nomor-permintaan"
-              label="Nomor Permintaan"
+              label={
+                <>
+                  Nomor Permintaan
+                  <span className="ml-0.5 text-red-500" aria-hidden="true">
+                    *
+                  </span>
+                </>
+              }
               value={nomor}
               onChange={() => {}}
               readOnly
               showClearButton={false}
-              helperText="Dibuat otomatis oleh sistem dan tidak dapat diubah."
               className="permintaan-readonly"
             />
 
@@ -421,9 +423,6 @@ export function PermintaanForm({
                 className="permintaan-tanggal"
                 required
               />
-              <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
-                Maksimal hari ini ({formatIsoToDisplay(maxTanggal)}, WIB).
-              </p>
               {fieldErrors.tanggal ? (
                 <p
                   role="alert"
@@ -517,10 +516,6 @@ export function PermintaanForm({
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 max-w-xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
-                  Barang yang ditambahkan akan tampil di sini. Jumlah tiap
-                  barang minimal 1 dan tidak boleh melebihi sisa stok.
-                </p>
               </div>
 
               <button
@@ -561,10 +556,6 @@ export function PermintaanForm({
                   <p className="mt-3 text-sm font-semibold text-neutral-800">
                     Belum ada barang yang diminta
                   </p>
-                  <p className="mt-1 max-w-sm text-xs leading-relaxed text-neutral-500">
-                    Klik tombol &ldquo;Tambah Barang&rdquo; untuk memilih
-                    barang dari daftar persediaan.
-                  </p>
                 </div>
               ) : (
                 <PermintaanItemList
@@ -578,12 +569,7 @@ export function PermintaanForm({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:px-6">
-          <p className="text-xs leading-relaxed text-neutral-500">
-            Pastikan data dan jumlah barang sudah benar sebelum mengirim
-            permintaan.
-          </p>
-
+        <div className="flex flex-col gap-3 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-5 lg:px-6">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-end">
             <button
               type="button"

@@ -33,10 +33,6 @@ async function PengaturanContent() {
           <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
             Pengaturan Instansi &amp; Kop Laporan
           </h2>
-          <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-neutral-500 sm:text-sm">
-            Nama instansi, alamat kontak, dan penandatangan yang digunakan pada
-            laporan cetak maupun ekspor Excel dan PDF.
-          </p>
         </div>
       </div>
 

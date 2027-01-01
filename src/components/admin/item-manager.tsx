@@ -178,10 +178,6 @@ export function ItemManager({
             Ekspor Data Master
           </a>
         </div>
-        <p className="text-xs text-neutral-500">
-          Stok hanya berubah melalui transaksi masuk/keluar dan persetujuan
-          permintaan.
-        </p>
       </div>
 
       {items.length === 0 ? (

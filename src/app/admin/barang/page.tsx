@@ -83,10 +83,6 @@ async function BarangContent({ searchParams }: BarangPageProps) {
             <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
               Manajemen Barang
             </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-              Tambah dan ubah data barang, atur kategori, serta catat barang
-              masuk dan keluar.
-            </p>
           </div>
         </div>
       </div>

@@ -74,11 +74,18 @@ export function UnitManager({ units }: { units: AdminUnit[] }) {
 
   return (
     <>
-      <div className="flex flex-col gap-3 border-b border-neutral-200/80 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <p className="text-xs leading-relaxed text-neutral-500">
-          Nama satuan dipakai sebagai pilihan satuan pada barang. Satuan yang
-          masih memiliki barang tidak dapat dihapus.
-        </p>
+      <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-4 sm:px-5">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
+          >
+            <IconRulerMeasure size={20} stroke={1.9} />
+          </span>
+          <h2 className="text-base font-bold tracking-[-0.01em] text-neutral-900">
+            Manajemen Satuan
+          </h2>
+        </div>
         <button
           type="button"
           onClick={() => setModal({ mode: "create" })}

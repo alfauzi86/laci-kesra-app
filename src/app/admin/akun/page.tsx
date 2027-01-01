@@ -24,10 +24,6 @@ async function AkunContent() {
     return (
       <section className={`${adminCardClass} px-5 py-12 text-center`}>
         <h2 className="text-base font-bold text-neutral-900">Akses Dibatasi</h2>
-        <p className="mx-auto mt-1 max-w-md text-sm text-neutral-500">
-          Hanya Super Admin yang dapat mengelola akun admin. Hubungi Super Admin
-          bila Anda memerlukan perubahan akun.
-        </p>
       </section>
     );
   }
