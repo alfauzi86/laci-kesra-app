@@ -1,9 +1,5 @@
 import { cn } from "@/lib/cn";
 
-type DashboardSkeletonProps = {
-  showHero?: boolean;
-};
-
 function SkeletonBlock({ className }: { className?: string }) {
   return (
     <span
@@ -16,21 +12,12 @@ function SkeletonBlock({ className }: { className?: string }) {
   );
 }
 
-export function DashboardSkeleton({ showHero = false }: DashboardSkeletonProps) {
+export function DashboardSkeleton() {
   return (
     <div role="status" aria-live="polite" aria-busy="true">
       <span className="sr-only">Memuat data persediaan…</span>
 
       <div aria-hidden="true">
-        {showHero ? (
-          <div className="mb-5 sm:mb-6 lg:mb-7">
-            <SkeletonBlock className="h-7 w-56 rounded-full" />
-            <SkeletonBlock className="mt-4 h-9 w-72 max-w-full rounded-xl sm:h-10 sm:w-96" />
-            <SkeletonBlock className="mt-3 h-4 w-full max-w-2xl" />
-            <SkeletonBlock className="mt-2 h-4 w-4/5 max-w-xl" />
-          </div>
-        ) : null}
-
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <div
