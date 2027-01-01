@@ -5,6 +5,7 @@ import type {
   PermintaanItemStatus,
   PermintaanStatus,
 } from "@/generated/prisma/enums";
+import { getAdminActor } from "@/lib/auth/credentials";
 import { getAdminSession } from "@/lib/auth/session";
 import { getPrisma } from "@/lib/prisma";
 import { isoToUtcDate, todayIso } from "@/lib/permintaan/date";
@@ -42,7 +43,30 @@ function cleanNote(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed.slice(0, MAX_CATATAN_LENGTH) : null;
 }
 
-async function syncPermintaanStatus(tx: Tx, permintaanId: string) {
+/**
+ * Kunci baris header permintaan agar seluruh keputusan pada satu permintaan
+ * diproses berurutan. Ini mencegah status header/`diputuskanAt` tertimpa
+ * hasil baca yang basi saat dua admin memutuskan barang berbeda bersamaan,
+ * serta mencegah approve/reject bersamaan pada barang yang sama.
+ */
+async function lockPermintaan(tx: Tx, permintaanId: string) {
+  const rows = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT "id"
+    FROM "Permintaan"
+    WHERE "id" = ${permintaanId}
+    FOR UPDATE
+  `;
+
+  if (rows.length === 0) {
+    throw new ActionError("Permintaan tidak ditemukan.");
+  }
+}
+
+async function syncPermintaanStatus(
+  tx: Tx,
+  permintaanId: string,
+  actor: string,
+) {
   const items = await tx.permintaanItem.findMany({
     where: { permintaanId },
     select: { status: true, jumlah: true, jumlahDisetujui: true },
@@ -70,6 +94,7 @@ async function syncPermintaanStatus(tx: Tx, permintaanId: string) {
     data: {
       status,
       diputuskanAt: pending === 0 ? new Date() : null,
+      diputuskanOleh: pending === 0 ? actor : null,
     },
   });
 }
@@ -97,6 +122,7 @@ async function approveItemInTx(
   permintaanItem: ItemWithPermintaan,
   jumlah: number,
   catatan: string | null,
+  actor: string,
 ) {
   if (permintaanItem.status !== "PENDING") {
     throw new ActionError(
@@ -134,6 +160,7 @@ async function approveItemInTx(
       status: "APPROVED",
       jumlahDisetujui: jumlah,
       catatan,
+      diputuskanOleh: actor,
     },
   });
 
@@ -193,7 +220,10 @@ export async function approvePermintaanItem(input: {
 
   try {
     const prisma = getPrisma();
+    const actor = getAdminActor();
     const approvedName = await prisma.$transaction(async (tx) => {
+      await lockPermintaan(tx, permintaanId);
+
       const pItem = await tx.permintaanItem.findUnique({
         where: { id: permintaanItemId },
         select: {
@@ -213,8 +243,8 @@ export async function approvePermintaanItem(input: {
         );
       }
 
-      await approveItemInTx(tx, pItem, jumlah, catatan);
-      await syncPermintaanStatus(tx, permintaanId);
+      await approveItemInTx(tx, pItem, jumlah, catatan, actor);
+      await syncPermintaanStatus(tx, permintaanId, actor);
       return pItem.item.name;
     });
 
@@ -260,8 +290,11 @@ export async function rejectPermintaanItem(input: {
 
   try {
     const prisma = getPrisma();
+    const actor = getAdminActor();
 
     await prisma.$transaction(async (tx) => {
+      await lockPermintaan(tx, permintaanId);
+
       const pItem = await tx.permintaanItem.findUnique({
         where: { id: permintaanItemId },
         select: { id: true, permintaanId: true, status: true },
@@ -285,10 +318,11 @@ export async function rejectPermintaanItem(input: {
           status: "REJECTED",
           jumlahDisetujui: 0,
           catatan,
+          diputuskanOleh: actor,
         },
       });
 
-      await syncPermintaanStatus(tx, permintaanId);
+      await syncPermintaanStatus(tx, permintaanId, actor);
     });
 
     revalidateAdminViews();
@@ -323,8 +357,11 @@ export async function approveAllPermintaanItems(input: {
 
   try {
     const prisma = getPrisma();
+    const actor = getAdminActor();
 
     await prisma.$transaction(async (tx) => {
+      await lockPermintaan(tx, permintaanId);
+
       const permintaan = await tx.permintaan.findUnique({
         where: { id: permintaanId },
         select: {
@@ -354,7 +391,7 @@ export async function approveAllPermintaanItems(input: {
       }
 
       for (const pItem of permintaan.items) {
-        await approveItemInTx(tx, pItem, pItem.jumlah, catatan);
+        await approveItemInTx(tx, pItem, pItem.jumlah, catatan, actor);
       }
 
       await tx.permintaan.update({
@@ -362,7 +399,7 @@ export async function approveAllPermintaanItems(input: {
         data: { catatan: catatan ?? undefined },
       });
 
-      await syncPermintaanStatus(tx, permintaan.id);
+      await syncPermintaanStatus(tx, permintaan.id, actor);
     });
 
     revalidateAdminViews();
@@ -400,14 +437,18 @@ export async function rejectAllPermintaanItems(input: {
 
   try {
     const prisma = getPrisma();
+    const actor = getAdminActor();
 
     await prisma.$transaction(async (tx) => {
+      await lockPermintaan(tx, permintaanId);
+
       const updated = await tx.permintaanItem.updateMany({
         where: { permintaanId, status: "PENDING" },
         data: {
           status: "REJECTED",
           jumlahDisetujui: 0,
           catatan,
+          diputuskanOleh: actor,
         },
       });
 
@@ -422,7 +463,7 @@ export async function rejectAllPermintaanItems(input: {
         });
       }
 
-      await syncPermintaanStatus(tx, permintaanId);
+      await syncPermintaanStatus(tx, permintaanId, actor);
     });
 
     revalidateAdminViews();

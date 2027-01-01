@@ -24,6 +24,8 @@ const CREATE_RATE_LIMIT = 10;
 const CREATE_RATE_WINDOW_MS = 10 * 60 * 1000;
 const TRACK_RATE_LIMIT = 30;
 const TRACK_RATE_WINDOW_MS = 10 * 60 * 1000;
+const PREVIEW_RATE_LIMIT = 120;
+const PREVIEW_RATE_WINDOW_MS = 10 * 60 * 1000;
 
 function isUniqueConstraintError(error: unknown): boolean {
   return (
@@ -31,6 +33,38 @@ function isUniqueConstraintError(error: unknown): boolean {
     error !== null &&
     (error as { code?: unknown }).code === "P2002"
   );
+}
+
+export type PreviewNomorPermintaanResult =
+  | { ok: true; nomor: string }
+  | { ok: false };
+
+/**
+ * Menghitung pratinjau nomor permintaan untuk tanggal tertentu agar nomor
+ * yang tampil di formulir sesuai periode tanggal yang dipilih.
+ */
+export async function previewNomorPermintaan(input: {
+  tanggal: string;
+}): Promise<PreviewNomorPermintaanResult> {
+  const rateLimit = consumeRateLimit(
+    `permintaan:preview:${await getClientIp()}`,
+    PREVIEW_RATE_LIMIT,
+    PREVIEW_RATE_WINDOW_MS,
+  );
+
+  if (!rateLimit.allowed) {
+    return { ok: false };
+  }
+
+  const tanggal =
+    typeof input?.tanggal === "string" ? input.tanggal.trim() : "";
+
+  if (!isValidIsoDate(tanggal) || tanggal > todayIso()) {
+    return { ok: false };
+  }
+
+  const nomor = await getNextNomorPermintaan(tanggal);
+  return { ok: true, nomor };
 }
 
 /**

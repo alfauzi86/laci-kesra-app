@@ -23,9 +23,23 @@ export function parseNomorPermintaan(
     return null;
   }
 
+  const tahun = Number(match[1]);
+  const bulan = Number(match[2]);
+  const urutan = Number(match[3]);
+
+  if (
+    tahun < 1 ||
+    bulan < 1 ||
+    bulan > 12 ||
+    !Number.isSafeInteger(urutan) ||
+    urutan < 1
+  ) {
+    return null;
+  }
+
   return {
     periode: `${match[1]}${match[2]}`,
-    urutan: Number(match[3]),
+    urutan,
   };
 }
 

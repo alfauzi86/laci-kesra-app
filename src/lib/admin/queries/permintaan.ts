@@ -59,6 +59,7 @@ export type PermintaanDetail = {
   namaPegawai: string;
   status: PermintaanStatus;
   catatan: string | null;
+  diputuskanOleh: string | null;
   diputuskanAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -179,6 +180,7 @@ export async function getPermintaanDetail(
       namaPegawai: true,
       status: true,
       catatan: true,
+      diputuskanOleh: true,
       diputuskanAt: true,
       createdAt: true,
       updatedAt: true,

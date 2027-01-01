@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { DatePicker, TextField } from "@idds/react";
 import {
@@ -13,9 +13,13 @@ import {
   IconShoppingCartPlus,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/cn";
-import { createPermintaan } from "@/lib/permintaan/actions";
+import { previewNomorPermintaan, createPermintaan } from "@/lib/permintaan/actions";
 import { useActionToast } from "@/components/providers/use-action-toast";
-import { formatIsoToDisplay, parseDisplayToIso } from "@/lib/permintaan/date";
+import {
+  formatIsoToDisplay,
+  isValidIsoDate,
+  parseDisplayToIso,
+} from "@/lib/permintaan/date";
 import {
   MAX_NAMA_PEGAWAI_LENGTH,
   type CreatePermintaanFieldErrors,
@@ -58,6 +62,40 @@ export function PermintaanForm({
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const nomorRequestRef = useRef(0);
+  const skipInitialNomorPreviewRef = useRef(true);
+
+  // Perbarui pratinjau nomor saat tanggal berubah (mis. memilih periode
+  // bulan sebelumnya atau kembali ke hari ini) tanpa membiarkan respons lama
+  // menimpa respons terbaru. Render awal sudah memakai nomor dari server.
+  useEffect(() => {
+    if (skipInitialNomorPreviewRef.current) {
+      skipInitialNomorPreviewRef.current = false;
+      return;
+    }
+
+    if (!tanggal || !isValidIsoDate(tanggal) || tanggal > maxTanggal) {
+      return;
+    }
+
+    const requestId = nomorRequestRef.current + 1;
+    nomorRequestRef.current = requestId;
+    let cancelled = false;
+
+    void previewNomorPermintaan({ tanggal }).then((result) => {
+      if (cancelled || nomorRequestRef.current !== requestId) {
+        return;
+      }
+
+      if (result.ok) {
+        setNomor(result.nomor);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tanggal, maxTanggal]);
 
   const itemById = useMemo(
     () => new Map(items.map((item) => [item.id, item])),

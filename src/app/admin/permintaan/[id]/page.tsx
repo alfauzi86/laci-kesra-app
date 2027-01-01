@@ -153,6 +153,9 @@ async function DetailContent({ params }: DetailPageProps) {
             {detail.diputuskanAt ? (
               <span>
                 Diputuskan {formatDateTimeId(detail.diputuskanAt)} WIB
+                {detail.diputuskanOleh
+                  ? ` oleh ${detail.diputuskanOleh}`
+                  : ""}
               </span>
             ) : (
               <span>Belum seluruh barang diputuskan</span>

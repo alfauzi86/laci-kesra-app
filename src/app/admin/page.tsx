@@ -233,8 +233,9 @@ async function DashboardContent() {
             <p className="mt-1 text-xs leading-relaxed text-neutral-500 sm:text-sm">
               Permintaan baru berstatus menunggu. Setujui seluruh atau sebagian
               barang; stok berkurang dan tercatat sebagai barang keluar saat
-              persetujuan disimpan. Sisa jumlah yang tidak disetujui ditandai
-              tidak terpenuhi.
+              persetujuan disimpan. Jika jumlah disetujui lebih kecil dari
+              jumlah diminta, sisa kekurangannya tercatat pada barang tersebut
+              dan permintaan berstatus diproses sebagian.
             </p>
           </div>
         </div>

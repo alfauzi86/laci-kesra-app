@@ -30,6 +30,32 @@ function pruneExpired(now: number) {
   }
 }
 
+/**
+ * Pastikan masih ada ruang untuk key baru. Jika setelah pembersihan bucket
+ * kedaluwarsa penyimpanan tetap penuh, eviksi bucket dengan waktu reset
+ * paling awal agar ukuran map selalu terbatas.
+ */
+function ensureCapacity(now: number) {
+  if (store.size < MAX_TRACKED_KEYS) {
+    return;
+  }
+
+  pruneExpired(now);
+
+  if (store.size < MAX_TRACKED_KEYS) {
+    return;
+  }
+
+  const oldest = [...store.entries()].sort(
+    (a, b) => a[1].resetAt - b[1].resetAt,
+  );
+  const excess = store.size - MAX_TRACKED_KEYS + 1;
+
+  for (let index = 0; index < excess && index < oldest.length; index += 1) {
+    store.delete(oldest[index][0]);
+  }
+}
+
 export type RateLimitResult = {
   allowed: boolean;
   remaining: number;
@@ -47,11 +73,10 @@ export function consumeRateLimit(
   windowMs: number,
 ): RateLimitResult {
   const now = Date.now();
-  pruneExpired(now);
-
   const bucket = store.get(key);
 
   if (!bucket || bucket.resetAt <= now) {
+    ensureCapacity(now);
     store.set(key, { count: 1, resetAt: now + windowMs });
     return { allowed: true, remaining: Math.max(0, limit - 1), retryAfterSeconds: 0 };
   }
