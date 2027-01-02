@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { FormEvent } from "react";
-import { Modal, PasswordInput, TextField } from "@idds/react";
-import { IconAlertCircle, IconLogin, IconUser } from "@tabler/icons-react";
+import { Alert, Modal, PasswordInput, TextField } from "@idds/react";
+import { IconLock, IconLogin, IconUser } from "@tabler/icons-react";
 import { loginAdmin } from "@/lib/auth/actions";
 import { useActionToast } from "@/components/providers/use-action-toast";
 import {
@@ -107,80 +107,89 @@ export function AdminLoginDialog({
       onClose={handleClose}
       title="Masuk admin"
       size="sm"
-      paddingBody="20px 24px"
+      paddingBody="24px"
       closeLabel="Tutup dialog masuk admin"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <p className="text-caption text-content-secondary">
-          Khusus administrator LACI KESRA. Masukkan kredensial Anda untuk
-          membuka halaman admin.
-        </p>
+        <div className="flex flex-col items-center text-center">
+          <span className="grid size-12 place-items-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200">
+            <IconLock size={24} stroke={2} aria-hidden="true" />
+          </span>
+          <p className="mt-3 text-caption-small font-semibold uppercase tracking-[0.12em] text-content-guide">
+            LACI KESRA
+          </p>
+        </div>
 
         {errorMessage ? (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-caption text-red-700"
-          >
-            <IconAlertCircle
-              size={20}
-              stroke={1.5}
-              aria-hidden="true"
-              className="mt-0.5 shrink-0 text-red-500"
-            />
-            <p className="leading-relaxed">{errorMessage}</p>
-          </div>
+          <Alert
+            variant="critical"
+            title="Tidak dapat masuk"
+            message={errorMessage}
+          />
         ) : null}
 
-        <TextField
-          ref={usernameRef}
-          id="admin-username"
-          name="username"
-          label="Nama pengguna"
-          value={username}
-          onChange={setUsername}
-          placeholder="Masukkan nama pengguna"
-          autoComplete="username"
-          showClearButton={false}
-          prefixIcon={
-            <IconUser
-              size={20}
-              stroke={1.5}
-              aria-hidden="true"
-              className="text-content-secondary"
-            />
-          }
-          maxLength={120}
-          disabled={isPending}
-          spellCheck={false}
-          required
-        />
+        <div className="flex flex-col gap-3">
+          <TextField
+            ref={usernameRef}
+            id="admin-username"
+            name="username"
+            label="Nama pengguna"
+            value={username}
+            onChange={setUsername}
+            placeholder="Masukkan nama pengguna"
+            autoComplete="username"
+            showClearButton={false}
+            prefixIcon={
+              <IconUser
+                size={20}
+                stroke={1.5}
+                aria-hidden="true"
+                className="text-content-secondary"
+              />
+            }
+            size="lg"
+            maxLength={120}
+            disabled={isPending}
+            spellCheck={false}
+            required
+          />
 
-        <PasswordInput
-          id="admin-password"
-          name="password"
-          label="Kata sandi"
-          value={password}
-          onChange={setPassword}
-          placeholder="Masukkan kata sandi"
-          autoComplete="current-password"
-          maxLength={120}
-          disabled={isPending}
-          required
-        />
+          <PasswordInput
+            id="admin-password"
+            name="password"
+            label="Kata sandi"
+            value={password}
+            onChange={setPassword}
+            placeholder="Masukkan kata sandi"
+            autoComplete="current-password"
+            prefixIcon={
+              <IconLock
+                size={20}
+                stroke={1.5}
+                aria-hidden="true"
+                className="text-content-secondary"
+              />
+            }
+            size="lg"
+            maxLength={120}
+            disabled={isPending}
+            required
+          />
+        </div>
 
-        <div className="mt-1 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-1 flex items-center gap-2">
           <button
             type="button"
             onClick={handleClose}
             disabled={isPending}
-            className={`${buttonSecondaryClass} h-11 px-5`}
+            className={`${buttonSecondaryClass} h-11 flex-1 px-4`}
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isPending}
-            className={`${buttonPrimaryClass} h-11 px-5`}
+            className={`${buttonPrimaryClass} h-11 flex-1 px-4`}
           >
             {isPending ? (
               <span
@@ -188,7 +197,7 @@ export function AdminLoginDialog({
                 className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
               />
             ) : (
-              <IconLogin size={20} stroke={1.5} aria-hidden="true" />
+              <IconLogin size={16} stroke={1.25} aria-hidden="true" />
             )}
             {isPending ? "Memeriksa..." : "Masuk"}
           </button>
