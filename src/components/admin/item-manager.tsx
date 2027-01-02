@@ -139,22 +139,23 @@ export function ItemManager({
 
   return (
     <>
-      <div className="flex flex-col gap-3 border-b border-stroke-primary px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="flex flex-wrap gap-2">
+      <div className="border-b border-stroke-primary px-4 py-3.5 sm:px-5">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           {!readOnly ? (
             <>
               <button
                 type="button"
                 onClick={() => setModal({ kind: "item", item: null })}
-                className={adminBtnPrimary}
+                className={`${adminBtnPrimary} w-full`}
+                aria-label="Tambah barang"
               >
                 <IconPlus size={16} stroke={1.25} aria-hidden="true" />
-                Tambah barang
+                Tambah Item
               </button>
               <button
                 type="button"
                 onClick={() => setModal({ kind: "movement", type: "IN" })}
-                className={adminBtnSecondary}
+                className={`${adminBtnSecondary} w-full`}
               >
                 <IconArrowDownLeft size={16} stroke={1.25} aria-hidden="true" className="text-green-600" />
                 Barang masuk
@@ -162,7 +163,7 @@ export function ItemManager({
               <button
                 type="button"
                 onClick={() => setModal({ kind: "movement", type: "OUT" })}
-                className={adminBtnSecondary}
+                className={`${adminBtnSecondary} w-full`}
               >
                 <IconArrowUpRight size={16} stroke={1.25} aria-hidden="true" className="text-blue-600" />
                 Barang keluar
@@ -170,7 +171,7 @@ export function ItemManager({
               <button
                 type="button"
                 onClick={() => setModal({ kind: "import" })}
-                className={adminBtnSecondary}
+                className={`${adminBtnSecondary} w-full`}
               >
                 <IconUpload size={16} stroke={1.25} aria-hidden="true" className="text-green-600" />
                 Impor barang
@@ -179,11 +180,13 @@ export function ItemManager({
           ) : null}
           <a
             href="/api/admin/master/export"
-            className={adminBtnSecondary}
+            className={`${adminBtnSecondary} w-full`}
             download
+            aria-label="Ekspor data master"
+            title="Ekspor data master"
           >
             <IconFileSpreadsheet size={16} stroke={1.25} aria-hidden="true" className="text-green-600" />
-            Ekspor data master
+            Ekspor data
           </a>
         </div>
       </div>
