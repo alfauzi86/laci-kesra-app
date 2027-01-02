@@ -375,7 +375,7 @@ export function InventoryWorkspace({
                         </th>
                         <th
                           scope="col"
-                          className="w-[136px] px-3 py-3 font-medium lg:w-[156px]"
+                          className="w-[136px] px-3 py-3 text-right font-medium lg:w-[156px]"
                         >
                           Persediaan
                         </th>
@@ -397,7 +397,7 @@ export function InventoryWorkspace({
                         return (
                           <tr
                             key={item.id}
-                            className="border-b border-stroke-primary transition-colors duration-150 last:border-b-0 hover:bg-blue-50/30"
+                            className="border-b border-stroke-primary transition-colors duration-150 last:border-b-0 hover:bg-background-secondary"
                           >
                             <td className="whitespace-nowrap py-4 pl-5 pr-3 align-middle lg:pl-6">
                               <span className="inline-flex items-center rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 text-xs font-medium tabular-nums text-content-secondary">
@@ -418,8 +418,8 @@ export function InventoryWorkspace({
                                 {item.category.name}
                               </p>
                             </td>
-                            <td className="px-3 py-4 align-middle">
-                              <span className="inline-flex items-baseline gap-1.5">
+                            <td className="px-3 py-4 text-right align-middle">
+                              <span className="inline-flex items-baseline justify-end gap-1.5">
                                 <span
                                   className={cn(
                                     "text-base font-semibold tabular-nums",

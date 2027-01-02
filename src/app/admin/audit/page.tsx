@@ -76,7 +76,7 @@ async function AuditContent({ searchParams }: AuditPageProps) {
           aria-hidden="true"
           className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
         >
-          <IconHistory size={20} stroke={1.9} />
+          <IconHistory size={20} stroke={1.5} />
         </span>
         <div>
           <h2 className="text-base font-bold text-content-primary">
@@ -131,7 +131,7 @@ async function AuditContent({ searchParams }: AuditPageProps) {
           </div>
           <div className="flex gap-2">
             <button type="submit" className={adminBtnPrimary}>
-              <IconSearch size={16} stroke={2} aria-hidden="true" />
+              <IconSearch size={16} stroke={1.25} aria-hidden="true" />
               Filter
             </button>
             {q || actor || action ? (
@@ -170,7 +170,7 @@ async function AuditContent({ searchParams }: AuditPageProps) {
               </thead>
               <tbody>
                 {data.rows.map((row) => (
-                  <tr key={row.id} className="transition-colors hover:bg-blue-50/30">
+                  <tr key={row.id} className="transition-colors hover:bg-background-secondary">
                     <td className={`${adminTdClass} whitespace-nowrap text-xs text-content-secondary`}>
                       {formatDateTimeId(row.createdAt)}
                     </td>

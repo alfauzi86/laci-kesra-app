@@ -217,14 +217,14 @@ async function StokContent({ searchParams }: StokPageProps) {
                   <th scope="col" className={adminThClass}>Tanggal</th>
                   <th scope="col" className={adminThClass}>Jenis</th>
                   <th scope="col" className={adminThClass}>Barang</th>
-                  <th scope="col" className={adminThClass}>Jumlah</th>
-                  <th scope="col" className={adminThClass}>Stok</th>
+                  <th scope="col" className={`${adminThClass} text-right`}>Jumlah</th>
+                  <th scope="col" className={`${adminThClass} text-right`}>Stok</th>
                   <th scope="col" className={adminThClass}>Keterangan</th>
                 </tr>
               </thead>
               <tbody>
                 {data.rows.map((row) => (
-                  <tr key={row.id} className="transition-colors hover:bg-blue-50/30">
+                  <tr key={row.id} className="transition-colors hover:bg-background-secondary">
                     <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>
                       {formatDateId(row.date)}
                     </td>
@@ -243,12 +243,12 @@ async function StokContent({ searchParams }: StokPageProps) {
                       </p>
                     </td>
                     <td
-                      className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums ${
+                      className={`${adminTdClass} whitespace-nowrap text-right font-semibold tabular-nums ${
                         row.type === "IN"
                           ? "text-green-700"
                           : row.type === "OUT"
                             ? "text-blue-700"
-                            : "text-amber-700"
+                            : "text-yellow-700"
                       }`}
                     >
                       {row.type === "IN" ||
@@ -260,7 +260,7 @@ async function StokContent({ searchParams }: StokPageProps) {
                         {row.item.unit}
                       </span>
                     </td>
-                    <td className={`${adminTdClass} whitespace-nowrap text-xs text-content-secondary tabular-nums`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-right text-xs text-content-secondary tabular-nums`}>
                       {formatNumber(row.stockBefore)} &rarr;{" "}
                       <span className="font-semibold text-content-primary">
                         {formatNumber(row.stockAfter)}
@@ -269,7 +269,7 @@ async function StokContent({ searchParams }: StokPageProps) {
                     <td className={`${adminTdClass} max-w-[260px] text-xs leading-relaxed text-content-secondary`}>
                       <p>{row.note ?? "-"}</p>
                       {row.type === "ADJUSTMENT" && row.reason && row.reason !== row.note ? (
-                        <p className="mt-1 text-amber-700">Alasan: {row.reason}</p>
+                        <p className="mt-1 text-yellow-700">Alasan: {row.reason}</p>
                       ) : null}
                       {row.reference ? (
                         <p className="mt-1">

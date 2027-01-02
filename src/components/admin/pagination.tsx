@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { focusRingClass } from "@/components/ui/button-styles";
 
 type AdminPaginationProps = {
   basePath: string;
@@ -58,13 +59,13 @@ export function AdminPagination({
             href={buildHref(basePath, params, Math.max(1, page - 1))}
             disabled={page <= 1}
             label="Sebelumnya"
-            icon={<IconChevronLeft size={16} stroke={2} aria-hidden="true" />}
+            icon={<IconChevronLeft size={16} stroke={1.25} aria-hidden="true" />}
           />
           <PageLink
             href={buildHref(basePath, params, Math.min(totalPages, page + 1))}
             disabled={page >= totalPages}
             label="Berikutnya"
-            icon={<IconChevronRight size={16} stroke={2} aria-hidden="true" />}
+            icon={<IconChevronRight size={16} stroke={1.25} aria-hidden="true" />}
             iconAfter
           />
         </div>
@@ -86,8 +87,7 @@ function PageLink({
   icon: React.ReactNode;
   iconAfter?: boolean;
 }) {
-  const className =
-    "inline-flex h-9 items-center gap-1.5 rounded-lg border border-stroke-primary bg-surface px-3 text-xs font-semibold text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary";
+  const className = `inline-flex h-9 items-center gap-1.5 rounded-lg border border-stroke-primary bg-surface px-3 text-caption font-medium text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary ${focusRingClass}`;
 
   if (disabled) {
     return (

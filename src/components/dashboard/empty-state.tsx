@@ -23,13 +23,13 @@ export function EmptyState({
   if (!hasAnyItems) {
     return (
       <div className="flex flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-16">
-        <span className="grid size-14 place-items-center rounded-xl bg-background-tertiary text-content-secondary">
+        <span className="grid size-16 place-items-center rounded-xl bg-background-tertiary text-content-secondary">
           <IconDatabaseOff size={32} stroke={2} aria-hidden="true" />
         </span>
-        <h3 className="mt-4 text-lg font-semibold text-content-primary">
+        <h3 className="mt-4 text-heading-5 font-semibold text-content-primary">
           Belum ada data persediaan
         </h3>
-        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-content-secondary">
+        <p className="mt-1.5 max-w-md text-body-small text-content-secondary">
           Data barang persediaan belum tersedia. Silakan hubungi administrator
           untuk melengkapi data inventaris.
         </p>
@@ -53,13 +53,13 @@ export function EmptyState({
 
   return (
     <div className="flex flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-16">
-      <span className="grid size-14 place-items-center rounded-xl bg-blue-100 text-blue-600">
+      <span className="grid size-16 place-items-center rounded-xl bg-blue-100 text-blue-600">
         <IconSearchOff size={32} stroke={2} aria-hidden="true" />
       </span>
-      <h3 className="mt-4 text-lg font-semibold text-content-primary">
+      <h3 className="mt-4 text-heading-5 font-semibold text-content-primary">
         Barang tidak ditemukan
       </h3>
-      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-content-secondary">
+      <p className="mt-1.5 max-w-md text-body-small text-content-secondary">
         {description}
       </p>
       <Button type="button" hierarchy="secondary" onClick={onReset} className="mt-5" prefixIcon={<IconRefresh size={16} stroke={1.25} aria-hidden="true" />}>

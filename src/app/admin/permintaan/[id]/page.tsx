@@ -79,7 +79,7 @@ async function DetailContent({ params }: DetailPageProps) {
           href="/admin/permintaan"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-content-secondary transition-colors hover:text-blue-700"
         >
-          <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
+          <IconArrowLeft size={16} stroke={1.25} aria-hidden="true" />
           Kembali ke daftar permintaan
         </Link>
       </div>
@@ -93,7 +93,7 @@ async function DetailContent({ params }: DetailPageProps) {
                   aria-hidden="true"
                   className="grid size-9 place-items-center rounded-xl bg-blue-50 text-blue-600"
                 >
-                  <IconFileCheck size={19} stroke={1.9} />
+                  <IconFileCheck size={20} stroke={1.5} />
                 </span>
                 <p className="tabular-nums text-sm font-bold text-content-primary">
                   {detail.nomor}
@@ -105,11 +105,11 @@ async function DetailContent({ params }: DetailPageProps) {
               </h2>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-content-secondary sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
-                  <IconUser size={15} stroke={1.9} aria-hidden="true" />
+                  <IconUser size={16} stroke={1.25} aria-hidden="true" />
                   {detail.namaPegawai}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <IconClockHour4 size={15} stroke={1.9} aria-hidden="true" />
+                  <IconClockHour4 size={16} stroke={1.25} aria-hidden="true" />
                   Diajukan {formatDateId(detail.tanggal)} &middot;{" "}
                   {formatDateTimeId(detail.createdAt)} WIB
                 </span>
@@ -135,9 +135,9 @@ async function DetailContent({ params }: DetailPageProps) {
                   {formatNumber(approvedCount)}
                 </dd>
               </div>
-              <div className="rounded-xl bg-amber-50 px-3.5 py-2.5">
-                <dt className="text-xs font-medium text-amber-700">Menunggu</dt>
-                <dd className="mt-0.5 text-lg font-bold text-amber-800 tabular-nums">
+              <div className="rounded-xl bg-yellow-50 px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-yellow-700">Menunggu</dt>
+                <dd className="mt-0.5 text-lg font-bold text-yellow-800 tabular-nums">
                   {formatNumber(pendingCount)}
                 </dd>
               </div>

@@ -20,9 +20,9 @@ export function MobileBottomNav() {
           const active = isNavActive(pathname, item.href);
           const Icon = item.icon;
           const itemClassName = cn(
-            "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium leading-none transition-colors focus-visible:bg-blue-50 focus-visible:outline-none",
+            "relative flex min-h-[58px] flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
             active
-              ? "text-blue-700"
+              ? "text-content-guide"
               : "text-content-secondary active:bg-background-tertiary",
           );
           const content = (
@@ -30,7 +30,7 @@ export function MobileBottomNav() {
               {active ? (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 h-[3px] w-9 rounded-b-full bg-blue-500"
+                  className="absolute top-0 h-[3px] w-9 rounded-b-full bg-action"
                 />
               ) : null}
               <span
@@ -39,7 +39,7 @@ export function MobileBottomNav() {
                   active && "bg-blue-100",
                 )}
               >
-                <Icon size={21} stroke={2} aria-hidden="true" />
+                <Icon size={24} stroke={2} aria-hidden="true" />
               </span>
               <span>{item.label}</span>
             </>

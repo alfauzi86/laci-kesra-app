@@ -39,7 +39,7 @@ async function DashboardContent() {
       value: data.pendingCount,
       detail: `${data.partialCount} permintaan diproses sebagian`,
       icon: IconFileCheck,
-      iconClass: "bg-amber-50 text-amber-600",
+      iconClass: "bg-yellow-50 text-yellow-600",
     },
     {
       label: "Stok menipis / habis",
@@ -70,27 +70,27 @@ async function DashboardContent() {
         <section
           role="status"
           aria-label="Peringatan stok menipis dan habis"
-          className="rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-4 sm:px-5"
+          className="rounded-xl border border-yellow-200 bg-yellow-50/90 px-4 py-4 sm:px-5"
         >
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-2.5">
               <IconAlertTriangle
                 size={20}
-                stroke={2}
+                stroke={1.5}
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-amber-600"
+                className="mt-0.5 shrink-0 text-yellow-600"
               />
               <div>
-                <h2 className="text-sm font-bold text-amber-900">
+                <h2 className="text-sm font-bold text-yellow-900">
                   Peringatan Stok: {formatNumber(data.lowStockTotal)} barang menipis atau habis
                 </h2>
               </div>
             </div>
             <Link
               href="/admin/stok"
-              className="shrink-0 text-xs font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950"
+              className="shrink-0 text-xs font-semibold text-yellow-900 underline underline-offset-2 hover:text-yellow-900"
             >
-              Kelola Stok
+              Kelola stok
             </Link>
           </div>
 
@@ -99,7 +99,7 @@ async function DashboardContent() {
               <li key={item.id}>
                 <Link
                   href={`/admin/stok?item=${item.id}`}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-amber-200/70 bg-surface/80 px-3 py-2 text-xs transition-colors hover:border-amber-300 hover:bg-surface"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-yellow-200/70 bg-surface/80 px-3 py-2 text-xs transition-colors hover:border-yellow-300 hover:bg-surface"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-content-primary">
@@ -113,7 +113,7 @@ async function DashboardContent() {
                     className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
                       item.stock <= 0
                         ? "bg-red-100 text-red-700"
-                        : "bg-amber-100 text-amber-800"
+                        : "bg-yellow-100 text-yellow-800"
                     }`}
                   >
                     {formatNumber(item.stock)} / min {formatNumber(item.minimumStock)} {item.unit}
@@ -123,7 +123,7 @@ async function DashboardContent() {
             ))}
           </ul>
           {data.lowStockTotal > data.lowStockItems.length ? (
-            <p className="mt-2 text-xs text-amber-800">
+            <p className="mt-2 text-xs text-yellow-800">
               dan {formatNumber(data.lowStockTotal - data.lowStockItems.length)} barang lainnya.
             </p>
           ) : null}
@@ -132,16 +132,16 @@ async function DashboardContent() {
 
       <div className="flex flex-wrap gap-2.5">
         <Link href="/admin/permintaan" className={adminBtnPrimary}>
-          <IconFileCheck size={17} stroke={2} aria-hidden="true" />
-          Proses Permintaan
+          <IconFileCheck size={16} stroke={1.25} aria-hidden="true" />
+          Proses permintaan
         </Link>
         <Link href="/admin/stok" className={adminBtnSecondary}>
-          <IconPackage size={17} stroke={2} aria-hidden="true" />
-          Catat Stok
+          <IconPackage size={16} stroke={1.25} aria-hidden="true" />
+          Catat stok
         </Link>
         <Link href="/admin/laporan" className={adminBtnSecondary}>
-          <IconReportAnalytics size={17} stroke={2} aria-hidden="true" />
-          Buat Laporan
+          <IconReportAnalytics size={16} stroke={1.25} aria-hidden="true" />
+          Buat laporan
         </Link>
       </div>
 
@@ -162,7 +162,7 @@ async function DashboardContent() {
                   aria-hidden="true"
                   className={`grid size-10 shrink-0 place-items-center rounded-xl ${card.iconClass}`}
                 >
-                  <IconComponent size={20} stroke={1.9} />
+                  <IconComponent size={20} stroke={1.5} />
                 </span>
               </div>
               <p className="mt-2.5 text-xs leading-relaxed text-content-secondary">
@@ -199,7 +199,7 @@ async function DashboardContent() {
                 <li key={item.id}>
                   <Link
                     href={`/admin/permintaan/${item.id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-blue-50/40 sm:px-5"
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-background-secondary sm:px-5"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-content-primary">
@@ -261,9 +261,9 @@ async function DashboardContent() {
                     <MovementTypeBadge type={movement.type} />
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-content-secondary tabular-nums">
                       {movement.type === "IN" ? (
-                        <IconArrowDownLeft size={14} stroke={2.2} aria-hidden="true" className="text-green-600" />
+                        <IconArrowDownLeft size={14} stroke={1.25} aria-hidden="true" className="text-green-600" />
                       ) : (
-                        <IconArrowUpRight size={14} stroke={2.2} aria-hidden="true" className="text-blue-600" />
+                        <IconArrowUpRight size={14} stroke={1.25} aria-hidden="true" className="text-blue-600" />
                       )}
                       {formatNumber(movement.quantity)} {movement.item.unit}
                     </span>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { IconArrowLeft, IconClockHour4, IconFilePlus, IconSettings } from "@tabler/icons-react";
+import { buttonPrimaryClass } from "@/components/ui/button-styles";
 
 type PlaceholderPageProps = {
   eyebrow: string;
@@ -38,10 +39,10 @@ export function PlaceholderPage({
             <span aria-hidden="true" className="size-1.5 rounded-full bg-blue-500" />
             {eyebrow}
           </p>
-          <h1 className="mt-3.5 text-2xl font-bold leading-tight text-content-primary sm:text-3xl">
+          <h1 className="mt-3.5 text-heading-4 font-semibold text-content-primary sm:text-heading-3">
             {title}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-content-secondary sm:text-base">
+          <p className="mt-2 max-w-2xl text-body-small text-content-secondary">
             {description}
           </p>
         </div>
@@ -50,7 +51,7 @@ export function PlaceholderPage({
 
       <section className="rounded-xl border border-stroke-primary bg-surface">
         <div className="mx-auto flex max-w-2xl flex-col items-center px-5 py-12 text-center sm:px-8 sm:py-16 lg:py-20">
-          <span className="grid size-16 place-items-center rounded-xl bg-blue-500 text-white">
+          <span className="grid size-16 place-items-center rounded-xl bg-action text-action-fg">
             <Icon size={32} stroke={2} aria-hidden="true" />
           </span>
 
@@ -59,10 +60,10 @@ export function PlaceholderPage({
             Segera hadir
           </span>
 
-          <h2 className="mt-4 text-xl font-bold text-content-primary sm:text-2xl">
+          <h2 className="mt-4 text-heading-5 font-semibold text-content-primary">
             {featureName}
           </h2>
-          <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-content-secondary sm:text-base">
+          <p className="mt-2.5 max-w-lg text-body-small text-content-secondary">
             {featureDescription}
           </p>
 
@@ -80,10 +81,10 @@ export function PlaceholderPage({
 
           <Link
             href="/"
-            className="mt-7 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:hover:bg-blue-400"
+            className={`${buttonPrimaryClass} mt-7 h-10 px-4`}
           >
             <IconArrowLeft size={16} stroke={1.25} aria-hidden="true" />
-            Kembali ke Dashboard
+            Kembali ke dashboard
           </Link>
         </div>
       </section>

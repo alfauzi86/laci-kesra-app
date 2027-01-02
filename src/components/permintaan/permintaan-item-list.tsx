@@ -19,7 +19,7 @@ type PermintaanItemListProps = {
 };
 
 const stepperButtonClassName =
-  "grid size-9 shrink-0 place-items-center text-content-secondary transition-colors hover:bg-background-secondary hover:text-content-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:text-content-tertiary disabled:hover:bg-transparent";
+  "grid size-9 shrink-0 place-items-center text-content-secondary transition-colors hover:bg-background-secondary hover:text-content-primary focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:text-content-tertiary disabled:hover:bg-transparent";
 
 function JumlahStepper({
   item,
@@ -74,7 +74,7 @@ function JumlahStepper({
         aria-label={`Kurangi jumlah ${item.name}`}
         className={stepperButtonClassName}
       >
-        <IconMinus size={15} stroke={2.2} aria-hidden="true" />
+        <IconMinus size={16} stroke={1.25} aria-hidden="true" />
       </button>
 
       <input
@@ -109,7 +109,7 @@ function JumlahStepper({
             commit(inputValue);
           }
         }}
-        className="h-9 w-12 border-x border-stroke-primary bg-transparent text-center text-sm font-semibold tabular-nums text-content-primary outline-none focus:bg-blue-50/50 disabled:opacity-60"
+        className="h-9 w-12 border-x border-stroke-primary bg-transparent text-center text-sm font-semibold tabular-nums text-content-primary focus-visible:bg-blue-50/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       />
 
       <button
@@ -127,7 +127,7 @@ function JumlahStepper({
         }
         className={stepperButtonClassName}
       >
-        <IconPlus size={15} stroke={2.2} aria-hidden="true" />
+        <IconPlus size={16} stroke={1.25} aria-hidden="true" />
       </button>
     </div>
   );
@@ -189,9 +189,9 @@ export function PermintaanItemList({
                   onClick={() => onRemove(item.id)}
                   disabled={disabled}
                   aria-label={`Hapus ${item.name} dari daftar permintaan`}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-stroke-primary bg-surface text-content-secondary transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-stroke-primary bg-surface text-content-secondary transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <IconTrash size={16} stroke={1.95} aria-hidden="true" />
+                  <IconTrash size={16} stroke={1.25} aria-hidden="true" />
                 </button>
               </div>
             </div>

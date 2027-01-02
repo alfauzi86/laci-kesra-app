@@ -97,7 +97,7 @@ async function PermintaanListContent({
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? "bg-blue-500 text-white"
+                    ? "bg-action text-action-fg"
                     : "bg-background-tertiary text-content-secondary hover:bg-background-tertiary hover:text-content-primary"
                 }`}
               >
@@ -129,8 +129,8 @@ async function PermintaanListContent({
               </label>
               <div className="relative">
                 <IconSearch
-                  size={17}
-                  stroke={1.9}
+                  size={16}
+                  stroke={1.25}
                   aria-hidden="true"
                   className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-content-tertiary"
                 />
@@ -186,7 +186,7 @@ async function PermintaanListContent({
                 </thead>
                 <tbody>
                   {data.rows.map((row) => (
-                    <tr key={row.id} className="transition-colors hover:bg-blue-50/30">
+                    <tr key={row.id} className="transition-colors hover:bg-background-secondary">
                       <td className={adminTdClass}>
                         <span className="tabular-nums text-xs font-semibold text-content-primary">
                           {row.nomor}
@@ -218,9 +218,9 @@ async function PermintaanListContent({
                       <td className={`${adminTdClass} text-right`}>
                         <Link
                           href={`/admin/permintaan/${row.id}`}
-                          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+                          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
-                          <IconEye size={15} stroke={2} aria-hidden="true" />
+                          <IconEye size={16} stroke={1.25} aria-hidden="true" />
                           Lihat
                         </Link>
                       </td>

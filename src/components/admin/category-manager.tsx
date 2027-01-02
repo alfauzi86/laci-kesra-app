@@ -20,6 +20,8 @@ import { useActionToast } from "@/components/providers/use-action-toast";
 import {
   adminBtnPrimary,
   adminBtnSecondary,
+  adminBtnSmall,
+  adminBtnSmallDanger,
   adminInputClass,
   adminLabelClass,
   adminTableClass,
@@ -88,7 +90,7 @@ export function CategoryManager({
             aria-hidden="true"
             className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
           >
-            <IconCategory size={20} stroke={1.9} />
+            <IconCategory size={20} stroke={1.5} />
           </span>
           <h2 className="text-base font-bold text-content-primary">
             Manajemen Kategori
@@ -100,8 +102,8 @@ export function CategoryManager({
             onClick={() => setModal({ mode: "create" })}
             className={adminBtnPrimary}
           >
-            <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-            Tambah Kategori
+            <IconPlus size={16} stroke={1.25} aria-hidden="true" />
+            Tambah kategori
           </button>
         ) : null}
       </div>
@@ -136,7 +138,7 @@ export function CategoryManager({
                 const rowBusy = isPending && pendingRowId === category.id;
 
                 return (
-                  <tr key={category.id} className="transition-colors hover:bg-blue-50/30">
+                  <tr key={category.id} className="transition-colors hover:bg-background-secondary">
                     <td className={`${adminTdClass} font-semibold text-content-primary`}>
                       {category.name}
                     </td>
@@ -145,7 +147,7 @@ export function CategoryManager({
                     </td>
                     <td className={`${adminTdClass} text-content-secondary`}>
                       {category.itemCount} barang
-                      <span className="ml-1 text-xs text-content-tertiary">
+                      <span className="ml-1 text-xs text-content-secondary">
                         ({category.activeItemCount} aktif)
                       </span>
                     </td>
@@ -156,18 +158,18 @@ export function CategoryManager({
                             type="button"
                             onClick={() => setModal({ mode: "edit", category })}
                             disabled={isPending}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                            className={adminBtnSmall}
                           >
-                            <IconEdit size={14} stroke={2} aria-hidden="true" />
+                            <IconEdit size={14} stroke={1.25} aria-hidden="true" />
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(category)}
                             disabled={isPending}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+                            className={adminBtnSmallDanger}
                           >
-                            <IconTrash size={14} stroke={2} aria-hidden="true" />
+                            <IconTrash size={14} stroke={1.25} aria-hidden="true" />
                             {rowBusy ? "Proses..." : "Hapus"}
                           </button>
                         </div>
@@ -247,7 +249,7 @@ function CategoryFormModal({
     <Modal
       open
       onClose={handleClose}
-      title={editing ? "Edit Kategori" : "Tambah Kategori"}
+      title={editing ? "Edit kategori" : "Tambah kategori"}
       size="sm"
       paddingBody="20px 24px"
       closeLabel="Tutup formulir kategori"
@@ -258,7 +260,7 @@ function CategoryFormModal({
             role="alert"
             className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
           >
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
+            <IconAlertCircle size={20} stroke={1.5} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
             <p>{errorMessage}</p>
           </div>
         ) : null}
@@ -306,8 +308,8 @@ function CategoryFormModal({
               </>
             ) : (
               <>
-                <IconCategory size={17} stroke={2} aria-hidden="true" />
-                {editing ? "Simpan Perubahan" : "Tambah Kategori"}
+                <IconCategory size={16} stroke={1.25} aria-hidden="true" />
+                {editing ? "Simpan perubahan" : "Tambah kategori"}
               </>
             )}
           </button>

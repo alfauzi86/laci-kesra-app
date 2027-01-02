@@ -45,6 +45,11 @@ import {
 } from "@/lib/permintaan/types";
 import { ItemPickerDialog } from "./item-picker-dialog";
 import { PermintaanItemList } from "./permintaan-item-list";
+import {
+  buttonDangerOutlineClass,
+  buttonPrimaryClass,
+  buttonSecondaryClass,
+} from "@/components/ui/button-styles";
 
 type DraftItem = { itemId: string; jumlah: number };
 
@@ -335,11 +340,11 @@ export function LacakPermintaanCard({
             aria-hidden="true"
             className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
           >
-            <IconFileSearch size={20} stroke={1.9} />
+            <IconFileSearch size={20} stroke={1.5} />
           </span>
           <div>
-            <h2 className="text-base font-bold text-content-primary sm:text-lg">
-              Lacak Permintaan
+            <h2 className="text-heading-5 font-semibold text-content-primary">
+              Lacak permintaan
             </h2>
           </div>
         </div>
@@ -355,7 +360,7 @@ export function LacakPermintaanCard({
           <div className="min-w-0 flex-1">
             <TextField
               id="lacak-nomor-permintaan"
-              aria-label="Nomor Permintaan"
+              aria-label="Nomor permintaan"
               value={nomor}
               onChange={(value) => {
                 setNomor(value.toUpperCase());
@@ -374,8 +379,8 @@ export function LacakPermintaanCard({
               }}
               prefixIcon={
                 <IconSearch
-                  size={18}
-                  stroke={1.9}
+                  size={20}
+                  stroke={1.5}
                   aria-hidden="true"
                   className="text-content-secondary"
                 />
@@ -386,7 +391,7 @@ export function LacakPermintaanCard({
           <div className="w-full sm:w-44">
             <TextField
               id="lacak-kode-akses"
-              aria-label="Kode Akses"
+              aria-label="Kode akses"
               value={kodeAkses}
               onChange={(value) => {
                 setKodeAkses(value.toUpperCase());
@@ -394,7 +399,7 @@ export function LacakPermintaanCard({
                   setErrorMessage(null);
                 }
               }}
-              placeholder="Kode Akses"
+              placeholder="Kode akses"
               maxLength={12}
               autoComplete="off"
               spellCheck={false}
@@ -409,7 +414,7 @@ export function LacakPermintaanCard({
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${buttonPrimaryClass} h-11 px-5`}
           >
             {isPending ? (
               <span
@@ -417,7 +422,7 @@ export function LacakPermintaanCard({
                 className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
               />
             ) : (
-              <IconSearch size={17} stroke={2} aria-hidden="true" />
+              <IconSearch size={16} stroke={1.25} aria-hidden="true" />
             )}
             {isPending ? "Mencari..." : "Lacak"}
           </button>
@@ -432,8 +437,8 @@ export function LacakPermintaanCard({
             className="mt-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
           >
             <IconAlertCircle
-              size={18}
-              stroke={2}
+              size={20}
+              stroke={1.5}
               aria-hidden="true"
               className="mt-0.5 shrink-0 text-red-500"
             />
@@ -448,8 +453,8 @@ export function LacakPermintaanCard({
             className="mt-4 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-800"
           >
             <IconCheck
-              size={18}
-              stroke={2}
+              size={20}
+              stroke={1.5}
               aria-hidden="true"
               className="mt-0.5 shrink-0 text-green-600"
             />
@@ -464,8 +469,8 @@ export function LacakPermintaanCard({
             className="mt-4 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-800"
           >
             <IconCheck
-              size={18}
-              stroke={2}
+              size={20}
+              stroke={1.5}
               aria-hidden="true"
               className="mt-0.5 shrink-0 text-green-600"
             />
@@ -480,8 +485,8 @@ export function LacakPermintaanCard({
             className="mt-5 space-y-4 rounded-xl border border-blue-200 bg-blue-50/40 p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-content-primary">
-                Ubah Permintaan {data.nomor}
+              <h3 className="text-body-small font-semibold text-content-primary">
+                Ubah permintaan {data.nomor}
               </h3>
               <button
                 type="button"
@@ -493,7 +498,7 @@ export function LacakPermintaanCard({
                 disabled={isSaving}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-content-secondary hover:text-content-primary"
               >
-                <IconX size={14} stroke={2} aria-hidden="true" />
+                <IconX size={14} stroke={1.25} aria-hidden="true" />
                 Tutup
               </button>
             </div>
@@ -504,8 +509,8 @@ export function LacakPermintaanCard({
                 className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
               >
                 <IconAlertCircle
-                  size={15}
-                  stroke={2}
+                  size={16}
+                  stroke={1.25}
                   aria-hidden="true"
                   className="mt-0.5 shrink-0"
                 />
@@ -519,7 +524,7 @@ export function LacakPermintaanCard({
                   htmlFor="lacak-edit-tanggal"
                   className="mb-1.5 block text-xs font-semibold text-content-secondary"
                 >
-                  Tanggal Permintaan
+                  Tanggal permintaan
                 </label>
                 <input
                   id="lacak-edit-tanggal"
@@ -541,7 +546,7 @@ export function LacakPermintaanCard({
               </div>
               <div>
                 <SelectDropdown
-                  label="Nama Pegawai"
+                  label="Nama pegawai"
                   options={pegawai.map((nama) => ({ label: nama, value: nama }))}
                   selected={editPegawai}
                   onSelect={(selectedValue) =>
@@ -566,16 +571,16 @@ export function LacakPermintaanCard({
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-content-secondary">
-                  Daftar Barang ({editRows.length} barang)
+                  Daftar barang ({editRows.length} barang)
                 </p>
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
                   disabled={isSaving}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
+                  className={`${buttonSecondaryClass} h-8 px-3 text-xs`}
                 >
-                  <IconPlus size={14} stroke={2.2} aria-hidden="true" />
-                  Tambah Barang
+                  <IconPlus size={14} stroke={1.25} aria-hidden="true" />
+                  Tambah barang
                 </button>
               </div>
 
@@ -588,7 +593,7 @@ export function LacakPermintaanCard({
               <div className="overflow-hidden rounded-xl border border-stroke-primary bg-surface">
                 {editRows.length === 0 ? (
                   <p className="px-4 py-6 text-center text-xs text-content-secondary">
-                    Belum ada barang. Klik &ldquo;Tambah Barang&rdquo;.
+                    Belum ada barang. Klik &ldquo;Tambah barang&rdquo;.
                   </p>
                 ) : (
                   <PermintaanItemList
@@ -606,16 +611,16 @@ export function LacakPermintaanCard({
                 type="button"
                 onClick={() => setEditing(false)}
                 disabled={isSaving}
-                className="inline-flex h-10 items-center justify-center rounded-lg border border-stroke-primary bg-surface px-4 text-sm font-semibold text-content-secondary hover:bg-background-secondary disabled:opacity-60"
+                className={`${buttonSecondaryClass} h-10 px-4`}
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
+                className={`${buttonPrimaryClass} h-10 px-4`}
               >
-                {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
+                {isSaving ? "Menyimpan..." : "Simpan perubahan"}
               </button>
             </div>
           </form>
@@ -634,11 +639,11 @@ export function LacakPermintaanCard({
                   </div>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-content-secondary sm:text-sm">
                     <span className="inline-flex items-center gap-1.5">
-                      <IconUser size={15} stroke={1.9} aria-hidden="true" />
+                      <IconUser size={16} stroke={1.25} aria-hidden="true" />
                       {data.namaPegawai}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <IconClockHour4 size={15} stroke={1.9} aria-hidden="true" />
+                      <IconClockHour4 size={16} stroke={1.25} aria-hidden="true" />
                       Diajukan {formatDateId(data.tanggal)}
                     </span>
                   </div>
@@ -659,19 +664,19 @@ export function LacakPermintaanCard({
                       type="button"
                       onClick={() => beginEdit(data)}
                       disabled={isCancelling}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-stroke-primary bg-surface px-3 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-60"
+                      className={`${buttonSecondaryClass} h-9 px-3 text-xs`}
                     >
-                      <IconEdit size={15} stroke={2} aria-hidden="true" />
-                      Ubah Permintaan
+                      <IconEdit size={16} stroke={1.25} aria-hidden="true" />
+                      Ubah permintaan
                     </button>
                     <button
                       type="button"
                       onClick={handleCancel}
                       disabled={isCancelling}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-surface px-3 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-60"
+                      className={`${buttonDangerOutlineClass} h-9 px-3 text-xs`}
                     >
-                      <IconBan size={15} stroke={2} aria-hidden="true" />
-                      {isCancelling ? "Membatalkan..." : "Batalkan Permintaan"}
+                      <IconBan size={16} stroke={1.25} aria-hidden="true" />
+                      {isCancelling ? "Membatalkan..." : "Batalkan permintaan"}
                     </button>
                   </div>
                 ) : null}

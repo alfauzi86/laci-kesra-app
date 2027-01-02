@@ -25,6 +25,10 @@ import { cn } from "@/lib/cn";
 import { previewNomorPermintaan, createPermintaan } from "@/lib/permintaan/actions";
 import { useActionToast } from "@/components/providers/use-action-toast";
 import {
+  buttonPrimaryClass,
+  buttonSecondaryClass,
+} from "@/components/ui/button-styles";
+import {
   formatIsoToDisplay,
   isValidIsoDate,
   parseDisplayToIso,
@@ -343,11 +347,11 @@ export function PermintaanForm({
               aria-hidden="true"
               className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
             >
-              <IconShoppingCartPlus size={20} stroke={1.9} />
+              <IconShoppingCartPlus size={20} stroke={1.5} />
             </span>
             <div>
-              <h2 className="text-base font-bold text-content-primary sm:text-lg">
-                Formulir Permintaan Barang
+              <h2 className="text-heading-5 font-semibold text-content-primary">
+                Formulir permintaan barang
               </h2>
             </div>
           </div>
@@ -358,11 +362,11 @@ export function PermintaanForm({
             <div
               role="status"
               aria-live="polite"
-              className="mb-5 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-sm text-green-800"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-green-200 bg-green-50 px-3.5 py-3 text-caption text-green-800"
             >
               <IconCircleCheck
-                size={18}
-                stroke={2}
+                size={20}
+                stroke={1.5}
                 aria-hidden="true"
                 className="mt-0.5 shrink-0 text-green-600"
               />
@@ -397,11 +401,11 @@ export function PermintaanForm({
           {errorMessage ? (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-caption text-red-700"
             >
               <IconAlertCircle
-                size={18}
-                stroke={2}
+                size={20}
+                stroke={1.5}
                 aria-hidden="true"
                 className="mt-0.5 shrink-0 text-red-500"
               />
@@ -414,7 +418,7 @@ export function PermintaanForm({
               id="nomor-permintaan"
               label={
                 <>
-                  Nomor Permintaan
+                  Nomor permintaan
                   <span className="ml-0.5 text-red-500" aria-hidden="true">
                     *
                   </span>
@@ -430,7 +434,7 @@ export function PermintaanForm({
               <DatePicker
                 id="tanggal-permintaan"
                 className="bg-transparent!"
-                label="Tanggal Permintaan"
+                label="Tanggal permintaan"
                 mode="single"
                 selected={tanggal ? formatIsoToDisplay(tanggal) : ""}
                 onChange={handleTanggalChange}
@@ -455,7 +459,7 @@ export function PermintaanForm({
                 htmlFor="nama-pegawai"
                 className="mb-2 block text-sm font-medium text-content-primary"
               >
-                Nama Pegawai
+                Nama pegawai
                 <span className="ml-0.5 text-red-500" aria-hidden="true">
                   *
                 </span>
@@ -473,11 +477,11 @@ export function PermintaanForm({
                     fieldErrors.namaPegawai ? "nama-pegawai-error" : undefined
                   }
                   className={cn(
-                    "h-11 w-full appearance-none rounded-lg border bg-surface pl-3.5 pr-9 text-sm font-medium transition-colors focus:outline-none focus:ring-4",
-                    namaPegawai ? "text-content-primary" : "text-content-tertiary",
+                    "h-11 w-full appearance-none rounded-lg border bg-surface pl-3 pr-9 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                    namaPegawai ? "text-content-primary" : "text-content-secondary",
                     fieldErrors.namaPegawai
-                      ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
-                      : "border-stroke-primary hover:border-stroke-secondary focus:border-blue-500 focus:ring-blue-500/15",
+                      ? "border-red-400"
+                      : "border-stroke-primary hover:border-stroke-secondary",
                   )}
                 >
                   <option value="" disabled>
@@ -492,8 +496,8 @@ export function PermintaanForm({
                   ))}
                 </select>
                 <IconChevronDown
-                  size={17}
-                  stroke={2}
+                  size={16}
+                  stroke={1.25}
                   aria-hidden="true"
                   className={cn(
                     "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2",
@@ -512,7 +516,7 @@ export function PermintaanForm({
                   {fieldErrors.namaPegawai}
                 </p>
               ) : pegawai.length === 0 ? (
-                <p className="mt-1 text-xs font-medium text-amber-700">
+                <p className="mt-1 text-caption font-medium text-yellow-700">
                   Admin perlu menambahkan atau mengaktifkan pegawai terlebih
                   dahulu.
                 </p>
@@ -524,8 +528,8 @@ export function PermintaanForm({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-bold text-content-primary sm:text-base">
-                    Daftar Permintaan
+                  <h3 className="text-body-small font-semibold text-content-primary">
+                    Daftar permintaan
                   </h3>
                   {rows.length > 0 ? (
                     <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
@@ -539,21 +543,21 @@ export function PermintaanForm({
                 type="button"
                 onClick={() => setPickerOpen(true)}
                 disabled={isPending}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className={`${buttonSecondaryClass} h-10 px-4`}
               >
-                <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-                Tambah Barang
+                <IconPlus size={16} stroke={1.25} aria-hidden="true" />
+                Tambah barang
               </button>
             </div>
 
             {fieldErrors.items ? (
               <p
                 role="alert"
-                className="mt-3 flex items-start gap-1.5 text-xs font-medium text-red-600"
+                className="mt-3 flex items-start gap-1.5 text-caption font-medium text-red-600"
               >
                 <IconAlertCircle
-                  size={15}
-                  stroke={2}
+                  size={16}
+                  stroke={1.25}
                   aria-hidden="true"
                   className="mt-0.5 shrink-0"
                 />
@@ -568,7 +572,7 @@ export function PermintaanForm({
                     aria-hidden="true"
                     className="grid size-12 place-items-center rounded-xl bg-blue-50 text-blue-500 ring-8 ring-blue-50/50"
                   >
-                    <IconShoppingCartPlus size={22} stroke={1.8} />
+                    <IconShoppingCartPlus size={24} stroke={2} />
                   </span>
                   <p className="mt-3 text-sm font-semibold text-content-primary">
                     Belum ada barang yang diminta
@@ -592,24 +596,24 @@ export function PermintaanForm({
               type="button"
               onClick={handleReset}
               disabled={isPending}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-stroke-primary bg-surface px-4 text-sm font-semibold text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${buttonSecondaryClass} h-11 px-4`}
             >
-              <IconRefresh size={17} stroke={2} aria-hidden="true" />
-              Reset
+              <IconRefresh size={16} stroke={1.25} aria-hidden="true" />
+              Atur ulang
             </button>
             <button
               type="button"
               onClick={handleCancel}
               disabled={isPending}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-stroke-primary bg-surface px-4 text-sm font-semibold text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neutral-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${buttonSecondaryClass} h-11 px-4`}
             >
-              <IconArrowLeft size={17} stroke={2} aria-hidden="true" />
+              <IconArrowLeft size={16} stroke={1.25} aria-hidden="true" />
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${buttonPrimaryClass} h-11 px-5`}
             >
               {isPending ? (
                 <span
@@ -617,9 +621,9 @@ export function PermintaanForm({
                   className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
                 />
               ) : (
-                <IconDeviceFloppy size={18} stroke={2} aria-hidden="true" />
+                <IconDeviceFloppy size={20} stroke={1.5} aria-hidden="true" />
               )}
-              {isPending ? "Mengirim..." : "Kirim Permintaan"}
+              {isPending ? "Mengirim..." : "Kirim permintaan"}
             </button>
           </div>
         </div>

@@ -10,7 +10,7 @@ export function PrintButton() {
       onClick={() => window.print()}
       className={adminBtnSecondary}
     >
-      <IconPrinter size={17} stroke={2} aria-hidden="true" />
+      <IconPrinter size={16} stroke={1.25} aria-hidden="true" />
       Cetak / Simpan PDF
     </button>
   );

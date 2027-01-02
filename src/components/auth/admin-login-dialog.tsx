@@ -6,6 +6,10 @@ import { Modal, PasswordInput, TextField } from "@idds/react";
 import { IconAlertCircle, IconLogin, IconUser } from "@tabler/icons-react";
 import { loginAdmin } from "@/lib/auth/actions";
 import { useActionToast } from "@/components/providers/use-action-toast";
+import {
+  buttonPrimaryClass,
+  buttonSecondaryClass,
+} from "@/components/ui/button-styles";
 
 type AdminLoginDialogProps = {
   open: boolean;
@@ -62,7 +66,7 @@ export function AdminLoginDialog({
     const trimmedUsername = username.trim();
 
     if (!trimmedUsername || !password) {
-      setErrorMessage("Username dan password wajib diisi.");
+      setErrorMessage("Nama pengguna dan kata sandi wajib diisi.");
       return;
     }
 
@@ -86,9 +90,13 @@ export function AdminLoginDialog({
           return;
         }
 
-        notify.error(result.message ?? "Login gagal. Silakan coba lagi.");
+        notify.error(
+          result.message ?? "Nama pengguna atau kata sandi tidak sesuai.",
+        );
       } catch {
-        notify.error("Terjadi kesalahan. Silakan coba lagi.");
+        notify.error(
+          "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.",
+        );
       }
     });
   }
@@ -97,13 +105,13 @@ export function AdminLoginDialog({
     <Modal
       open={open}
       onClose={handleClose}
-      title="Masuk Admin"
+      title="Masuk admin"
       size="sm"
       paddingBody="20px 24px"
-      closeLabel="Tutup dialog login admin"
+      closeLabel="Tutup dialog masuk admin"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <p className="text-sm leading-relaxed text-content-secondary">
+        <p className="text-caption text-content-secondary">
           Khusus administrator LACI KESRA. Masukkan kredensial Anda untuk
           membuka halaman admin.
         </p>
@@ -111,11 +119,11 @@ export function AdminLoginDialog({
         {errorMessage ? (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
+            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-caption text-red-700"
           >
             <IconAlertCircle
-              size={18}
-              stroke={2}
+              size={20}
+              stroke={1.5}
               aria-hidden="true"
               className="mt-0.5 shrink-0 text-red-500"
             />
@@ -127,16 +135,16 @@ export function AdminLoginDialog({
           ref={usernameRef}
           id="admin-username"
           name="username"
-          label="Username"
+          label="Nama pengguna"
           value={username}
           onChange={setUsername}
-          placeholder="Masukkan username"
+          placeholder="Masukkan nama pengguna"
           autoComplete="username"
           showClearButton={false}
           prefixIcon={
             <IconUser
-              size={18}
-              stroke={1.9}
+              size={20}
+              stroke={1.5}
               aria-hidden="true"
               className="text-content-secondary"
             />
@@ -150,10 +158,10 @@ export function AdminLoginDialog({
         <PasswordInput
           id="admin-password"
           name="password"
-          label="Password"
+          label="Kata sandi"
           value={password}
           onChange={setPassword}
-          placeholder="Masukkan password"
+          placeholder="Masukkan kata sandi"
           autoComplete="current-password"
           maxLength={120}
           disabled={isPending}
@@ -165,14 +173,14 @@ export function AdminLoginDialog({
             type="button"
             onClick={handleClose}
             disabled={isPending}
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-stroke-primary bg-surface px-5 text-sm font-semibold text-content-secondary transition-colors hover:border-stroke-secondary hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${buttonSecondaryClass} h-11 px-5`}
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blue-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${buttonPrimaryClass} h-11 px-5`}
           >
             {isPending ? (
               <span
@@ -180,9 +188,9 @@ export function AdminLoginDialog({
                 className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
               />
             ) : (
-              <IconLogin size={18} stroke={2} aria-hidden="true" />
+              <IconLogin size={20} stroke={1.5} aria-hidden="true" />
             )}
-            {isPending ? "Memeriksa..." : "Login"}
+            {isPending ? "Memeriksa..." : "Masuk"}
           </button>
         </div>
       </form>

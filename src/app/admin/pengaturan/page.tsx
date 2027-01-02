@@ -32,7 +32,7 @@ async function PengaturanContent() {
           aria-hidden="true"
           className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
         >
-          <IconSettings size={20} stroke={1.9} />
+          <IconSettings size={20} stroke={1.5} />
         </span>
         <div>
           <h2 className="text-base font-bold text-content-primary">

@@ -80,7 +80,7 @@ async function BarangContent({ searchParams }: BarangPageProps) {
             aria-hidden="true"
             className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
           >
-            <IconPackage size={20} stroke={1.9} />
+            <IconPackage size={20} stroke={1.5} />
           </span>
           <div>
             <h2 className="text-base font-bold text-content-primary">
@@ -101,8 +101,8 @@ async function BarangContent({ searchParams }: BarangPageProps) {
               Cari barang
             </label>
             <IconSearch
-              size={17}
-              stroke={1.9}
+              size={16}
+              stroke={1.25}
               aria-hidden="true"
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-content-tertiary"
             />

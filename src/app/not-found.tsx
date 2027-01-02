@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowLeft, IconSearchOff } from "@tabler/icons-react";
+import { buttonPrimaryClass } from "@/components/ui/button-styles";
 
 export const metadata: Metadata = {
   title: "Halaman Tidak Ditemukan",
@@ -16,19 +17,19 @@ export default function NotFound() {
         <p className="mt-5 text-xs font-semibold text-content-guide">
           Galat 404
         </p>
-        <h1 className="mt-2 text-2xl font-bold text-content-primary">
+        <h1 className="mt-2 text-heading-5 font-semibold text-content-primary sm:text-heading-4">
           Halaman tidak ditemukan
         </h1>
-        <p className="mx-auto mt-2.5 max-w-sm text-sm leading-relaxed text-content-secondary">
+        <p className="mx-auto mt-2.5 max-w-md text-body-small text-content-secondary">
           Halaman yang Anda cari mungkin telah dipindahkan, atau tautan yang
           Anda buka sudah tidak tersedia.
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 dark:hover:bg-blue-400"
+          className={`${buttonPrimaryClass} mt-6 h-10 px-4`}
         >
           <IconArrowLeft size={16} stroke={1.25} aria-hidden="true" />
-          Kembali ke Dashboard
+          Kembali ke dashboard
         </Link>
       </div>
     </div>

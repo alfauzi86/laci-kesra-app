@@ -14,6 +14,7 @@ import type {
   PermintaanItemOption,
 } from "@/lib/permintaan/types";
 import { StockStatusBadge } from "@/components/dashboard/stock-status-badge";
+import { buttonPrimaryClass, focusRingClass } from "@/components/ui/button-styles";
 
 type ItemPickerDialogProps = {
   open: boolean;
@@ -78,7 +79,7 @@ export function ItemPickerDialog({
     <Modal
       open={open}
       onClose={handleClose}
-      title="Tambah Barang"
+      title="Tambah barang"
       size="lg"
       paddingBody="20px 24px"
       bodyClassName="permintaan-picker-modal__body"
@@ -157,7 +158,7 @@ export function ItemPickerDialog({
         {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-stroke-primary bg-background-secondary px-4 py-10 text-center">
             <span className="grid size-12 place-items-center rounded-xl bg-surface text-content-tertiary ring-1 ring-stroke-primary">
-              <IconPackage size={22} stroke={1.7} aria-hidden="true" />
+              <IconPackage size={24} stroke={2} aria-hidden="true" />
             </span>
             <p className="mt-3 text-sm font-semibold text-content-primary">
               Barang tidak ditemukan
@@ -181,10 +182,11 @@ export function ItemPickerDialog({
                     disabled={disabled}
                     onClick={() => onAdd(item.id)}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15",
+                      "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors duration-150",
+                      focusRingClass,
                       disabled
                         ? "cursor-not-allowed border-stroke-primary bg-background-secondary/70"
-                        : "border-stroke-primary bg-surface hover:border-blue-300 hover:bg-blue-50/40",
+                        : "border-stroke-primary bg-surface hover:border-blue-300 hover:bg-background-secondary",
                       sudahDitambahkan && "border-blue-200 bg-blue-50/50",
                     )}
                   >
@@ -225,7 +227,7 @@ export function ItemPickerDialog({
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold leading-none text-blue-700 ring-1 ring-inset ring-blue-200">
                           <IconCheck
                             size={14}
-                            stroke={2.2}
+                            stroke={1.25}
                             aria-hidden="true"
                           />
                           Ditambahkan
@@ -250,7 +252,7 @@ export function ItemPickerDialog({
           <button
             type="button"
             onClick={handleClose}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-blue-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 dark:hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+            className={`${buttonPrimaryClass} h-10 shrink-0 px-5`}
           >
             Selesai
           </button>

@@ -4,7 +4,7 @@ export const THEME_STORAGE_KEY = "laci-theme";
 
 export const THEME_COLORS: Record<Theme, string> = {
   light: "#0968F6",
-  dark: "#0a0a0a",
+  dark: "#141414",
 };
 
 export function isTheme(value: unknown): value is Theme {

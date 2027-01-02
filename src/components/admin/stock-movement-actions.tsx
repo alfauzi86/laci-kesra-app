@@ -53,32 +53,32 @@ export function StockMovementActions({
           <button
             type="button"
             onClick={() => setModalType("IN")}
-            aria-label="Catat Barang Masuk"
+            aria-label="Catat barang masuk"
             className={cn(adminBtnPrimary, "px-1.5 text-xs sm:px-4 sm:text-sm")}
           >
-            <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" className="shrink-0" />
+            <IconArrowDownLeft size={16} stroke={1.25} aria-hidden="true" className="shrink-0" />
             <span className="sm:hidden">Masuk</span>
-            <span className="hidden sm:inline">Catat Barang Masuk</span>
+            <span className="hidden sm:inline">Catat barang masuk</span>
           </button>
           <button
             type="button"
             onClick={() => setModalType("OUT")}
-            aria-label="Catat Barang Keluar"
+            aria-label="Catat barang keluar"
             className={cn(adminBtnSecondary, "px-1.5 text-xs sm:px-4 sm:text-sm")}
           >
-            <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-blue-600" />
+            <IconArrowUpRight size={16} stroke={1.25} aria-hidden="true" className="shrink-0" />
             <span className="sm:hidden">Keluar</span>
-            <span className="hidden sm:inline">Catat Barang Keluar</span>
+            <span className="hidden sm:inline">Catat barang keluar</span>
           </button>
           <button
             type="button"
             onClick={() => setModalType("ADJUST")}
-            aria-label="Penyesuaian Stok"
+            aria-label="Penyesuaian stok"
             className={cn(adminBtnSecondary, "px-1.5 text-xs sm:px-4 sm:text-sm")}
           >
-            <IconAdjustmentsHorizontal size={17} stroke={2.2} aria-hidden="true" className="shrink-0 text-amber-600" />
+            <IconAdjustmentsHorizontal size={16} stroke={1.25} aria-hidden="true" className="shrink-0" />
             <span className="sm:hidden">Sesuaikan</span>
-            <span className="hidden sm:inline">Penyesuaian Stok</span>
+            <span className="hidden sm:inline">Penyesuaian stok</span>
           </button>
         </div>
       ) : null}
@@ -187,7 +187,7 @@ function AdjustmentModal({
     <Modal
       open
       onClose={handleClose}
-      title="Penyesuaian Stok (Stock Opname)"
+      title="Penyesuaian stok (stock opname)"
       size="md"
       paddingBody="20px 24px"
       closeLabel="Tutup formulir penyesuaian stok"
@@ -196,9 +196,9 @@ function AdjustmentModal({
         {errorMessage ? (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
+            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-caption text-red-700"
           >
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
+            <IconAlertCircle size={20} stroke={1.5} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
             <p>{errorMessage}</p>
           </div>
         ) : null}
@@ -254,7 +254,7 @@ function AdjustmentModal({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="adjust-stock" className={adminLabelClass}>
-              Stok Fisik Baru <span className="text-red-500">*</span>
+              Stok fisik baru <span className="text-red-500">*</span>
             </label>
             <input
               id="adjust-stock"
@@ -288,7 +288,7 @@ function AdjustmentModal({
 
         <div>
           <label htmlFor="adjust-reason" className={adminLabelClass}>
-            Alasan Penyesuaian <span className="text-red-500">*</span>
+            Alasan penyesuaian <span className="text-red-500">*</span>
           </label>
           <textarea
             id="adjust-reason"
@@ -327,7 +327,7 @@ function AdjustmentModal({
               </>
             ) : (
               <>
-                <IconAdjustmentsHorizontal size={17} stroke={2} aria-hidden="true" />
+                <IconAdjustmentsHorizontal size={16} stroke={1.25} aria-hidden="true" />
                 Simpan Penyesuaian
               </>
             )}

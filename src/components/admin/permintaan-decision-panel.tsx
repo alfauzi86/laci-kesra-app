@@ -20,6 +20,7 @@ import {
   adminBtnDanger,
   adminBtnPrimary,
   adminBtnSmall,
+  adminBtnSmallSuccess,
   adminCardClass,
   adminInputClass,
 } from "@/components/admin/styles";
@@ -125,7 +126,7 @@ export function PermintaanDecisionPanel({
     if (isPending) return;
 
     const confirmed = await confirm({
-      title: "Tolak Permintaan Barang?",
+      title: "Tolak permintaan barang?",
       message: `Tolak permintaan ${item.name} sebanyak ${formatNumber(item.jumlah)} ${item.unit}?`,
       confirmText: "Tolak",
       cancelText: "Batal",
@@ -159,9 +160,9 @@ export function PermintaanDecisionPanel({
     if (isPending) return;
 
     const confirmed = await confirm({
-      title: "Tolak Semua Permintaan?",
+      title: "Tolak semua permintaan?",
       message: `Tolak semua ${pendingItems.length} barang yang masih menunggu keputusan? Tindakan ini tidak dapat dibatalkan.`,
-      confirmText: "Tolak Semua",
+      confirmText: "Tolak semua",
       cancelText: "Batal",
       confirmClassName: "bg-red-600 text-white hover:bg-red-700",
     });
@@ -176,8 +177,8 @@ export function PermintaanDecisionPanel({
       <div className="border-b border-stroke-primary px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-base font-bold text-content-primary">
-              Keputusan Barang
+            <h2 className="text-heading-5 font-semibold text-content-primary">
+              Keputusan barang
             </h2>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-content-secondary sm:text-sm">
               Setujui jumlah sebagian atau penuh per barang. Barang yang belum
@@ -198,8 +199,8 @@ export function PermintaanDecisionPanel({
                 }
                 className={adminBtnPrimary}
               >
-                <IconCheck size={17} stroke={2.2} aria-hidden="true" />
-                Setujui Semua
+                <IconCheck size={16} stroke={1.25} aria-hidden="true" />
+                Setujui semua
               </button>
               <button
                 type="button"
@@ -207,8 +208,8 @@ export function PermintaanDecisionPanel({
                 disabled={isPending}
                 className={adminBtnDanger}
               >
-                <IconX size={17} stroke={2.2} aria-hidden="true" />
-                Tolak Semua
+                <IconX size={16} stroke={1.25} aria-hidden="true" />
+                Tolak semua
               </button>
             </div>
           ) : null}
@@ -233,7 +234,7 @@ export function PermintaanDecisionPanel({
               className={`${adminInputClass} h-auto min-h-[72px] py-2.5`}
             />
             {!pendingCanAllBeApproved ? (
-              <p className="mt-1.5 text-xs font-medium text-amber-700">
+              <p className="mt-1.5 text-xs font-medium text-yellow-700">
                 Sebagian barang memiliki stok kurang dari jumlah diminta.
                 Setujui sebagian jumlah atau tolak barang tersebut.
               </p>
@@ -294,7 +295,7 @@ export function PermintaanDecisionPanel({
                         ? "text-green-700"
                         : item.stock <= 0
                           ? "text-red-700"
-                          : "text-amber-700"
+                          : "text-yellow-700"
                     }`}
                   >
                     {formatNumber(item.stock)}
@@ -358,9 +359,9 @@ export function PermintaanDecisionPanel({
                           type="button"
                           onClick={() => handleApprove(item)}
                           disabled={isPending || item.stock <= 0}
-                          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg bg-green-600 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          className={adminBtnSmallSuccess}
                         >
-                          <IconCheck size={14} stroke={2.2} aria-hidden="true" />
+                          <IconCheck size={14} stroke={1.25} aria-hidden="true" />
                           Setujui
                         </button>
                         <button
@@ -369,7 +370,7 @@ export function PermintaanDecisionPanel({
                           disabled={isPending}
                           className={adminBtnSmall}
                         >
-                          <IconX size={14} stroke={2.2} aria-hidden="true" />
+                          <IconX size={14} stroke={1.25} aria-hidden="true" />
                           Tolak
                         </button>
                       </div>

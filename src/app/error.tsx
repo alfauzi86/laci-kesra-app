@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Button } from "@idds/react";
+import {
+  buttonPrimaryClass,
+  buttonSecondaryClass,
+} from "@/components/ui/button-styles";
 import {
   IconAlertTriangle,
   IconArrowLeft,
@@ -29,30 +32,30 @@ export default function ErrorPage({
         <span className="mx-auto grid size-14 place-items-center rounded-xl bg-red-100 text-red-700">
           <IconAlertTriangle size={32} stroke={2} aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-2xl font-bold text-content-primary">
+        <h1 className="mt-5 text-heading-5 font-semibold text-content-primary sm:text-heading-4">
           Data persediaan gagal dimuat
         </h1>
-        <p className="mx-auto mt-2.5 max-w-sm text-sm leading-relaxed text-content-secondary">
+        <p className="mx-auto mt-2.5 max-w-md text-body-small text-content-secondary">
           Terjadi kendala saat menghubungkan aplikasi dengan basis data.
           Silakan coba muat ulang. Jika kendala berlanjut, hubungi
           administrator sistem.
         </p>
 
         <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
-          <Button
+          <button
             type="button"
-            hierarchy="primary"
             onClick={() => reset()}
-            prefixIcon={<IconRefresh size={16} stroke={1.25} aria-hidden="true" />}
+            className={`${buttonPrimaryClass} h-10 px-4`}
           >
+            <IconRefresh size={16} stroke={1.25} aria-hidden="true" />
             Coba lagi
-          </Button>
+          </button>
           <Link
             href="/"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-stroke-primary bg-surface px-4 text-sm font-medium text-content-primary transition-colors hover:bg-background-tertiary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+            className={`${buttonSecondaryClass} h-10 px-4`}
           >
             <IconArrowLeft size={16} stroke={1.25} aria-hidden="true" />
-            Kembali ke Dashboard
+            Kembali ke dashboard
           </Link>
         </div>
       </div>

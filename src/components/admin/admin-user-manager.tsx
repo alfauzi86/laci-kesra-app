@@ -190,11 +190,11 @@ export function AdminUserManager({
             aria-hidden="true"
             className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
           >
-            <IconUserCog size={20} stroke={1.9} />
+            <IconUserCog size={20} stroke={1.5} />
           </span>
           <div>
             <h2 className="text-base font-bold text-content-primary">
-              Tambah Akun Admin
+              Tambah akun admin
             </h2>
           </div>
         </div>
@@ -282,7 +282,7 @@ export function AdminUserManager({
           </div>
           <div className="flex flex-wrap items-center justify-end gap-3">
             <button type="submit" disabled={isPending} className={adminBtnPrimary}>
-              <IconPlus size={17} stroke={2.2} aria-hidden="true" />
+              <IconPlus size={16} stroke={1.25} aria-hidden="true" />
               {isPending ? "Menyimpan..." : "Buat Akun"}
             </button>
           </div>
@@ -292,7 +292,7 @@ export function AdminUserManager({
       <section className={`${adminCardClass} overflow-hidden`}>
         <div className="border-b border-stroke-primary px-4 py-4 sm:px-5">
           <h2 className="text-base font-bold text-content-primary">
-            Daftar Akun Admin
+            Daftar akun admin
           </h2>
         </div>
 
@@ -395,7 +395,7 @@ export function AdminUserManager({
                             disabled={isPending}
                             className={adminBtnSmall}
                           >
-                            <IconCheck size={13} stroke={2.2} aria-hidden="true" />
+                            <IconCheck size={12} stroke={1.25} aria-hidden="true" />
                             Simpan
                           </button>
                           <button
@@ -419,7 +419,7 @@ export function AdminUserManager({
                                 disabled={isPending}
                                 className={adminBtnSmall}
                               >
-                                <IconCheck size={13} stroke={2.2} aria-hidden="true" />
+                                <IconCheck size={12} stroke={1.25} aria-hidden="true" />
                                 Simpan
                               </button>
                               <button
@@ -453,7 +453,7 @@ export function AdminUserManager({
                             disabled={isPending}
                             className={adminBtnSmall}
                           >
-                            <IconKey size={13} stroke={2} aria-hidden="true" />
+                            <IconKey size={12} stroke={1.25} aria-hidden="true" />
                             Reset Sandi
                           </button>
                           <button
@@ -462,7 +462,7 @@ export function AdminUserManager({
                             disabled={isPending || isSelf}
                             className={adminBtnSmall}
                           >
-                            <IconPower size={13} stroke={2} aria-hidden="true" />
+                            <IconPower size={12} stroke={1.25} aria-hidden="true" />
                             {user.active ? "Nonaktifkan" : "Aktifkan"}
                           </button>
                           {!isSelf ? (
@@ -473,7 +473,7 @@ export function AdminUserManager({
                               className={adminBtnDanger}
                               style={{ height: 32, paddingInline: 10, fontSize: 12 }}
                             >
-                              <IconTrash size={13} stroke={2} aria-hidden="true" />
+                              <IconTrash size={12} stroke={1.25} aria-hidden="true" />
                               Hapus
                             </button>
                           ) : null}

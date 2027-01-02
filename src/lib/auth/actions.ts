@@ -34,7 +34,7 @@ export async function loginAdmin(
   if (!username || !password) {
     return {
       success: false,
-      message: "Username dan password wajib diisi.",
+      message: "Nama pengguna dan kata sandi wajib diisi.",
     };
   }
 
@@ -53,7 +53,7 @@ export async function loginAdmin(
   if (!actor) {
     return {
       success: false,
-      message: "Username atau password salah.",
+      message: "Nama pengguna atau kata sandi salah.",
     };
   }
 

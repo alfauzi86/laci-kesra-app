@@ -22,7 +22,7 @@ export function SiteHeader() {
         >
           <span
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-500 text-white transition-colors group-hover:bg-blue-600 dark:group-hover:bg-blue-400"
+            className="grid size-9 shrink-0 place-items-center rounded-lg bg-action text-action-fg transition-colors group-hover:bg-action-hover"
           >
             <IconArchive size={20} stroke={1.5} />
           </span>
@@ -44,7 +44,7 @@ export function SiteHeader() {
                 const itemClassName = cn(
                   "relative flex h-full items-center px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
                   active
-                    ? "text-content-guide after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-blue-500"
+                    ? "text-content-guide after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-action"
                     : "text-content-secondary hover:text-content-primary",
                 );
 

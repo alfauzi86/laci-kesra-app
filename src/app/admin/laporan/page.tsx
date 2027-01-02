@@ -75,7 +75,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
             aria-hidden="true"
             className="size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid print:hidden"
           >
-            <IconReportAnalytics size={20} stroke={1.9} />
+            <IconReportAnalytics size={20} stroke={1.5} />
           </span>
           <div>
             <h2 className="text-base font-bold text-content-primary">
@@ -96,7 +96,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex h-9 items-center rounded-full px-3.5 text-xs font-semibold transition-colors ${
                   active
-                    ? "bg-blue-500 text-white"
+                    ? "bg-action text-action-fg"
                     : "bg-background-tertiary text-content-secondary hover:bg-background-tertiary hover:text-content-primary"
                 }`}
               >
@@ -176,7 +176,7 @@ async function LaporanContent({ searchParams }: LaporanPageProps) {
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <a href={exportHref} className={adminBtnSecondary} download>
-            <IconFileSpreadsheet size={17} stroke={2} aria-hidden="true" className="text-green-600" />
+            <IconFileSpreadsheet size={16} stroke={1.25} aria-hidden="true" className="text-green-600" />
             Unduh Excel
           </a>
           <PrintButton />
@@ -317,8 +317,8 @@ function ReportTable({
               <th className={adminThClass}>Kode</th>
               <th className={adminThClass}>Nama Barang</th>
               <th className={adminThClass}>Kategori</th>
-              <th className={adminThClass}>Stok</th>
-              <th className={adminThClass}>Minimum</th>
+              <th className={`${adminThClass} text-right`}>Stok</th>
+              <th className={`${adminThClass} text-right`}>Minimum</th>
               <th className={adminThClass}>Status</th>
             </tr>
           </thead>
@@ -331,16 +331,16 @@ function ReportTable({
                 <td className={`${adminTdClass} font-medium text-content-primary`}>
                   {row.name}
                   {!row.active ? (
-                    <span className="ml-1.5 text-xs font-normal text-content-tertiary">
+                    <span className="ml-1.5 text-xs font-normal text-content-secondary">
                       (nonaktif)
                     </span>
                   ) : null}
                 </td>
                 <td className={`${adminTdClass} text-content-secondary`}>{row.category}</td>
-                <td className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums text-content-primary`}>
+                <td className={`${adminTdClass} whitespace-nowrap text-right font-semibold tabular-nums text-content-primary`}>
                   {formatNumber(row.stock)} {row.unit}
                 </td>
-                <td className={`${adminTdClass} whitespace-nowrap tabular-nums text-content-secondary`}>
+                <td className={`${adminTdClass} whitespace-nowrap text-right tabular-nums text-content-secondary`}>
                   {formatNumber(row.minimumStock)} {row.unit}
                 </td>
                 <td className={adminTdClass}>
@@ -365,8 +365,8 @@ function ReportTable({
               <th className={adminThClass}>Tanggal</th>
               <th className={adminThClass}>Pegawai</th>
               <th className={adminThClass}>Barang</th>
-              <th className={adminThClass}>Diminta</th>
-              <th className={adminThClass}>Disetujui</th>
+              <th className={`${adminThClass} text-right`}>Diminta</th>
+              <th className={`${adminThClass} text-right`}>Disetujui</th>
               <th className={adminThClass}>Status</th>
               <th className={adminThClass}>Catatan</th>
             </tr>
@@ -407,10 +407,10 @@ function ReportTable({
                     </ul>
                   ) : null}
                 </td>
-                <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
+                <td className={`${adminTdClass} text-right tabular-nums text-content-secondary`}>
                   {formatNumber(row.totalDiminta)}
                 </td>
-                <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
+                <td className={`${adminTdClass} text-right tabular-nums text-content-secondary`}>
                   {formatNumber(row.totalDisetujui)}
                 </td>
                 <td className={adminTdClass}>
@@ -438,9 +438,9 @@ function ReportTable({
             <th className={adminThClass}>Tanggal</th>
             <th className={adminThClass}>Barang</th>
             <th className={adminThClass}>Kategori</th>
-            <th className={adminThClass}>Jumlah</th>
-            <th className={adminThClass}>Stok Sebelum</th>
-            <th className={adminThClass}>Stok Sesudah</th>
+            <th className={`${adminThClass} text-right`}>Jumlah</th>
+            <th className={`${adminThClass} text-right`}>Stok Sebelum</th>
+            <th className={`${adminThClass} text-right`}>Stok Sesudah</th>
             <th className={adminThClass}>Keterangan</th>
           </tr>
         </thead>
@@ -455,13 +455,13 @@ function ReportTable({
                 <p className="font-medium text-content-primary">{row.name}</p>
               </td>
               <td className={`${adminTdClass} text-content-secondary`}>{row.category}</td>
-              <td className={`${adminTdClass} whitespace-nowrap font-semibold tabular-nums text-content-primary`}>
+              <td className={`${adminTdClass} whitespace-nowrap text-right font-semibold tabular-nums text-content-primary`}>
                 {formatNumber(row.quantity)} {row.unit}
               </td>
-              <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
+              <td className={`${adminTdClass} text-right tabular-nums text-content-secondary`}>
                 {formatNumber(row.stockBefore)}
               </td>
-              <td className={`${adminTdClass} tabular-nums text-content-secondary`}>
+              <td className={`${adminTdClass} text-right tabular-nums text-content-secondary`}>
                 {formatNumber(row.stockAfter)}
               </td>
               <td className={`${adminTdClass} max-w-[240px] text-xs leading-relaxed text-content-secondary`}>

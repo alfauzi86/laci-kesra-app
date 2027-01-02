@@ -25,7 +25,7 @@ export function SummaryCards({ summary, categoryCount }: { summary: InventorySum
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-sm font-medium leading-snug text-content-secondary">{label}</h2>
                 <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-lg sm:size-9 ${color}`}>
-                  <Icon size={18} stroke={1.5} />
+                  <Icon size={20} stroke={1.5} />
                 </span>
               </div>
               <p className="mt-2 text-2xl font-bold leading-none text-content-primary tabular-nums sm:text-3xl">{value}</p>

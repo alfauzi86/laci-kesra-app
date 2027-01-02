@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Drawer } from "@idds/react";
 import {
   IconCategory,
   IconChevronDown,
@@ -17,11 +18,11 @@ import {
   IconShieldCheck,
   IconTruckDelivery,
   IconUsers,
-  IconX,
   type Icon,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/cn";
 import { AdminLogoutButton } from "@/components/auth/admin-logout-button";
+import { focusRingClass } from "@/components/ui/button-styles";
 
 type AdminNavItem = {
   href: string;
@@ -42,7 +43,7 @@ const ITEMS: AdminNavItem[] = [
   { href: "/admin/laporan", label: "Laporan", icon: IconReportAnalytics },
   { href: "/admin/audit", label: "Audit", icon: IconHistory },
   { href: "/admin/pengaturan", label: "Pengaturan", icon: IconSettings },
-  { href: "/admin/akun", label: "Akun Admin", icon: IconShieldCheck, superAdminOnly: true },
+  { href: "/admin/akun", label: "Akun admin", icon: IconShieldCheck, superAdminOnly: true },
 ];
 
 function isActive(pathname: string, item: AdminNavItem) {
@@ -54,51 +55,11 @@ function isActive(pathname: string, item: AdminNavItem) {
 export function AdminNav({ roleLevel }: { roleLevel?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const items = ITEMS.filter(
     (item) => !item.superAdminOnly || roleLevel === "SUPER_ADMIN",
   );
   const activeItem = items.find((item) => isActive(pathname, item));
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", handleKeyDown);
-    closeButtonRef.current?.focus();
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const handleResize = () => {
-      if (window.matchMedia("(min-width: 1024px)").matches) {
-        setOpen(false);
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [open]);
 
   function closeDrawer() {
     setOpen(false);
@@ -117,15 +78,16 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
               onClick={closeDrawer}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15",
+                "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors",
+                focusRingClass,
                 active
-                  ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200"
+                  ? "bg-blue-50 text-content-guide ring-1 ring-inset ring-blue-200"
                   : "text-content-secondary hover:bg-background-secondary hover:text-content-primary",
               )}
             >
               <IconComponent
-                size={17}
-                stroke={2}
+                size={16}
+                stroke={1.25}
                 aria-hidden="true"
                 className={cn(
                   "shrink-0",
@@ -148,7 +110,7 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
         className="hidden rounded-xl border border-stroke-primary bg-surface p-2 lg:flex lg:flex-col"
       >
         <p className="px-2.5 pb-2 pt-1.5 text-xs font-semibold text-content-secondary">
-          Menu Admin
+          Menu admin
         </p>
         {navigationList}
         <div className="mt-3 border-t border-stroke-primary pt-3">
@@ -159,21 +121,22 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
       {/* Pemicu drawer di layar kecil */}
       <div className="lg:hidden">
         <button
-          ref={triggerRef}
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-controls="admin-mobile-nav"
-          className="flex w-full items-center justify-between gap-3 rounded-xl border border-stroke-primary bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-stroke-secondary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+          className={cn(
+            "flex w-full items-center justify-between gap-3 rounded-xl border border-stroke-primary bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-stroke-secondary",
+            focusRingClass,
+          )}
         >
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
-              <IconMenu2 size={19} stroke={2} aria-hidden="true" />
+              <IconMenu2 size={20} stroke={1.5} aria-hidden="true" />
             </span>
             <span className="min-w-0">
               <span className="block text-xs font-semibold text-content-secondary">
-                Menu Admin
+                Menu admin
               </span>
               <span className="block truncate text-sm font-semibold text-content-primary">
                 {activeItem?.label ?? "Navigasi admin"}
@@ -181,51 +144,27 @@ export function AdminNav({ roleLevel }: { roleLevel?: string }) {
             </span>
           </span>
           <IconChevronDown
-            size={18}
-            stroke={2}
+            size={20}
+            stroke={1.5}
             aria-hidden="true"
             className="shrink-0 text-content-tertiary"
           />
         </button>
 
-        {open ? (
-          <div className="fixed inset-0 z-[60] lg:hidden">
-            <div
-              aria-hidden="true"
-              onClick={closeDrawer}
-              className="absolute inset-0 bg-black/50"
-            />
-            <div
-              id="admin-mobile-nav"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Navigasi admin"
-              className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-stroke-primary bg-surface p-3 shadow-xl"
-            >
-              <div className="mb-2 flex items-center justify-between gap-2 px-1">
-                <p className="text-xs font-semibold text-content-secondary">
-                  Menu Admin
-                </p>
-                <button
-                  ref={closeButtonRef}
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    triggerRef.current?.focus();
-                  }}
-                  aria-label="Tutup menu admin"
-                  className="grid size-9 place-items-center rounded-xl text-content-secondary transition-colors hover:bg-background-tertiary hover:text-content-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
-                >
-                  <IconX size={18} stroke={2} aria-hidden="true" />
-                </button>
-              </div>
-              {navigationList}
-              <div className="mt-auto border-t border-stroke-primary pt-3">
-                <AdminLogoutButton className="w-full justify-start" />
-              </div>
-            </div>
+        <Drawer
+          isOpen={open}
+          onClose={closeDrawer}
+          position="left"
+          width="sm"
+          title="Menu admin"
+          closeLabel="Tutup menu admin"
+          panelClassName="flex flex-col gap-3 p-3"
+        >
+          {navigationList}
+          <div className="mt-auto border-t border-stroke-primary pt-3">
+            <AdminLogoutButton className="w-full justify-start" />
           </div>
-        ) : null}
+        </Drawer>
       </div>
     </>
   );

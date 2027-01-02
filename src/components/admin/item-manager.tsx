@@ -39,6 +39,8 @@ import {
   adminBtnDangerSolid,
   adminBtnPrimary,
   adminBtnSecondary,
+  adminBtnSmall,
+  adminBtnSmallDanger,
   adminInputClass,
   adminLabelClass,
   adminTableClass,
@@ -146,32 +148,32 @@ export function ItemManager({
                 onClick={() => setModal({ kind: "item", item: null })}
                 className={adminBtnPrimary}
               >
-                <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-                Tambah Barang
+                <IconPlus size={16} stroke={1.25} aria-hidden="true" />
+                Tambah barang
               </button>
               <button
                 type="button"
                 onClick={() => setModal({ kind: "movement", type: "IN" })}
                 className={adminBtnSecondary}
               >
-                <IconArrowDownLeft size={17} stroke={2.2} aria-hidden="true" className="text-green-600" />
-                Barang Masuk
+                <IconArrowDownLeft size={16} stroke={1.25} aria-hidden="true" className="text-green-600" />
+                Barang masuk
               </button>
               <button
                 type="button"
                 onClick={() => setModal({ kind: "movement", type: "OUT" })}
                 className={adminBtnSecondary}
               >
-                <IconArrowUpRight size={17} stroke={2.2} aria-hidden="true" className="text-blue-600" />
-                Barang Keluar
+                <IconArrowUpRight size={16} stroke={1.25} aria-hidden="true" className="text-blue-600" />
+                Barang keluar
               </button>
               <button
                 type="button"
                 onClick={() => setModal({ kind: "import" })}
                 className={adminBtnSecondary}
               >
-                <IconUpload size={17} stroke={2} aria-hidden="true" className="text-emerald-600" />
-                Impor Barang
+                <IconUpload size={16} stroke={1.25} aria-hidden="true" className="text-green-600" />
+                Impor barang
               </button>
             </>
           ) : null}
@@ -180,8 +182,8 @@ export function ItemManager({
             className={adminBtnSecondary}
             download
           >
-            <IconFileSpreadsheet size={17} stroke={2} aria-hidden="true" className="text-green-600" />
-            Ekspor Data Master
+            <IconFileSpreadsheet size={16} stroke={1.25} aria-hidden="true" className="text-green-600" />
+            Ekspor data master
           </a>
         </div>
       </div>
@@ -205,7 +207,7 @@ export function ItemManager({
               <tr>
                 <th scope="col" className={adminThClass}>Barang</th>
                 <th scope="col" className={adminThClass}>Kategori</th>
-                <th scope="col" className={adminThClass}>Stok</th>
+                <th scope="col" className={`${adminThClass} text-right`}>Stok</th>
                 <th scope="col" className={adminThClass}>Status</th>
                 <th scope="col" className={adminThClass}>Keadaan</th>
                 {!readOnly ? (
@@ -221,7 +223,7 @@ export function ItemManager({
                 return (
                   <tr
                     key={item.id}
-                    className={`transition-colors hover:bg-blue-50/30 ${!item.active ? "bg-background-secondary" : ""}`}
+                    className={`transition-colors hover:bg-background-secondary ${!item.active ? "bg-background-secondary" : ""}`}
                   >
                     <td className={adminTdClass}>
                       <span className="inline-flex rounded-md border border-stroke-primary bg-background-secondary px-2 py-1 tabular-nums text-xs font-medium text-content-secondary">
@@ -234,7 +236,7 @@ export function ItemManager({
                     <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>
                       {item.category.name}
                     </td>
-                    <td className={`${adminTdClass} whitespace-nowrap`}>
+                    <td className={`${adminTdClass} whitespace-nowrap text-right`}>
                       <span className="font-semibold text-content-primary tabular-nums">
                         {formatNumber(item.stock)}
                       </span>{" "}
@@ -264,27 +266,27 @@ export function ItemManager({
                             type="button"
                             onClick={() => setModal({ kind: "item", item })}
                             disabled={isPending}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                            className={adminBtnSmall}
                           >
-                            <IconEdit size={14} stroke={2} aria-hidden="true" />
+                            <IconEdit size={14} stroke={1.25} aria-hidden="true" />
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleToggleActive(item)}
                             disabled={isPending}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                            className={adminBtnSmall}
                           >
-                            <IconPower size={14} stroke={2} aria-hidden="true" />
+                            <IconPower size={14} stroke={1.25} aria-hidden="true" />
                             {rowBusy ? "Proses..." : item.active ? "Nonaktifkan" : "Aktifkan"}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(item)}
                             disabled={isPending}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+                            className={adminBtnSmallDanger}
                           >
-                            <IconTrash size={14} stroke={2} aria-hidden="true" />
+                            <IconTrash size={14} stroke={1.25} aria-hidden="true" />
                             Hapus
                           </button>
                         </div>
@@ -377,7 +379,7 @@ function ImportModal({
       onClose={() => {
         if (!isPending) onClose();
       }}
-      title="Impor Data Barang"
+      title="Impor data barang"
       size="md"
       paddingBody="20px 24px"
       closeLabel="Tutup formulir impor barang"
@@ -399,7 +401,7 @@ function ImportModal({
             className="mt-2 inline-flex items-center gap-1.5 font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800"
             download
           >
-            <IconFileDownload size={14} stroke={2} aria-hidden="true" />
+            <IconFileDownload size={14} stroke={1.25} aria-hidden="true" />
             Unduh template CSV
           </a>
         </div>
@@ -427,7 +429,7 @@ function ImportModal({
             role={result.ok ? "status" : "alert"}
             className={`rounded-xl border px-3.5 py-3 text-sm ${
               result.ok
-                ? "border-amber-200 bg-amber-50 text-amber-900"
+                ? "border-yellow-200 bg-yellow-50 text-yellow-900"
                 : "border-red-200 bg-red-50 text-red-700"
             }`}
           >
@@ -469,8 +471,8 @@ function ImportModal({
               </>
             ) : (
               <>
-                <IconUpload size={17} stroke={2} aria-hidden="true" />
-                Impor Sekarang
+                <IconUpload size={16} stroke={1.25} aria-hidden="true" />
+                Impor sekarang
               </>
             )}
           </button>
@@ -577,7 +579,7 @@ function ItemFormModal({
     <Modal
       open
       onClose={handleClose}
-      title={editing ? "Edit Barang" : "Tambah Barang"}
+      title={editing ? "Edit barang" : "Tambah barang"}
       size="md"
       paddingBody="20px 24px"
       closeLabel="Tutup formulir barang"
@@ -588,13 +590,13 @@ function ItemFormModal({
             role="alert"
             className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
           >
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
+            <IconAlertCircle size={20} stroke={1.5} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
             <p>{errorMessage}</p>
           </div>
         ) : null}
 
         {categories.length === 0 ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+          <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-3.5 py-3 text-sm text-yellow-800">
             Belum ada kategori.{" "}
             <Link href="/admin/kategori" className="font-semibold underline">
               Tambahkan kategori terlebih dahulu
@@ -604,7 +606,7 @@ function ItemFormModal({
         ) : null}
 
         {units.length === 0 ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+          <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-3.5 py-3 text-sm text-yellow-800">
             Belum ada satuan barang.{" "}
             <Link href="/admin/satuan" className="font-semibold underline">
               Tambahkan satuan terlebih dahulu
@@ -761,8 +763,8 @@ function ItemFormModal({
               </>
             ) : (
               <>
-                <IconPackage size={17} stroke={2} aria-hidden="true" />
-                {editing ? "Simpan Perubahan" : "Tambah Barang"}
+                <IconPackage size={16} stroke={1.25} aria-hidden="true" />
+                {editing ? "Simpan perubahan" : "Tambah barang"}
               </>
             )}
           </button>
@@ -868,7 +870,7 @@ export function MovementModal({
     <Modal
       open
       onClose={handleClose}
-      title={isIncoming ? "Catat Barang Masuk" : "Catat Barang Keluar"}
+      title={isIncoming ? "Catat barang masuk" : "Catat barang keluar"}
       size="md"
       paddingBody="20px 24px"
       closeLabel="Tutup formulir transaksi stok"
@@ -879,7 +881,7 @@ export function MovementModal({
             role="alert"
             className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
           >
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
+            <IconAlertCircle size={20} stroke={1.5} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
             <p>{errorMessage}</p>
           </div>
         ) : null}
@@ -1009,11 +1011,11 @@ export function MovementModal({
             ) : (
               <>
                 {isIncoming ? (
-                  <IconArrowDownLeft size={17} stroke={2} aria-hidden="true" />
+                  <IconArrowDownLeft size={16} stroke={1.25} aria-hidden="true" />
                 ) : (
-                  <IconArrowUpRight size={17} stroke={2} aria-hidden="true" />
+                  <IconArrowUpRight size={16} stroke={1.25} aria-hidden="true" />
                 )}
-                {isIncoming ? "Simpan Barang Masuk" : "Simpan Barang Keluar"}
+                {isIncoming ? "Simpan barang masuk" : "Simpan barang keluar"}
               </>
             )}
           </button>

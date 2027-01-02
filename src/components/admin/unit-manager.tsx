@@ -20,6 +20,8 @@ import { useActionToast } from "@/components/providers/use-action-toast";
 import {
   adminBtnPrimary,
   adminBtnSecondary,
+  adminBtnSmall,
+  adminBtnSmallDanger,
   adminInputClass,
   adminLabelClass,
   adminTableClass,
@@ -86,7 +88,7 @@ export function UnitManager({
             aria-hidden="true"
             className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 sm:grid"
           >
-            <IconRulerMeasure size={20} stroke={1.9} />
+            <IconRulerMeasure size={20} stroke={1.5} />
           </span>
           <h2 className="text-base font-bold text-content-primary">
             Manajemen Satuan
@@ -98,8 +100,8 @@ export function UnitManager({
             onClick={() => setModal({ mode: "create" })}
             className={adminBtnPrimary}
           >
-            <IconPlus size={17} stroke={2.2} aria-hidden="true" />
-            Tambah Satuan
+            <IconPlus size={16} stroke={1.25} aria-hidden="true" />
+            Tambah satuan
           </button>
         ) : null}
       </div>
@@ -133,7 +135,7 @@ export function UnitManager({
                 const rowBusy = isPending && pendingRowId === unit.id;
 
                 return (
-                  <tr key={unit.id} className="transition-colors hover:bg-blue-50/30">
+                  <tr key={unit.id} className="transition-colors hover:bg-background-secondary">
                     <td className={`${adminTdClass} font-semibold text-content-primary`}>
                       {unit.name}
                     </td>
@@ -147,18 +149,18 @@ export function UnitManager({
                             type="button"
                             onClick={() => setModal({ mode: "edit", unit })}
                             disabled={isPending}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-stroke-primary bg-surface px-2.5 text-xs font-semibold text-content-secondary hover:border-stroke-secondary hover:bg-background-secondary disabled:opacity-50"
+                            className={adminBtnSmall}
                           >
-                            <IconEdit size={14} stroke={2} aria-hidden="true" />
+                            <IconEdit size={14} stroke={1.25} aria-hidden="true" />
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(unit)}
                             disabled={isPending}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-surface px-2.5 text-xs font-semibold text-red-700 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+                            className={adminBtnSmallDanger}
                           >
-                            <IconTrash size={14} stroke={2} aria-hidden="true" />
+                            <IconTrash size={14} stroke={1.25} aria-hidden="true" />
                             {rowBusy ? "Proses..." : "Hapus"}
                           </button>
                         </div>
@@ -238,7 +240,7 @@ function UnitFormModal({
     <Modal
       open
       onClose={handleClose}
-      title={editing ? "Edit Satuan" : "Tambah Satuan"}
+      title={editing ? "Edit satuan" : "Tambah satuan"}
       size="sm"
       paddingBody="20px 24px"
       closeLabel="Tutup formulir satuan"
@@ -249,7 +251,7 @@ function UnitFormModal({
             role="alert"
             className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
           >
-            <IconAlertCircle size={18} stroke={2} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
+            <IconAlertCircle size={20} stroke={1.5} aria-hidden="true" className="mt-0.5 shrink-0 text-red-500" />
             <p>{errorMessage}</p>
           </div>
         ) : null}
@@ -297,8 +299,8 @@ function UnitFormModal({
               </>
             ) : (
               <>
-                <IconRulerMeasure size={17} stroke={2} aria-hidden="true" />
-                {editing ? "Simpan Perubahan" : "Tambah Satuan"}
+                <IconRulerMeasure size={16} stroke={1.25} aria-hidden="true" />
+                {editing ? "Simpan perubahan" : "Tambah satuan"}
               </>
             )}
           </button>

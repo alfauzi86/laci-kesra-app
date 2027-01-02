@@ -14,6 +14,13 @@
   --laci-selection-bg: #dceafe;
   --laci-selection-fg: #070e17;
 
+  /* Token aksi semantik: dipakai tombol utama & fokus agar tidak bergantung
+     pada skala primitif yang dibalik di mode gelap. */
+  --laci-action: #0968f6;
+  --laci-action-hover: #0049b8;
+  --laci-action-fg: #ffffff;
+  --laci-focus: #0968f6;
+
   --laci-neutral-25: #ffffff;
   --laci-neutral-50: #fdfbfb;
   --laci-neutral-100: #f2f2f2;
@@ -81,6 +88,11 @@
   --laci-selection-bg: #1e416f;
   --laci-selection-fg: #e6f0ff;
 
+  --laci-action: #0968f6;
+  --laci-action-hover: #246fdc;
+  --laci-action-fg: #ffffff;
+  --laci-focus: #4d93fc;
+
   --laci-neutral-25: #1c1c1c;
   --laci-neutral-50: #1c1c1c;
   --laci-neutral-100: #262626;
@@ -144,6 +156,10 @@
 
   --color-canvas: var(--laci-canvas);
   --color-surface: var(--laci-surface);
+  --color-action: var(--laci-action);
+  --color-action-hover: var(--laci-action-hover);
+  --color-action-fg: var(--laci-action-fg);
+  --color-focus: var(--laci-focus);
 
   --color-neutral-25: var(--laci-neutral-25);
   --color-neutral-50: var(--laci-neutral-50);
@@ -203,6 +219,58 @@
   --color-red-900: var(--laci-red-900);
 }
 
+/* Skala tipografi resmi IDDS (ukuran / tinggi baris). */
+@utility text-display-large {
+  font-size: 3.25rem;
+  line-height: 3.5rem;
+  letter-spacing: -0.02em;
+}
+@utility text-display-small {
+  font-size: 2.75rem;
+  line-height: 3rem;
+  letter-spacing: -0.02em;
+}
+@utility text-heading-1 {
+  font-size: 2.5rem;
+  line-height: 3rem;
+}
+@utility text-heading-2 {
+  font-size: 2.25rem;
+  line-height: 2.75rem;
+}
+@utility text-heading-3 {
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+@utility text-heading-4 {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+}
+@utility text-heading-5 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+@utility text-body-large {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+@utility text-body {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+}
+@utility text-body-small {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+@utility text-caption {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+@utility text-caption-small {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -220,6 +288,13 @@
   ::selection {
     background-color: var(--laci-selection-bg);
     color: var(--laci-selection-fg);
+  }
+
+  /* Indikator fokus dasar (WCAG 2.4.7). Komponen IDDS memiliki gaya fokus
+     sendiri yang tidak berlapis sehingga tetap diutamakan. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--laci-focus);
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -274,6 +349,10 @@
     --color-white: #ffffff;
     --laci-canvas: #ffffff;
     --laci-surface: #ffffff;
+    --laci-action: #0968f6;
+    --laci-action-hover: #0049b8;
+    --laci-action-fg: #ffffff;
+    --laci-focus: #0968f6;
     --laci-neutral-25: #ffffff;
     --laci-neutral-50: #fdfbfb;
     --laci-neutral-100: #f2f2f2;

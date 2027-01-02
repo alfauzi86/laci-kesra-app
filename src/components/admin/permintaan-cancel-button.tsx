@@ -53,7 +53,7 @@ export function PermintaanCancelButton({
       disabled={isPending}
       className={adminBtnDanger}
     >
-      <IconBan size={17} stroke={2} aria-hidden="true" />
+      <IconBan size={16} stroke={1.25} aria-hidden="true" />
       {isPending ? "Membatalkan..." : "Batalkan Permintaan"}
     </button>
   );

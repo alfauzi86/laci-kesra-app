@@ -173,7 +173,7 @@ export function SettingsForm({
                 className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
               />
             ) : (
-              <IconDeviceFloppy size={17} stroke={2} aria-hidden="true" />
+              <IconDeviceFloppy size={16} stroke={1.25} aria-hidden="true" />
             )}
             {isPending ? "Menyimpan..." : "Simpan Pengaturan"}
           </button>
