@@ -180,10 +180,6 @@ export function PermintaanDecisionPanel({
             <h2 className="text-heading-5 font-semibold text-content-primary">
               Keputusan barang
             </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-content-secondary sm:text-sm">
-              Setujui jumlah sebagian atau penuh per barang. Barang yang belum
-              diputuskan tetap berstatus menunggu dan dapat diproses kemudian.
-            </p>
           </div>
 
           {!readOnly && pendingItems.length > 0 ? (

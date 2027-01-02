@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Modal } from "@idds/react";
+import { Modal, Tooltip } from "@idds/react";
 import {
   IconAlertCircle,
   IconArrowDownLeft,
@@ -11,6 +11,7 @@ import {
   IconEdit,
   IconFileDownload,
   IconFileSpreadsheet,
+  IconLoader2,
   IconPackage,
   IconPlus,
   IconPower,
@@ -37,10 +38,10 @@ import { getStockStatus } from "@/lib/inventory/status";
 import { useActionToast } from "@/components/providers/use-action-toast";
 import {
   adminBtnDangerSolid,
+  adminBtnIcon,
+  adminBtnIconDanger,
   adminBtnPrimary,
   adminBtnSecondary,
-  adminBtnSmall,
-  adminBtnSmallDanger,
   adminInputClass,
   adminLabelClass,
   adminTableClass,
@@ -265,33 +266,63 @@ export function ItemManager({
                     {!readOnly ? (
                       <td className={`${adminTdClass} text-right`}>
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setModal({ kind: "item", item })}
-                            disabled={isPending}
-                            className={adminBtnSmall}
+                          <Tooltip title="Edit barang" placement="top">
+                            <button
+                              type="button"
+                              onClick={() => setModal({ kind: "item", item })}
+                              disabled={isPending}
+                              aria-label="Edit barang"
+                              className={adminBtnIcon}
+                            >
+                              <IconEdit size={14} stroke={1.25} aria-hidden="true" />
+                            </button>
+                          </Tooltip>
+                          <Tooltip
+                            title={
+                              rowBusy
+                                ? "Memproses perubahan status"
+                                : item.active
+                                  ? "Nonaktifkan barang"
+                                  : "Aktifkan barang"
+                            }
+                            placement="top"
                           >
-                            <IconEdit size={14} stroke={1.25} aria-hidden="true" />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleActive(item)}
-                            disabled={isPending}
-                            className={adminBtnSmall}
-                          >
-                            <IconPower size={14} stroke={1.25} aria-hidden="true" />
-                            {rowBusy ? "Proses..." : item.active ? "Nonaktifkan" : "Aktifkan"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item)}
-                            disabled={isPending}
-                            className={adminBtnSmallDanger}
-                          >
-                            <IconTrash size={14} stroke={1.25} aria-hidden="true" />
-                            Hapus
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleActive(item)}
+                              disabled={isPending}
+                              aria-label={
+                                rowBusy
+                                  ? "Memproses perubahan status barang"
+                                  : item.active
+                                    ? "Nonaktifkan barang"
+                                    : "Aktifkan barang"
+                              }
+                              className={adminBtnIcon}
+                            >
+                              {rowBusy ? (
+                                <IconLoader2
+                                  size={14}
+                                  stroke={1.25}
+                                  aria-hidden="true"
+                                  className="animate-spin"
+                                />
+                              ) : (
+                                <IconPower size={14} stroke={1.25} aria-hidden="true" />
+                              )}
+                            </button>
+                          </Tooltip>
+                          <Tooltip title="Hapus barang" placement="top">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(item)}
+                              disabled={isPending}
+                              aria-label="Hapus barang"
+                              className={adminBtnIconDanger}
+                            >
+                              <IconTrash size={14} stroke={1.25} aria-hidden="true" />
+                            </button>
+                          </Tooltip>
                         </div>
                       </td>
                     ) : null}

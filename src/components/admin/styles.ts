@@ -1,4 +1,5 @@
 import {
+  buttonBaseClass,
   buttonDangerOutlineClass,
   buttonDangerSolidClass,
   buttonPrimaryClass,
@@ -25,6 +26,8 @@ export const adminBtnDangerSolid = `${buttonDangerSolidClass} h-10 px-4`;
 
 export const adminBtnSmall = `${buttonSmallClass} gap-1`;
 export const adminBtnSmallDanger = `${adminBtnSmall} border-red-200 bg-surface text-red-700 hover:border-red-300 hover:bg-red-50`;
+export const adminBtnIcon = `${buttonBaseClass} h-8 w-8 px-0`;
+export const adminBtnIconDanger = `${adminBtnIcon} border-red-200 bg-surface text-red-700 hover:border-red-300 hover:bg-red-50`;
 export const adminBtnSmallSuccess = `${adminBtnSmall} bg-green-600 text-white hover:bg-green-700`;
 
 export const adminTableClass = "w-full min-w-[720px] border-collapse text-left text-sm";

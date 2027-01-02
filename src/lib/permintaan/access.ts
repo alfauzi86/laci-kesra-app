@@ -34,6 +34,18 @@ export function createKodeAkses(nomor: string): string {
     .toUpperCase();
 }
 
+/**
+ * Versi aman untuk ditampilkan di UI server: mengembalikan null bila
+ * rahasia server belum diatur, bukan melempar error.
+ */
+export function getKodeAkses(nomor: string): string | null {
+  try {
+    return createKodeAkses(nomor);
+  } catch {
+    return null;
+  }
+}
+
 export function normalizeKodeAkses(kode: unknown): string {
   if (typeof kode !== "string") {
     return "";

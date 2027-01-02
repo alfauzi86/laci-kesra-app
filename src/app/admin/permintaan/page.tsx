@@ -20,6 +20,7 @@ import {
   getPermintaanListData,
   PERMINTAAN_FILTER_STATUSES,
 } from "@/lib/admin/queries/permintaan";
+import { getKodeAkses } from "@/lib/permintaan/access";
 import {
   formatDateId,
   formatNumber,
@@ -177,6 +178,7 @@ async function PermintaanListContent({
                 <thead>
                   <tr>
                     <th scope="col" className={adminThClass}>Nomor</th>
+                    <th scope="col" className={adminThClass}>Kode akses</th>
                     <th scope="col" className={adminThClass}>Tanggal</th>
                     <th scope="col" className={adminThClass}>Pegawai</th>
                     <th scope="col" className={adminThClass}>Barang</th>
@@ -190,6 +192,11 @@ async function PermintaanListContent({
                       <td className={adminTdClass}>
                         <span className="tabular-nums text-xs font-semibold text-content-primary">
                           {row.nomor}
+                        </span>
+                      </td>
+                      <td className={adminTdClass}>
+                        <span className="tabular-nums text-xs font-semibold uppercase text-content-primary">
+                          {getKodeAkses(row.nomor) ?? "-"}
                         </span>
                       </td>
                       <td className={`${adminTdClass} whitespace-nowrap text-content-secondary`}>

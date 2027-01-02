@@ -13,8 +13,10 @@ import {
   type PermintaanPanelItem,
 } from "@/components/admin/permintaan-decision-panel";
 import { PermintaanCancelButton } from "@/components/admin/permintaan-cancel-button";
+import { AccessCodeCopy } from "@/components/admin/access-code-copy";
 import { PermintaanStatusBadge } from "@/components/admin/status-badge";
 import { adminCardClass } from "@/components/admin/styles";
+import { getKodeAkses } from "@/lib/permintaan/access";
 import { getPermintaanDetail } from "@/lib/admin/queries/permintaan";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 import { canWrite } from "@/lib/auth/roles";
@@ -49,6 +51,8 @@ async function DetailContent({ params }: DetailPageProps) {
   if (!detail) {
     notFound();
   }
+
+  const kodeAkses = getKodeAkses(detail.nomor);
 
   const totalDiminta = detail.items.reduce((sum, item) => sum + item.jumlah, 0);
   const totalDisetujui = detail.items.reduce(
@@ -113,6 +117,19 @@ async function DetailContent({ params }: DetailPageProps) {
                   Diajukan {formatDateId(detail.tanggal)} &middot;{" "}
                   {formatDateTimeId(detail.createdAt)} WIB
                 </span>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <span className="text-content-secondary">Kode akses</span>
+                {kodeAkses ? (
+                  <>
+                    <span className="rounded-md border border-stroke-primary bg-background-secondary px-2 py-0.5 text-xs font-bold uppercase text-content-primary tabular-nums">
+                      {kodeAkses}
+                    </span>
+                    <AccessCodeCopy kode={kodeAkses} />
+                  </>
+                ) : (
+                  <span className="text-content-secondary">Tidak tersedia</span>
+                )}
               </div>
             </div>
 
