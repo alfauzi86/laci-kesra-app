@@ -429,6 +429,7 @@ export function PermintaanForm({
             <div>
               <DatePicker
                 id="tanggal-permintaan"
+                className="bg-transparent!"
                 label="Tanggal Permintaan"
                 mode="single"
                 selected={tanggal ? formatIsoToDisplay(tanggal) : ""}
