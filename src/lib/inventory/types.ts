@@ -8,7 +8,7 @@ export const STOCK_STATUS_LABEL: Record<StockStatus, string> = {
   habis: "Habis",
 };
 
-export const DEFAULT_PAGE_SIZE = 30;
+export const DEFAULT_PAGE_SIZE = 10;
 export const PAGE_SIZE_OPTIONS = [10, 20, 30, 50] as const;
 
 export type PageSize = (typeof PAGE_SIZE_OPTIONS)[number];

@@ -264,7 +264,7 @@ export function InventoryWorkspace({
                 {LEGEND_ITEMS.map((item) => (
                   <span
                     key={item.label}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-content-secondary"
+                    className="inline-flex w-20 items-center gap-2 text-xs font-medium text-content-secondary"
                   >
                     <span
                       aria-hidden="true"
